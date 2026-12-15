@@ -3,25 +3,26 @@
     {
       "serverInfo": {
         "name": "QECTOR Store Discovery",
-        "version": "1.0.0",
-        "description": "Discovery card for QECTOR Decoder v3 public website resources.",
-        "updated_at": "2026-08-25"
+        "version": "5.0.0",
+        "description": "Discovery card for QECTOR Mega v5.0.0 public website resources.",
+        "updated_at": "2026-12-15"
       },
       "transport": {
         "type": "none",
-        "description": "No remote MCP tool transport is exposed by this static public site."
+        "description": "No remote MCP tool transport is exposed by this static public site. Run qector_mega.run_mcp_server() locally for the built-in 13-tool stdio MCP server."
       },
       "capabilities": {
         "tools": [],
         "resources": [
-          { "name": "QECTOR documentation", "uri": "https://qector.store/docs/", "mimeType": "text/html" },
-          { "name": "QECTOR install guide", "uri": "https://qector.store/installer/", "mimeType": "text/html" },
-          { "name": "QECTOR evidence registry", "uri": "https://qector.store/evidence/", "mimeType": "text/html" },
+          { "name": "QECTOR Mega v5.0.0 documentation", "uri": "https://qector.store/docs/", "mimeType": "text/html" },
+          { "name": "QECTOR Mega v5.0.0 install & SHA256SUMS", "uri": "https://qector.store/installer/", "mimeType": "text/html" },
+          { "name": "QECTOR Mega v5.0.0 evidence & Zenodo DOIs", "uri": "https://qector.store/evidence/", "mimeType": "text/html" },
+          { "name": "QECTOR Mega v5.0.0 licensing & access", "uri": "https://qector.store/pricing/", "mimeType": "text/html" },
           { "name": "QECTOR LLM summary", "uri": "https://qector.store/llms.txt", "mimeType": "text/plain" }
         ]
       },
       "evidence": "https://qector.store/evidence/",
-      "contact": "https://qector.store/contact/"
+      "contact": "mailto:admin@qector.store"
     }
   ]
 }

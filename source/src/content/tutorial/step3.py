@@ -1,18 +1,18 @@
+import numpy as np
 import stim
-from qector_decoder_v3 import dem
+import qector_mega as qm
 
 circuit = stim.Circuit.generated(
-    "surface_code:rotated_memory_z", distance=5, rounds=5,
+    "surface_code:rotated_memory_z",
+    distance=5,
+    rounds=5,
     after_clifford_depolarization=0.005,
 )
-graph = dem.from_stim(circuit.detector_error_model(decompose_errors=True)).collapse_to_graph()
-decoder = graph.make_decoder("blossom")          # uses the DEM's edge weights
+dem = circuit.detector_error_model(decompose_errors=True)
+dec = qm.DemDecoder.from_dem_str(str(dem), method="sparse_blossom", enable_correlations=True)
 
 shots = 2_000
 dets, obs = circuit.compile_detector_sampler(seed=7).sample(shots, separate_observables=True)
-fails = 0
-for d, o in zip(dets, obs):
-    correction = decoder.decode(d.astype("uint8"))
-    predicted = graph.predicted_observables(correction)
-    fails += int(predicted[0] != o[0])
-print(f"logical errors: {fails} / {shots}")
+preds = dec.decode_batch_to_observables(dets.astype(np.uint8))
+fails = int(np.count_nonzero(preds[:, 0] != obs[:, 0].astype(np.uint8)))
+print(f"logical errors (correlated SparseBlossom): {fails} / {shots}")

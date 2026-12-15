@@ -1,57 +1,44 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import { PYTHON_RANGE } from '../lib/releases';
-
-// Who QECTOR is for, by audience. Describes what each audience can do with
-// shipped features; no customer names or quotes are implied.
+import NeuralReveal from '../components/NeuralReveal';
+import { MEGA_LINKS, MEGA_VERSION } from '../lib/releases';
+import { ArrowRight, Cpu, Layers, Mail, Radio, ShieldCheck, Sparkles } from 'lucide-react';
 
 const CASES = [
   {
-    id: 'hardware',
-    who: 'Quantum hardware teams',
-    need: 'You run memory experiments and need decoders that match your noise, scale to batch sizes and can run inside a locked-down lab network.',
-    how: [
-      'Turn Stim circuits or measured detector error models into weighted decoders in one call.',
-      'Batch-decode on GPU (CUDA or OpenCL) with a Pro or Lab licence.',
-      'Licences verify offline, so decoding works on air-gapped control machines.',
-      'Compare matching, Union-Find and BP-OSD on the same detector graph before choosing one.',
-    ],
-    plan: 'Pro or Lab',
+    icon: ShieldCheck,
+    audience: 'Surface-Code & Circuit-Level Teams',
+    capability: 'core (no key) + accuracy_plus',
+    title: 'High-Throughput Exact & Correlated Matching',
+    desc: 'Drop SparseBlossomDecoder or DemDecoder(enable_correlations=True) into Stim/Sinter pipelines: 98/98 LER parity vs PyMatching 2.4.0 (d=3..99), 1.58× median single-shot latency speedup, 5.2–15.4× lower LER with correlations, and 1/6–1/3 multithreaded PSS memory.',
   },
   {
-    id: 'qldpc',
-    who: 'qLDPC code researchers',
-    need: 'Your codes are not graph-like, so matching decoders do not apply, and you need to compare BP variants fairly.',
-    how: [
-      'BP-OSD and Relay-BP with configurable OSD order and damping.',
-      'Built-in code families, including bivariate bicycle codes, as parity-check matrices.',
-      'Every correction is checked against its syndrome, so a decoder failure is never silent.',
-      'Sinter integration for threshold and logical-error-rate sweeps.',
-    ],
-    plan: 'Free for non-commercial research; Lab for funded commercial work',
+    icon: Layers,
+    audience: 'qLDPC & Bivariate Bicycle Researchers',
+    capability: 'core (orders 0–4) + qldpc_advanced (orders 5–8) + gpu',
+    title: 'Overflow-Free BP-OSD, BP-LSD & Tesla T4 f64 GPU',
+    desc: 'Decode [[144,12,12]] Gross codes and hypergraph DEMs without binary64 tanh overflow (12/12 paired wins vs ldpc 2.4.1, reproduced 12/12). Scale batches with CUDABpOsdDecoder f64 (0/3.4M discordant shots vs CPU f64).',
   },
   {
-    id: 'academic',
-    who: 'Universities and public labs',
-    need: 'You teach or research QEC and need a decoder library students can install in one command, without licence paperwork.',
-    how: [
-      'Free under PolyForm Noncommercial for academic, educational and public research use, whatever the funding source.',
-      `Wheels for Python ${PYTHON_RANGE} on Linux, Windows and macOS: no compiler needed.`,
-      'A free desktop Workbench for teaching without code.',
-      '40% off Lab when a paid plan is needed, for example to pass commercial rights to an industry partner.',
-    ],
-    plan: 'Free, or Lab at 40% off',
+    icon: Sparkles,
+    audience: 'Post-Selection & Magic-State Distillation',
+    capability: 'core (no key)',
+    title: 'Complementary-Gap Soft-Output Filtering',
+    desc: 'Use SoftOutputDecoder to rank shot confidence with exact complementary gaps (cuts d=11 p=0.3% LER from 2.5e-4 to 5e-6 by discarding 1% of shots), with explicit documented calibration bounds.',
   },
   {
-    id: 'claude',
-    who: 'Teams working with Claude',
-    need: 'You want an assistant that can build codes, decode syndromes and check results without sending data off the machine.',
-    how: [
-      'The QECTOR Claude plugin exposes verified decoding tools to Claude Code and Claude Desktop.',
-      'The default server refuses network access and validates every message against JSON Schema.',
-      'Every result carries a status, so Claude never reports an unchecked result as verified.',
-    ],
-    plan: 'Free plugin; the decoder licence follows your use',
+    icon: Radio,
+    audience: 'Real-Time Control & Multi-Round Pipelines',
+    capability: 'streaming_realtime + fpga',
+    title: 'Windowed Streaming, Space-Time & FPGA Host',
+    desc: 'Run StreamingDecoder, SlidingWindowDecoder, 3D SpaceTimeDecoder, MultiBlockTick, and FpgaHost for bounded-latency multi-round decoding within -6 to +13 failures/10,000 of full 3D matching.',
+  },
+  {
+    icon: Cpu,
+    audience: 'Hardware Vendors, OEMs & Cloud Platforms',
+    capability: 'c_abi_oem + servers + commercial_use',
+    title: '32-Symbol Frozen C ABI, Native MCP & gRPC',
+    desc: 'Link QECTOR Mega v5.0.0 directly into C/C++ hardware stacks via the 32-symbol frozen C ABI, or expose the built-in 13-tool MCP server and gRPC decode service under an air-gapped QM4 commercial agreement.',
   },
 ];
 
@@ -59,43 +46,59 @@ export default function UseCases() {
   return (
     <>
       <SEO
-        title="Use Cases · QECTOR"
-        description="How quantum hardware teams, qLDPC researchers, universities and Claude users use QECTOR Decoder v3: weighted circuit decoding, GPU batches, BP-OSD for qLDPC, free academic use and offline licensing."
+        title={`Use Cases · QECTOR Mega v${MEGA_VERSION}`}
+        description="How quantum hardware teams, qLDPC researchers, surface-code labs, real-time control engineers, and C ABI OEMs use QECTOR Mega v5.0.0."
       />
-      <section className="relative pt-32 pb-12 md:pt-36 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-300/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding max-w-3xl mx-auto">
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6">Use Cases</h1>
-          <p className="text-secondary text-lg leading-relaxed">What each kind of team gets from QECTOR, and which plan fits.</p>
-          <nav aria-label="Use cases" className="flex flex-wrap justify-center gap-2 mt-6">
-            {CASES.map((c) => (
-              <a key={c.id} href={`#${c.id}`} className="px-3 py-1.5 rounded-full border border-gridline text-sm text-secondary hover:text-cyan-300 hover:border-cyan-300/40">{c.who}</a>
-            ))}
-          </nav>
+
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-5xl mx-auto">
+          <span className="eyebrow-pill mb-5">Applications · QECTOR Mega v{MEGA_VERSION}</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text="Use Cases" triggerOnView={false} />
+          </h1>
+          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
+            From keyless local Sinter sweeps to air-gapped CUDA f64 qLDPC clusters and embedded C ABI controllers.
+          </p>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
-        <div className="max-w-5xl mx-auto space-y-8">
-          {CASES.map((c) => (
-            <article key={c.id} id={c.id} className="scroll-mt-28 bg-[#0b1329]/40 border border-slate-800/80 rounded-2xl p-6 md:p-8 grid md:grid-cols-[1fr_1.4fr] gap-6">
-              <div>
-                <h2 className="text-2xl font-bold mb-3">{c.who}</h2>
-                <p className="text-secondary leading-relaxed mb-4">{c.need}</p>
-                <p className="text-sm"><span className="text-muted-foreground">Fits: </span><span className="text-cyan-300 font-semibold">{c.plan}</span></p>
+      <section className="section-padding pb-20">
+        <div className="max-w-5xl mx-auto space-y-6">
+          {CASES.map((c) => {
+            const Icon = c.icon;
+            return (
+              <div key={c.title} className="card-surface flex flex-col md:flex-row gap-5">
+                <div className="w-11 h-11 rounded-xl bg-cyan-300/10 border border-cyan-300/25 flex items-center justify-center text-cyan-300 shrink-0">
+                  <Icon size={20} aria-hidden="true" />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-mono uppercase tracking-wider text-cyan-300">{c.audience}</span>
+                    <span className="badge-v5">{c.capability}</span>
+                  </div>
+                  <h2 className="text-xl font-bold text-slate-100">{c.title}</h2>
+                  <p className="text-sm text-slate-300 leading-relaxed">{c.desc}</p>
+                </div>
               </div>
-              <ul className="space-y-3">
-                {c.how.map((h) => (
-                  <li key={h} className="flex gap-3 text-secondary text-sm leading-relaxed">
-                    <span className="text-cyan-300 mt-0.5" aria-hidden="true">✓</span><span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-          <div className="flex flex-wrap justify-center gap-4 pt-4">
-            <Link to="/getting-started" className="btn-cyan">Try it in 15 minutes</Link>
-            <Link to="/pricing" className="btn-outline">Compare plans</Link>
+            );
+          })}
+
+          <div className="card-featured flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-8">
+            <div>
+              <h2 className="text-xl font-bold text-slate-50 mb-1">Scoping QECTOR Mega v{MEGA_VERSION} for Your Lab?</h2>
+              <p className="text-sm text-slate-300">
+                Start with the keyless 35-class <code className="text-cyan-200">core</code> suite or request a scoped QM4 evaluation token.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <a href={MEGA_LINKS.licensingMailto} className="btn-cyan text-sm">
+                <Mail size={15} aria-hidden="true" />
+                admin@qector.store
+              </a>
+              <Link to="/pricing" className="btn-outline text-sm">
+                Capabilities <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

@@ -1,74 +1,106 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
-import { PRICES, usd } from '../lib/pricing';
+import CopyTextButton from '../components/CopyEmailButton';
+import { INQUIRY_CHECKLIST } from '../lib/pricing';
+import { MEGA_LINKS, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
+import { Building2, CheckCircle2, Cpu, FileCheck2, Mail, ShieldCheck } from 'lucide-react';
 
-const OFFERS = [
-  { title: 'Hosted, SaaS and API', body: 'Offer QECTOR decoding to your own customers through a hosted service or API. Standard plans cover internal use only.' },
-  { title: 'OEM and hardware bundling', body: 'Ship QECTOR inside your control stack, appliance or software product, with redistribution rights for your customers.' },
-  { title: 'Named support engineer', body: 'A direct line to the developer, response targets written into the agreement, and help with integration and upgrades.' },
-  { title: 'Custom terms', body: 'Signed agreement, your paper or ours, purchase orders and invoicing, security questionnaires and vendor onboarding.' },
-];
-
-const STEPS = [
-  'E-mail admin@qector.store or book a call: tell us the use case, deployment and timeline.',
-  'Optional: start with the Pilot (60 days, creditable toward Lab) or a Validation Sprint on your workloads.',
-  'We send a written proposal and agreement; Enterprise starts from ' + usd(PRICES.enterpriseFrom) + ' a year.',
-  'Sign, pay by invoice or card, and receive offline licence tokens the same day.',
+const ENTERPRISE_TRACKS = [
+  {
+    icon: Cpu,
+    title: '32-Symbol Frozen C ABI & Hardware OEM',
+    desc: 'Link the compiled QECTOR Mega v5.0.0 Rust core directly into C/C++/FPGA control stacks, cryogenic controllers, or hardware SDKs with custom redistribution rights.',
+  },
+  {
+    icon: Building2,
+    title: 'Hosted SaaS & Customer-Facing APIs',
+    desc: 'Commercial authorization for exposing QECTOR Mega decoding through cloud quantum platforms, remote simulator backends, or multi-tenant gRPC/MCP services.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Air-Gapped Fleet & All-12-Capabilities Grants',
+    desc: 'Organization-wide offline Ed25519 QM4 tokens unlocking qldpc_advanced, accuracy_plus, streaming_realtime, gpu (CUDA f64 + OpenCL), vendor presets, servers, and fpga.',
+  },
+  {
+    icon: FileCheck2,
+    title: 'Procurement-Ready Paperwork & Direct Engineering',
+    desc: 'Executed commercial agreements, CycloneDX SBOM packages (DOI 25180612), SHA-256 verification manifests, W-8/vendor onboarding, and direct lead-engineer support.',
+  },
 ];
 
 export default function Commercial() {
   return (
     <>
       <SEO
-        title="Enterprise & OEM Licensing · QECTOR"
-        description={`Enterprise and OEM licences for QECTOR Decoder v3: hosted and SaaS rights, OEM and hardware bundling, named support and a signed agreement, from ${usd(PRICES.enterpriseFrom)} a year. Air-gapped licensing.`}
+        title={`Enterprise & C ABI OEM Licensing · QECTOR Mega v${MEGA_VERSION}`}
+        description="Enterprise, SaaS, and 32-symbol C ABI OEM licensing for QECTOR Mega v5.0.0. Air-gapped offline QM4 Ed25519 tokens, written agreements, and direct engineering support via admin@qector.store."
       />
-      <section className="relative py-24 md:py-28 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-surface/50 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding max-w-3xl mx-auto">
-          <span className="eyebrow-pill">Enterprise &amp; OEM</span>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1] my-6">
-            <NeuralReveal text="Enterprise & OEM Licensing" className="text-4xl md:text-6xl font-extrabold" />
+
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-5xl mx-auto">
+          <span className="eyebrow-pill-gold mb-5">Enterprise · Hardware OEM · 32-Symbol Frozen C ABI</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text="Enterprise & OEM Licensing" triggerOnView={false} />
           </h1>
-          <p className="text-secondary text-lg md:text-xl leading-relaxed mb-8">
-            For teams that put QECTOR in front of their own customers, inside their hardware, or under their own contract terms.
-            From {usd(PRICES.enterpriseFrom)} a year, with licences that verify offline.
+          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
+            For quantum hardware vendors, national labs, and commercial platforms integrating{' '}
+            <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> across production clusters, hosted
+            APIs, or embedded C ABI control stacks—licensed directly with offline <code className="text-gold-300">QM4..</code>{' '}
+            Ed25519 verification and zero telemetry.
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Link to="/contact" className="btn-gold">Talk to us</Link>
-            <Link to="/pricing" className="btn-cyan">Compare all plans</Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <a href={MEGA_LINKS.licensingMailto} className="btn-cyan text-sm">
+              <Mail size={16} aria-hidden="true" />
+              Contact admin@qector.store
+            </a>
+            <CopyTextButton text={MEGA_LINKS.email} />
+            <Link to="/pricing" className="btn-outline text-sm">
+              All Licensing &amp; Capabilities
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
+      <section className="section-padding pb-20">
         <div className="max-w-5xl mx-auto space-y-10">
-          <div className="grid sm:grid-cols-2 gap-6">
-            {OFFERS.map((o) => (
-              <div key={o.title} className="card-surface">
-                <h2 className="text-lg font-bold mb-2">{o.title}</h2>
-                <p className="text-secondary text-sm leading-relaxed">{o.body}</p>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {ENTERPRISE_TRACKS.map((t) => {
+              const Icon = t.icon;
+              return (
+                <div key={t.title} className="card-surface">
+                  <Icon size={20} className="text-gold-300 mb-3" aria-hidden="true" />
+                  <h2 className="text-lg font-bold text-slate-100 mb-2">{t.title}</h2>
+                  <p className="text-sm text-slate-300 leading-relaxed">{t.desc}</p>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="card-surface">
-            <h2 className="text-xl font-bold mb-4">How it works</h2>
-            <ol className="list-decimal pl-5 space-y-2 text-secondary text-sm leading-relaxed">
-              {STEPS.map((s) => <li key={s}>{s}</li>)}
-            </ol>
-          </div>
-
-          <div className="card-surface">
-            <h2 className="text-xl font-bold mb-3">Not sure you need Enterprise?</h2>
-            <p className="text-secondary text-sm leading-relaxed">
-              Internal research and production use, including GPU decoding, is covered by Pro ({usd(PRICES.proMonthly)}/month) or Lab
-              ({usd(PRICES.lab)}/year), bought online with no seat counts. You need Enterprise only for hosted or customer-facing use, OEM
-              redistribution or custom contract terms. See the{' '}
-              <Link to="/license-agreement" className="text-cyan-300 hover:underline">Commercial Licence Agreement</Link> and the{' '}
-              <Link to="/security" className="text-cyan-300 hover:underline">Security &amp; Trust</Link> pack for procurement.
+          <div className="card-featured">
+            <h2 className="text-2xl font-bold text-slate-50 mb-3">Start a Commercial or Evaluation Scoping Thread</h2>
+            <p className="text-sm text-slate-300 mb-4">
+              Email <a href={MEGA_LINKS.licensingMailto} className="link-accent font-mono">admin@qector.store</a> with:
             </p>
+            <ul className="space-y-2.5 mb-6">
+              {INQUIRY_CHECKLIST.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-slate-200">
+                  <CheckCircle2 size={16} className="text-cyan-300 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-4 text-xs text-slate-300 pt-4 border-t border-slate-800">
+              <a href={MEGA_ZENODO_RECORDS[0].url} target="_blank" rel="noopener noreferrer" className="link-accent">
+                White Paper ({MEGA_ZENODO_RECORDS[0].doi}) →
+              </a>
+              <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent">
+                78-Page Test Results ({MEGA_ZENODO_RECORDS[1].doi}) →
+              </a>
+              <a href={MEGA_ZENODO_RECORDS[3].url} target="_blank" rel="noopener noreferrer" className="link-accent">
+                Provenance &amp; SBOM ({MEGA_ZENODO_RECORDS[3].doi}) →
+              </a>
+            </div>
           </div>
         </div>
       </section>

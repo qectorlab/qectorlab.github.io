@@ -1,220 +1,331 @@
-// Single release registry - the one source of truth for every version,
-// platform and evidence claim surfaced on the site (audit item A1/H1).
-// Never hand-type a release version in a page: import it from here.
+// Single source of truth for QECTOR Mega v5.0.0 (current flagship) and
+// legacy QECTOR Decoder v3 / companion tool releases.
+// Every page, prerender shell, metadata file, and citation reads from here.
 
-export interface WorkbenchRelease {
-  id: 'windows' | 'linux' | 'macos';
-  label: string;
-  arch: string;
-  version: string;
-  releaseDate: string;
-  backendVersion: string;
-  mcpTools: number;
-  decoderKinds: number;
-  codeFamilies: number;
-  releaseUrl: string;
-  artifact: string;
-  artifactUrl: string;
-  artifactSha256: string;
+export interface WheelArtifact {
+  filename: string;
+  platform: string;
+  python: string;
+  abi: string;
+  features: string;
+  sha256: string;
+  sizeBytes: number;
+  crates: number;
 }
-
-export const PYPI_PACKAGE = 'qector-decoder-v3';
-export const PYPI_VERSION = '1.0.1';
-export const PYPI_WHEELS = 18;
-export const PYTHON_RANGE = '3.9-3.14';
-// The same range written for French copy ("Python 3.9 à 3.14").
-export const PYTHON_RANGE_FR = PYTHON_RANGE.replace('-', ' à ');
-// Requirement specifier for every install command shown to buyers. The floor is
-// 1.0.1, the first release in which every paid licence token unlocks GPU batch
-// decoding; it is a floor, not the current version, so it does not follow
-// PYPI_VERSION automatically.
-export const PYPI_INSTALL_SPEC = `${PYPI_PACKAGE}>=1.0.1,<2`;
-export const PYPI_FIRST_STABLE_VERSION = '1.0.0';
-export const PYPI_URL = 'https://pypi.org/project/qector-decoder-v3/';
-export const REFERENCE_MANUAL_DOI = '10.5281/zenodo.21941046';
-export const REGISTRY_UPDATED_AT = '2026-11-06';
-
-// Dates are PyPI upload dates (UTC), verified against the public JSON API on
-// 2026-08-25 (1.0.1 on 2026-11-06). Do not infer a release date from a local commit or file time.
-export const PYPI_RELEASES = [
-  { version: '1.0.1', releaseDate: '2026-11-06', label: 'Fixes, Python 3.14, GPU on Pro, provenance' },
-  { version: '1.0.0', releaseDate: '2026-08-06', label: 'First stable release' },
-  { version: '0.7.0', releaseDate: '2026-08-02', label: 'Published PyPI milestone' },
-  { version: '0.6.9', releaseDate: '2026-07-26', label: 'Published PyPI milestone' },
-  { version: '0.6.8', releaseDate: '2026-07-22', label: 'Published PyPI milestone' },
-  { version: '0.6.6', releaseDate: '2026-07-12', label: 'Published PyPI milestone' },
-  { version: '0.6.2', releaseDate: '2026-07-07', label: 'Published PyPI milestone' },
-  { version: '0.6.1', releaseDate: '2026-07-05', label: 'Published PyPI milestone' },
-  { version: '0.6.0', releaseDate: '2026-07-05', label: 'Published PyPI milestone' },
-  { version: '0.5.9', releaseDate: '2026-07-05', label: 'Published PyPI milestone' },
-  { version: '0.5.8', releaseDate: '2026-07-02', label: 'Published PyPI milestone' },
-  { version: '0.5.7', releaseDate: '2026-07-02', label: 'Published PyPI milestone' },
-  { version: '0.5.6', releaseDate: '2026-06-29', label: 'Published PyPI milestone' },
-  { version: '0.5.5', releaseDate: '2026-06-28', label: 'Published PyPI milestone' },
-  { version: '0.5.4', releaseDate: '2026-06-27', label: 'Published PyPI milestone' },
-  { version: '0.5.3', releaseDate: '2026-06-25', label: 'Published PyPI milestone' },
-  { version: '0.5.2', releaseDate: '2026-06-25', label: 'Published PyPI milestone' },
-  { version: '0.5.1', releaseDate: '2026-06-24', label: 'Published PyPI milestone' },
-  { version: '0.5.0', releaseDate: '2026-06-24', label: 'First recorded PyPI release' },
-];
-
-// Registry entries for the two releases pages name most often. A version
-// constant with no matching PYPI_RELEASES row fails the build instead of
-// rendering an undefined date.
-function pypiRelease(version: string) {
-  const release = PYPI_RELEASES.find((r) => r.version === version);
-  if (!release) throw new Error(`releases.ts: PYPI_RELEASES has no entry for ${version}`);
-  return release;
-}
-export const PYPI_CURRENT_RELEASE = pypiRelease(PYPI_VERSION);
-export const PYPI_FIRST_STABLE_RELEASE = pypiRelease(PYPI_FIRST_STABLE_VERSION);
-
-export const CLAUDE_PLUGIN_RELEASE = {
-  version: '2.0.1',
-  releaseDate: '2026-11-06',
-  releaseUrl: 'https://github.com/GuillaumeLessard/qector-claude-plugin/releases/tag/v2.0.1',
-};
-
-// Verified against the public GitHub v1.0.7 release tags on 2026-09-10. macOS not ready yet.
-export const WORKBENCH_RELEASES: WorkbenchRelease[] = [
-  {
-    id: 'windows',
-    label: 'Windows',
-    arch: 'x64',
-    version: 'v1.0.7',
-    releaseDate: '2026-09-04',
-    backendVersion: '1.0.0', // bundled in the v1.0.7 app builds
-    mcpTools: 85,
-    decoderKinds: 19,
-    codeFamilies: 10,
-    releaseUrl:
-      'https://github.com/qectorlab/qector-decoder-workbench-windows/releases/tag/v1.0.7',
-    artifact: 'QectorWorkbench-Portable.exe',
-    artifactUrl:
-      'https://github.com/qectorlab/qector-decoder-workbench-windows/releases/download/v1.0.7/QectorWorkbench-Portable.exe',
-    artifactSha256: 'c53ca5f4fc49152f242a847d0ca11f147164dda426ae29ec170c451871b8ab13',
-  },
-  {
-    id: 'linux',
-    label: 'Linux',
-    arch: 'x64',
-    version: 'v1.0.7',
-    releaseDate: '2026-09-04',
-    backendVersion: '1.0.0', // bundled in the v1.0.7 app builds
-    mcpTools: 85,
-    decoderKinds: 19,
-    codeFamilies: 10,
-    releaseUrl:
-      'https://github.com/qectorlab/qector-decoder-workbench-linux/releases/tag/v1.0.7',
-    artifact: 'QectorWorkbench-Portable',
-    artifactUrl:
-      'https://github.com/qectorlab/qector-decoder-workbench-linux/releases/download/v1.0.7/QectorWorkbench-Portable',
-    artifactSha256: 'aa3949d25082165dc3b89115486e1ea4e210cd5254659da32185fe6a8e71a1c8',
-  },
-];
-
-export const WORKBENCH_VERSION_SUMMARY = WORKBENCH_RELEASES.map(
-  (r) => `${r.label} ${r.version}`
-).join(' · ');
-
-// Canonical seller record - used by Terms, Refund, Privacy, Commercial and
-// all structured data (audit item L1). One record, no exceptions.
-export const SELLER_RECORD = {
-  name: 'Guillaume Lessard',
-  tradingAs: 'iD01t Productions',
-  street: '288 boul. des Ormeaux',
-  city: 'Longueuil',
-  region: 'Québec',
-  country: 'Canada',
-  postalCode: 'J4L 1J4',
-  email: 'admin@qector.store',
-};
-
-export const SELLER_ADDRESS_LINE = `${SELLER_RECORD.street}, ${SELLER_RECORD.city}, ${SELLER_RECORD.region}, ${SELLER_RECORD.country} ${SELLER_RECORD.postalCode}`;
-
-// Six-record Zenodo evidence corpus, each verified live on 2026-08-21 via
-// zenodo.org/api/records/<id> (audit items H4/H6/A5).
-export type ZenodoKind =
-  | 'manual'
-  | 'restricted-source-custody'
-  | 'verification-validation'
-  | 'technical-monograph'
-  | 'normative-manual'
-  | 'verification-bundle';
 
 export interface ZenodoRecord {
-  id: number;
   doi: string;
   url: string;
   title: string;
-  kind: ZenodoKind;
-  kindLabel: string;
+  scope: string;
   date: string;
   access: 'open' | 'embargoed';
+  pages?: string;
 }
 
-export const ZENODO_RECORDS: ZenodoRecord[] = [
+export const MEGA_VERSION = '5.0.0';
+export const MEGA_RELEASE_DATE = '2026-12-15';
+export const MEGA_PACKAGE = 'qector-mega';
+export const MEGA_MODULE = 'qector_mega';
+export const MEGA_INSTALL_SPEC = 'qector-mega==5.0.0';
+export const MEGA_WHEELS_COUNT = 7;
+export const MEGA_PYTHON_RANGE = '3.9–3.13';
+export const MEGA_PYTHON_RANGE_FR = '3.9 à 3.13';
+export const MEGA_LICENSE_SPDX = 'LicenseRef-Qector-Proprietary';
+
+export const MEGA_LINKS = {
+  githubRepo: 'https://github.com/GuillaumeLessard/qector-mega',
+  githubRelease: 'https://github.com/GuillaumeLessard/qector-mega/releases/tag/v5.0.0',
+  githubDiscussion: 'https://github.com/GuillaumeLessard/qector-mega/discussions/1',
+  pypiRoot: 'https://pypi.org/project/qector-mega/',
+  pypiRelease: 'https://pypi.org/project/qector-mega/5.0.0/',
+  email: 'admin@qector.store',
+  mailto: 'mailto:admin@qector.store',
+  licensingMailto:
+    'mailto:admin@qector.store?subject=QECTOR%20Mega%20v5.0.0%20Licensing%20%26%20Evaluation',
+  bluesky: 'https://bsky.app/profile/id01t.bsky.social',
+  orcid: 'https://orcid.org/0009-0000-3465-3753',
+  linkedin: 'https://www.linkedin.com/in/qector/',
+  githubOrg: 'https://github.com/qectorlab',
+  githubAuthor: 'https://github.com/GuillaumeLessard',
+  // Legacy / companion repos
+  legacyPypi: 'https://pypi.org/project/qector-decoder-v3/',
+  legacyGithub: 'https://github.com/GuillaumeLessard/qector-decoder',
+  proofRepo: 'https://github.com/GuillaumeLessard/qector-proof',
+  claudePluginRepo: 'https://github.com/GuillaumeLessard/qector-claude-plugin',
+  workbenchWinRepo: 'https://github.com/qectorlab/qector-decoder-workbench-windows/releases',
+  workbenchLinuxRepo: 'https://github.com/qectorlab/qector-decoder-workbench-linux/releases',
+} as const;
+
+export const MEGA_ZENODO_RECORDS: ZenodoRecord[] = [
   {
-    id: 21611214,
-    doi: '10.5281/zenodo.21611214',
-    url: 'https://doi.org/10.5281/zenodo.21611214',
-    title: 'QECTOR Decoder v3 (v1.0.0) - User Manual',
-    kind: 'manual',
-    kindLabel: 'User manual',
-    date: '2026-08-06',
+    doi: '10.5281/zenodo.25178874',
+    url: 'https://doi.org/10.5281/zenodo.25178874',
+    title: 'Technical White Paper',
+    scope: 'Architecture, type-enforced faithfulness contract, measured results, and scope boundaries (29 pp.)',
+    date: '2026-12-14',
+    access: 'open',
+    pages: '29 pages',
+  },
+  {
+    doi: '10.5281/zenodo.25176184',
+    url: 'https://doi.org/10.5281/zenodo.25176184',
+    title: 'Release Test Results Report (v3)',
+    scope: '78-page r6 verification report: 6.5M shots, 98 matching points, qLDPC Gross code, Tesla T4 f64 GPU parity',
+    date: '2026-12-13',
+    access: 'open',
+    pages: '78 pages',
+  },
+  {
+    doi: '10.5281/zenodo.25175013',
+    url: 'https://doi.org/10.5281/zenodo.25175013',
+    title: 'User Manual',
+    scope: 'Complete API reference (65 classes, 83 functions), typed errors, Sinter/Qiskit adapters, offline QM4 licensing (52 pp.)',
+    date: '2026-12-13',
+    access: 'open',
+    pages: '52 pages',
+  },
+  {
+    doi: '10.5281/zenodo.25180612',
+    url: 'https://doi.org/10.5281/zenodo.25180612',
+    title: 'Signed Provenance & SBOM Archive',
+    scope: 'Release provenance, CycloneDX SBOMs, SHA-256 manifests, and cryptographic build signatures',
+    date: '2026-12-15',
     access: 'open',
   },
   {
-    id: 21822738,
-    doi: '10.5281/zenodo.21822738',
-    url: 'https://doi.org/10.5281/zenodo.21822738',
-    title: 'QECTOR Decoder v3',
-    kind: 'restricted-source-custody',
-    kindLabel: 'Restricted source custody',
-    date: '2026-08-06',
-    access: 'embargoed',
-  },
-  {
-    id: 21823755,
-    doi: '10.5281/zenodo.21823755',
-    url: 'https://doi.org/10.5281/zenodo.21823755',
-    title: 'QECTOR Decoder v3 (1.0.0) - Full Scientific Verification & Validation Report',
-    kind: 'verification-validation',
-    kindLabel: 'V&V report',
-    date: '2026-08-06',
+    doi: '10.5281/zenodo.25227313',
+    url: 'https://doi.org/10.5281/zenodo.25227313',
+    title: 'Supplemental Archive Deposit',
+    scope: 'Supplemental QECTOR Mega v5.0.0 verification and release archive deposit',
+    date: '2026-12-15',
     access: 'open',
   },
+];
+
+export const MEGA_WHEELS: WheelArtifact[] = [
   {
-    id: 21850315,
-    doi: '10.5281/zenodo.21850315',
-    url: 'https://doi.org/10.5281/zenodo.21850315',
-    title:
-      'qector-decoder-v3: A High-Performance, Multi-Backend Software Architecture for Quantum Error Correction',
-    kind: 'technical-monograph',
-    kindLabel: 'Technical monograph',
-    date: '2026-08-08',
-    access: 'open',
+    filename: 'qector_mega-5.0.0-cp39-cp39-manylinux_2_35_x86_64.whl',
+    platform: 'Linux x86_64 (manylinux_2_35)',
+    python: 'CPython 3.9',
+    abi: 'cp39',
+    features: 'full (CPU + CUDA + OpenCL + MCP + gRPC + FPGA host)',
+    sha256: 'e97ec900eac76f6f6bd31ddc319973ba3112a9d1a7631da12c005832a73d08cd',
+    sizeBytes: 3830137,
+    crates: 301,
   },
   {
-    id: 21941046,
+    filename: 'qector_mega-5.0.0-cp310-cp310-manylinux_2_35_x86_64.whl',
+    platform: 'Linux x86_64 (manylinux_2_35)',
+    python: 'CPython 3.10',
+    abi: 'cp310',
+    features: 'full (CPU + CUDA + OpenCL + MCP + gRPC + FPGA host)',
+    sha256: '319192f8655665eee4b32ba4ea65b1fde1cb3fd2c5b4d86bec985d85d3eac77c',
+    sizeBytes: 3828666,
+    crates: 301,
+  },
+  {
+    filename: 'qector_mega-5.0.0-cp311-cp311-manylinux_2_35_x86_64.whl',
+    platform: 'Linux x86_64 (manylinux_2_35)',
+    python: 'CPython 3.11',
+    abi: 'cp311',
+    features: 'full (CPU + CUDA + OpenCL + MCP + gRPC + FPGA host)',
+    sha256: 'f08f1e99232cf17ddce5419b4a01211463613ba6084e0453ebc18b2f7252313e',
+    sizeBytes: 3828693,
+    crates: 301,
+  },
+  {
+    filename: 'qector_mega-5.0.0-cp312-cp312-manylinux_2_35_x86_64.whl',
+    platform: 'Linux x86_64 (manylinux_2_35)',
+    python: 'CPython 3.12',
+    abi: 'cp312',
+    features: 'full (CPU + CUDA + OpenCL + MCP + gRPC + FPGA host)',
+    sha256: 'cfab54f0556e2805ad60223daa76aed13b8e852c04303980600aeaef090197af',
+    sizeBytes: 3821184,
+    crates: 301,
+  },
+  {
+    filename: 'qector_mega-5.0.0-cp313-cp313-manylinux_2_35_x86_64.whl',
+    platform: 'Linux x86_64 (manylinux_2_35)',
+    python: 'CPython 3.13',
+    abi: 'cp313',
+    features: 'full (CPU + CUDA + OpenCL + MCP + gRPC + FPGA host)',
+    sha256: 'a1d7da7bdc1d9c91a78de619581a59f4393150757de3703c07450a18e2c2d3e8',
+    sizeBytes: 3820968,
+    crates: 301,
+  },
+  {
+    filename: 'qector_mega-5.0.0-cp39-abi3-macosx_11_0_arm64.whl',
+    platform: 'macOS 11+ ARM64 (Apple Silicon)',
+    python: 'CPython 3.9–3.13+ (abi3)',
+    abi: 'cp39-abi3',
+    features: 'wheel_macos (CPU decoders, Sinter/Qiskit, MCP)',
+    sha256: '5dd8048a1625be6eee4244924acb6104fff8f93985b66f06381bd074d86b5a06',
+    sizeBytes: 2616241,
+    crates: 203,
+  },
+  {
+    filename: 'qector_mega-5.0.0-cp39-abi3-win_amd64.whl',
+    platform: 'Windows x64 (amd64)',
+    python: 'CPython 3.9–3.13+ (abi3)',
+    abi: 'cp39-abi3',
+    features: 'wheel_windows (CPU decoders, Sinter/Qiskit, MCP)',
+    sha256: '45ac70872bfd67fbe5a70a24bfe7e3d15b53638821617ef636a37ba9714d5ca0',
+    sizeBytes: 2822740,
+    crates: 203,
+  },
+];
+
+// Measured verification highlights from r6 (e409dda) — Release Test Results v3 (DOI 10.5281/zenodo.25176184)
+export const MEGA_EVIDENCE_METRICS = [
+  {
+    label: 'Residual Faithfulness',
+    value: '0 / 6.5M',
+    sublabel: 'Unfaithful corrections across 658 decoder-matrix rows',
+    detail: 'Type-enforced in Rust (UnverifiedCorrection -> Correction); 37 typed refusals counted as failures.',
+  },
+  {
+    label: 'Sparse Blossom vs PyMatching',
+    value: '1.58×',
+    sublabel: 'Median single-shot latency reduction (1.08–8.94×)',
+    detail: '98/98 circuit-noise points (d=3..99, up to 970,200 detectors); 100% shot-for-shot LER parity.',
+  },
+  {
+    label: 'qLDPC Gross Code [[144,12,12]]',
+    value: '12 / 12',
+    sublabel: 'Paired wins vs ldpc 2.4.1 (z = -3.30 to -8.00)',
+    detail: 'Tabulated φ(x) = -ln tanh(x/2) avoids binary64 tanh overflow (filed upstream as ldpc#126); independently reproduced 12/12.',
+  },
+  {
+    label: 'GPU f64 Bit-Parity (Tesla T4)',
+    value: '0 / 3.4M',
+    sublabel: 'Discordant shots vs CPU f64 BP-OSD (r6)',
+    detail: '14/14 GPU checks pass; 110/110 licensed smoke tests; 3,027 Rust unit/proptest + 101 integration tests.',
+  },
+] as const;
+
+// ---------------------------------------------------------------------------
+// Legacy v3 & Companion Tooling Registry (retained for archive & compatibility)
+// ---------------------------------------------------------------------------
+
+export interface ReleaseEntry {
+  version: string;
+  releaseDate: string;
+  label: string;
+}
+
+export const LEGACY_V3_VERSION = '1.0.1';
+export const LEGACY_V3_RELEASE_DATE = '2026-11-06';
+export const LEGACY_V3_INSTALL_SPEC = 'qector-decoder-v3==1.0.1';
+export const LEGACY_V3_WHEELS = 18;
+export const LEGACY_V3_PYTHON_RANGE = '3.9–3.14';
+
+// Backwards-compatible aliases used by existing components during transition
+export const PYPI_VERSION = MEGA_VERSION;
+export const PYPI_INSTALL_SPEC = MEGA_INSTALL_SPEC;
+export const PYPI_WHEELS = MEGA_WHEELS_COUNT;
+export const PYTHON_RANGE = MEGA_PYTHON_RANGE;
+export const PYTHON_RANGE_FR = MEGA_PYTHON_RANGE_FR;
+
+export const PYPI_RELEASES: ReleaseEntry[] = [
+  { version: '5.0.0', releaseDate: '2026-12-15', label: 'QECTOR Mega v5.0.0 (current · 7 wheels · proprietary)' },
+  { version: '1.0.1', releaseDate: '2026-11-06', label: 'Legacy v3 maintenance release (18 wheels, Python 3.9–3.14)' },
+  { version: '1.0.0', releaseDate: '2026-08-06', label: 'Legacy v3 first stable release' },
+  { version: '0.9.5', releaseDate: '2026-07-12', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.9.4', releaseDate: '2026-07-04', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.9.3', releaseDate: '2026-07-04', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.9.2', releaseDate: '2026-07-04', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.9.1', releaseDate: '2026-07-03', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.9.0', releaseDate: '2026-06-29', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.8.1', releaseDate: '2026-06-29', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.8.0', releaseDate: '2026-06-29', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.7.0', releaseDate: '2026-06-28', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.6.1', releaseDate: '2026-06-23', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.6.0', releaseDate: '2026-06-23', label: 'Legacy v3 pre-1.0 series' },
+  { version: '0.5.0', releaseDate: '2026-06-22', label: 'Legacy v3 pre-1.0 series' },
+];
+
+export const PYPI_CURRENT_RELEASE = PYPI_RELEASES[0];
+export const PYPI_FIRST_STABLE_RELEASE = PYPI_RELEASES[2];
+
+export const LEGACY_V3_ZENODO_RECORDS: ZenodoRecord[] = [
+  {
     doi: '10.5281/zenodo.21941046',
     url: 'https://doi.org/10.5281/zenodo.21941046',
-    title:
-      'QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine',
-    kind: 'normative-manual',
-    kindLabel: 'Normative reference manual',
+    title: 'Normative Reference Manual (v3 v1.0.0)',
+    scope: 'Legacy v3 mathematical specification and 15-backend architecture',
     date: '2026-08-14',
     access: 'open',
   },
   {
-    id: 22046403,
     doi: '10.5281/zenodo.22046403',
     url: 'https://doi.org/10.5281/zenodo.22046403',
-    title:
-      'QECTOR-Decoder-v3: High-Performance Compiled Rust Quantum Error Correction Engine & Verification Proof Suite',
-    kind: 'verification-bundle',
-    kindLabel: 'Verification / proof bundle',
+    title: 'Verification Proof Bundle (v3)',
+    scope: 'Legacy v3 formal proof artifacts and validation transcripts',
     date: '2026-08-21',
     access: 'open',
   },
+  {
+    doi: '10.5281/zenodo.21850315',
+    url: 'https://doi.org/10.5281/zenodo.21850315',
+    title: 'Technical Monograph (v3)',
+    scope: 'Legacy v3 multi-backend architecture monograph',
+    date: '2026-08-08',
+    access: 'open',
+  },
+  {
+    doi: '10.5281/zenodo.21823755',
+    url: 'https://doi.org/10.5281/zenodo.21823755',
+    title: 'Scientific Verification & Validation Report (v3)',
+    scope: 'Legacy v3 verification report',
+    date: '2026-08-06',
+    access: 'open',
+  },
+  {
+    doi: '10.5281/zenodo.21611214',
+    url: 'https://doi.org/10.5281/zenodo.21611214',
+    title: 'User Manual (v3 v1.0.0)',
+    scope: 'Legacy v3 user documentation',
+    date: '2026-08-06',
+    access: 'open',
+  },
+  {
+    doi: '10.5281/zenodo.21822738',
+    url: 'https://doi.org/10.5281/zenodo.21822738',
+    title: 'Restricted Source Custody (v3)',
+    scope: 'Embargoed v3 source custody deposit',
+    date: '2026-08-06',
+    access: 'embargoed',
+  },
 ];
+
+export const WORKBENCH_RELEASES = {
+  windows: {
+    version: '1.0.7',
+    releaseDate: '2026-09-04',
+    backend: 'qector-decoder-v3 1.0.0 (Legacy v3)',
+    artifact: 'QectorWorkbench-Portable.exe',
+    sha256: 'c53ca5f4fc49152f242a847d0ca11f147164dda426ae29ec170c451871b8ab13',
+    url: 'https://github.com/qectorlab/qector-decoder-workbench-windows/releases/tag/v1.0.7',
+    downloadUrl:
+      'https://github.com/qectorlab/qector-decoder-workbench-windows/releases/download/v1.0.7/QectorWorkbench-Portable.exe',
+  },
+  linux: {
+    version: '1.0.7',
+    releaseDate: '2026-09-04',
+    backend: 'qector-decoder-v3 1.0.0 (Legacy v3)',
+    artifact: 'QectorWorkbench-Portable',
+    sha256: 'aa3949d25082165dc3b89115486e1ea4e210cd5254659da32185fe6a8e71a1c8',
+    url: 'https://github.com/qectorlab/qector-decoder-workbench-linux/releases/tag/v1.0.7',
+    downloadUrl:
+      'https://github.com/qectorlab/qector-decoder-workbench-linux/releases/download/v1.0.7/QectorWorkbench-Portable',
+  },
+} as const;
+
+export const CLAUDE_PLUGIN_RELEASE = {
+  version: '2.0.1',
+  releaseDate: '2026-11-06',
+  backend: 'qector-decoder-v3 1.0.1 (Legacy v3)',
+  repoUrl: 'https://github.com/GuillaumeLessard/qector-claude-plugin',
+  releasesUrl: 'https://github.com/GuillaumeLessard/qector-claude-plugin/releases',
+} as const;

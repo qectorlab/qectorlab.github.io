@@ -22,8 +22,8 @@ interface SEOProps {
 const OG_LOCALE: Record<string, string> = { en: 'en_US', fr: 'fr_FR' };
 
 export function SEO({
-  title = 'QECTOR · Quantum Error Correction Decoding for Python',
-  description = 'QECTOR Decoder v3 - Rust-core Python quantum error correction decoder. v1.0.1 stable release with API stability tiers, a qector CLI, and a reproducible measurement harness (qector bench) for measuring on your own hardware.',
+  title = 'QECTOR Mega v5.0.0 · Verified Quantum Error Correction for Python',
+  description = 'QECTOR Mega v5.0.0 — Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing.',
   ogImage,
   noindex = false,
   lang = 'en',
@@ -59,7 +59,7 @@ export function SEO({
     setMeta('meta[property="og:type"]', 'website');
     setMeta('meta[property="og:locale"]', OG_LOCALE[lang] ?? 'en_US');
     setMeta('meta[property="og:image"]', shareImage);
-    setMeta('meta[property="og:image:alt"]', 'QECTOR official logo');
+    setMeta('meta[property="og:image:alt"]', title);
     setMeta('meta[property="og:site_name"]', 'QECTOR');
     setMeta('meta[name="twitter:card"]', 'summary_large_image');
     setMeta('meta[name="twitter:title"]', title);

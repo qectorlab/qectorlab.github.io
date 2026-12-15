@@ -1,14 +1,16 @@
 import numpy as np
-from qector_decoder_v3 import BlossomDecoder, UnionFindDecoder, generate_parity_check_matrix
+import qector_mega as qm
 
 # Distance-5 repetition code: 5 data qubits, 4 parity checks.
-check_to_qubits = [[0, 1], [1, 2], [2, 3], [3, 4]]
-H = generate_parity_check_matrix(check_to_qubits, 5)
+checks, n_qubits = qm.py_generate_repetition_code_checks(5)
+H = np.zeros((len(checks), n_qubits), dtype=np.uint8)
+for row, qs in enumerate(checks):
+    H[row, qs] = 1
 
 error = np.array([0, 0, 1, 0, 0], dtype=np.uint8)
-syndrome = (H @ error) % 2                      # which checks fire
+syndrome = (H @ error) % 2  # uint8 numpy array required
 
-for decoder in (UnionFindDecoder(check_to_qubits, 5), BlossomDecoder(check_to_qubits, 5)):
-    correction = np.asarray(decoder.decode(syndrome), dtype=np.uint8)
-    assert np.array_equal((H @ correction) % 2, syndrome)   # H·c = s (mod 2)
-    print(type(decoder).__name__, correction)
+for dec in (qm.UnionFindDecoder(checks, n_qubits), qm.SparseBlossomDecoder(checks, n_qubits)):
+    corr = np.asarray(dec.decode(syndrome), dtype=np.uint8)
+    assert np.array_equal((H @ corr) % 2, syndrome)  # type-enforced H·c = s (mod 2)
+    print(type(dec).__name__, corr)

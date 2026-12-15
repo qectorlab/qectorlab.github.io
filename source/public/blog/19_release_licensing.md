@@ -53,7 +53,7 @@ The v1.0.0 manual documents these distance caps:
 | Pro | 19 | No |
 | Enterprise | 63 | Yes |
 
-> **Update (1.0.1), November 2026:** every paid licence, Pro or Enterprise, unlocks GPU batch decoding.
+> **Update (QECTOR Mega v5.0.0), December 2026:** QECTOR Mega v5.0.0 (`qector-mega==5.0.0`, `SPDX: LicenseRef-Qector-Proprietary`) supersedes legacy v3 distance caps with 12 offline Ed25519 `QM4..` capability gates (`~/.config/qector/license.key`) across 7 prebuilt wheels (Linux, Windows, macOS) with published `SHA256SUMS` and CycloneDX SBOMs (`doi:10.5281/zenodo.25180612`). Commercial licensing is handled directly via `admin@qector.store`.
 
 Tokens are verified offline in the Rust core using Ed25519, with expiry and an offline revocation list. Decoding never makes a blocking network call.
 

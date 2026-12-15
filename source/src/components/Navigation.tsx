@@ -1,314 +1,363 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Menu, X, ChevronDown, Mail, Sparkles } from 'lucide-react';
+import { MEGA_LINKS, MEGA_VERSION } from '../lib/releases';
 
-interface NavItem { label: string; href: string; note?: string }
-interface NavGroup { label: string; items: NavItem[] }
-type NavEntry = NavItem | NavGroup;
-
-const isGroup = (e: NavEntry): e is NavGroup => 'items' in e;
-
-// Pages with a translated twin; everything else switches to the language's home.
-const TWINS = ['/decoder', '/license', '/pricing', '/terms', '/privacy', '/refund', '/license-agreement'];
-function otherLanguage(pathname: string): { href: string; label: string; lang: string } {
-  const path = pathname.replace(/\/$/, '') || '/';
-  if (path === '/fr' || path.startsWith('/fr/')) {
-    const en = path === '/fr' ? '/' : path.slice(3);
-    return { href: TWINS.includes(en) || en === '/' ? en : '/', label: 'EN', lang: 'en' };
-  }
-  return { href: TWINS.includes(path) ? `/fr${path}` : '/fr', label: 'FR', lang: 'fr' };
+interface DropdownItem {
+  label: string;
+  to: string;
+  desc: string;
+  badge?: string;
 }
 
-const navEntries: NavEntry[] = [
-  {
-    label: 'Products',
-    items: [
-      { label: 'Decoder', href: '/decoder', note: 'Python library, Rust core' },
-      { label: 'Claude Plugin', href: '/claude-plugin', note: 'Air-gapped MCP for Claude' },
-      { label: 'Workbench', href: '/workbench', note: 'Free desktop GUI' },
-      { label: 'MCP Server', href: '/mcp-server', note: 'Tools for any MCP client' },
-      { label: 'Installers', href: '/installer', note: 'Downloads and checksums' },
-    ],
-  },
-  {
-    label: 'Resources',
-    items: [
-      { label: 'Getting Started', href: '/getting-started', note: 'Tutorial, about 15 minutes' },
-      { label: 'Documentation', href: '/docs', note: 'Docs hub' },
-      { label: 'Use Cases', href: '/use-cases', note: 'Who it is for' },
-      { label: 'User Manual', href: '/manual', note: 'Reference manual (DOI)' },
-      { label: 'Technical Reference', href: '/technical-reference', note: 'API tiers and decoders' },
-      { label: 'Compare', href: '/compare', note: 'QECTOR and alternatives' },
-      { label: 'Evidence', href: '/evidence', note: 'Validation and DOIs' },
-      { label: 'Changelog', href: '/changelog', note: 'Every release' },
-      { label: 'Blog', href: '/blog', note: 'QEC articles' },
-    ],
-  },
-  { label: 'Pricing', href: '/pricing' },
-  {
-    label: 'Company',
-    items: [
-      { label: 'About', href: '/about' },
-      { label: 'Founder', href: '/guillaume-lessard' },
-      { label: 'Enterprise & OEM', href: '/commercial' },
-      { label: 'Security & Trust', href: '/security' },
-      { label: 'Status', href: '/status' },
-      { label: 'Licence Agreement', href: '/license-agreement' },
-    ],
-  },
-  { label: 'Contact', href: '/contact' },
+const FR_PAIRS: Record<string, string> = {
+  '/': '/fr',
+  '/decoder': '/fr/decoder',
+  '/pricing': '/fr/pricing',
+  '/license': '/fr/license',
+  '/license-agreement': '/fr/license-agreement',
+  '/privacy': '/fr/privacy',
+  '/terms': '/fr/terms',
+  '/refund': '/fr/refund',
+};
+
+const EN_PAIRS: Record<string, string> = Object.fromEntries(
+  Object.entries(FR_PAIRS).map(([en, fr]) => [fr, en]),
+);
+
+const platformItemsEn: DropdownItem[] = [
+  { label: 'QECTOR Mega v5.0.0', to: '/decoder', desc: '65 classes, 83 functions, Rust/PyO3 + CUDA f64', badge: 'v5.0.0' },
+  { label: 'Installation & SHA256SUMS', to: '/installer', desc: '7 prebuilt wheels for Linux, Windows & macOS', badge: 'v5.0.0' },
+  { label: 'Evidence & Reports', to: '/evidence', desc: '5-record Zenodo suite & 78-page r6 test report', badge: 'v5.0.0' },
+  { label: 'Compare Decoders', to: '/compare', desc: 'Measured r6 parity vs PyMatching 2.4.0 & ldpc 2.4.1' },
+  { label: 'Use Cases', to: '/use-cases', desc: 'Hardware teams, qLDPC research, streaming & OEM' },
+  { label: 'MCP Server', to: '/mcp-server', desc: '13 built-in native MCP tools + legacy v3 adapter' },
+  { label: 'Workbench GUI', to: '/workbench', desc: 'Desktop GUI & 85-tool MCP server', badge: 'v3' },
+  { label: 'Claude Plugin', to: '/claude-plugin', desc: '28 skills, 5 agents, air-gapped MCP', badge: 'v3' },
+];
+
+const docsItemsEn: DropdownItem[] = [
+  { label: 'Documentation Hub', to: '/docs', desc: 'v5.0.0 manuals, Zenodo DOIs & guides' },
+  { label: 'Getting Started', to: '/getting-started', desc: '15-minute hands-on walkthrough in qector_mega' },
+  { label: 'User Manual', to: '/manual', desc: 'Decoders, typed errors, QM4 offline licensing' },
+  { label: 'Technical Reference & API', to: '/technical-reference', desc: 'Full 159-entry API index extracted from v5.0.0' },
+  { label: 'Changelog', to: '/changelog', desc: 'Mega v5.0.0 release & legacy v3 history' },
+  { label: 'Security & Provenance', to: '/security', desc: 'Zero telemetry, SBOMs, SHA256SUMS & disclosure' },
+  { label: 'Status', to: '/status', desc: 'Live PyPI v5.0.0 & endpoint status' },
+];
+
+const companyItemsEn: DropdownItem[] = [
+  { label: 'About QECTOR', to: '/about', desc: 'Architecture philosophy, milestones & transparency' },
+  { label: 'Guillaume Lessard', to: '/guillaume-lessard', desc: 'Founder & Lead Engineer · ORCID 0009-0000-3465-3753' },
+  { label: 'Enterprise & OEM', to: '/commercial', desc: 'Custom scopes, C ABI OEM & hosted deployments' },
+  { label: 'License Overview', to: '/license', desc: 'Proprietary wheels-only model & legacy v3 archive' },
+  { label: 'Contact Engineering', to: '/contact', desc: 'Direct inquiry via admin@qector.store' },
 ];
 
 export default function Navigation() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const hoverOpenedAt = useRef(0);
-  const lastScrollY = useRef(0);
-  const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
-  const handleScroll = useCallback(() => {
-    const currentScrollY = window.scrollY;
-    setScrolled(currentScrollY > 50);
-    setHidden(currentScrollY > 200 && currentScrollY > lastScrollY.current);
-    lastScrollY.current = currentScrollY;
+  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
+  const isFrench = normalizedPath === '/fr' || normalizedPath.startsWith('/fr/');
+  const langSwitchTarget = isFrench ? (EN_PAIRS[normalizedPath] ?? '/') : (FR_PAIRS[normalizedPath] ?? '/fr');
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 18);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [handleScroll]);
-
-  // Close the mobile menu whenever the route changes. This is a legitimate
-  // effect: we can't derive `isOpen` from `location` because the user can also
-  // toggle it independently, but we need to reset it on navigation. React 19's
-  // linter flags setState-in-effect as a perf hazard, so we keep the reset but
-  // silence the rule with a targeted comment explaining why it's intentional.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsOpen(false);
-    setOpenGroup(null);
-  }, [location]);
-
-  useEffect(() => {
-    if (!openGroup) return;
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent) {
-        if (e.key === 'Escape') setOpenGroup(null);
-        return;
-      }
-      const target = e.target as HTMLElement | null;
-      if (!target?.closest('[data-nav-group]')) setOpenGroup(null);
-    };
-    window.addEventListener('mousedown', close);
-    window.addEventListener('keydown', close);
-    return () => {
-      window.removeEventListener('mousedown', close);
-      window.removeEventListener('keydown', close);
-    };
-  }, [openGroup]);
-
-  useEffect(() => {
-    // While the mobile menu is open it behaves like a dialog: the page behind
-    // it does not scroll and cannot be reached by keyboard or screen reader.
-    const behind = [document.getElementById('main-content'), document.querySelector('footer')];
-    document.body.style.overflow = isOpen ? 'hidden' : '';
-    behind.forEach((el) => el?.toggleAttribute('inert', isOpen));
-    return () => {
-      document.body.style.overflow = '';
-      behind.forEach((el) => el?.removeAttribute('inert'));
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false);
+      if (e.key === 'Escape') {
+        setOpenDropdown(null);
+        setMobileOpen(false);
+      }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen]);
+    const onClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, []);
 
-  const isActive = (href: string) => {
-    if (href === '/') return location.pathname === '/';
-    return location.pathname === href || location.pathname.startsWith(`${href}/`);
+  const closeAll = () => {
+    setOpenDropdown(null);
+    setMobileOpen(false);
   };
-  const groupActive = (g: NavGroup) => g.items.some((i) => isActive(i.href));
 
-  return (
-    <>
-      <nav
-        aria-label="Main"
-        className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-6xl transition-all duration-500 ease-out ${
-          hidden && !isOpen ? '-translate-y-[140%]' : 'translate-y-0'
-        }`}
-        inert={hidden && !isOpen}
-      >
-        <div
-          className={`glass-nav rounded-2xl px-4 sm:px-6 py-3 transition-all duration-300 ${
-            scrolled ? 'shadow-deep' : ''
+  const toggleDropdown = (name: string) => {
+    setOpenDropdown((prev) => (prev === name ? null : name));
+  };
+
+  const isActive = (to: string) => normalizedPath === (to.replace(/\/+$/, '') || '/');
+
+  const renderDropdown = (name: string, label: string, items: DropdownItem[]) => {
+    const isOpen = openDropdown === name;
+    const anyActive = items.some((i) => isActive(i.to));
+    return (
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => toggleDropdown(name)}
+          aria-expanded={isOpen}
+          aria-haspopup="true"
+          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            anyActive || isOpen
+              ? 'text-cyan-200 bg-cyan-300/10'
+              : 'text-slate-300 hover:text-slate-100 hover:bg-white/5'
           }`}
         >
-          <div className="flex items-center justify-between">
-            {/* Logo */}
-            <Link
-              to="/"
-              className="flex items-center gap-2.5 text-cyan-300 hover:text-cyan-100 transition-colors"
-            >
-              <img src="/images/logo-80.webp" srcSet="/images/logo-80.webp 2x, /images/logo-160.webp 4x" alt="" aria-hidden="true" width="36" height="36" className="h-9 w-9 rounded-lg object-cover" />
-              <span className="text-base font-bold tracking-wide text-primary">QECTOR</span>
-            </Link>
+          <span>{label}</span>
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-cyan-300' : ''}`}
+          />
+        </button>
 
-            {/* Desktop Links */}
-            <div className="hidden lg:flex items-center gap-1">
-              {navEntries.map((entry) =>
-                isGroup(entry) ? (
-                  <div key={entry.label} className="relative" data-nav-group
-                    onMouseEnter={() => { hoverOpenedAt.current = Date.now(); setOpenGroup(entry.label); }}
-                    onMouseLeave={() => setOpenGroup((g) => (g === entry.label ? null : g))}
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={openGroup === entry.label}
-                      aria-haspopup="true"
-                      onClick={() => {
-                        // A click right after hover-open keeps it open instead of toggling it shut.
-                        if (openGroup === entry.label && Date.now() - hoverOpenedAt.current < 800) return;
-                        setOpenGroup((g) => (g === entry.label ? null : entry.label));
-                      }}
-                      className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
-                        groupActive(entry) ? 'text-cyan-300 bg-cyan-300/10' : 'text-secondary hover:text-primary hover:bg-white/5'
-                      }`}
-                    >
-                      {entry.label}
-                      <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" className={`transition-transform ${openGroup === entry.label ? 'rotate-180' : ''}`}><path d="M1 3l4 4 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
-                    </button>
-                    {openGroup === entry.label && (
-                      <div className="absolute left-0 top-full pt-2 z-50">
-                        <ul className="rounded-xl p-2 w-64 shadow-deep bg-[#0a1322] border border-gridline" role="list">
-                          {entry.items.map((item) => (
-                            <li key={item.href}>
-                              <Link
-                                to={item.href}
-                                aria-current={isActive(item.href) ? 'page' : undefined}
-                                className={`block px-3 py-2 rounded-lg transition-colors ${isActive(item.href) ? 'bg-cyan-300/10' : 'hover:bg-white/5'}`}
-                              >
-                                <span className={`block text-sm font-medium ${isActive(item.href) ? 'text-cyan-300' : 'text-primary'}`}>{item.label}</span>
-                                {item.note && <span className="block text-xs text-muted-foreground">{item.note}</span>}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                ) : (
+        {isOpen && (
+          <div className="absolute left-0 top-full mt-2 w-80 p-2 rounded-2xl bg-[#071024]/98 border border-slate-700/80 shadow-[0_24px_60px_rgba(2,6,23,0.92)] backdrop-blur-xl z-50">
+            <ul className="space-y-1">
+              {items.map((item) => (
+                <li key={item.to}>
                   <Link
-                    key={entry.href}
-                    to={entry.href}
-                    aria-current={isActive(entry.href) ? 'page' : undefined}
-                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
-                      isActive(entry.href) ? 'text-cyan-300 bg-cyan-300/10' : 'text-secondary hover:text-primary hover:bg-white/5'
+                    to={item.to}
+                    onClick={closeAll}
+                    className={`block px-3.5 py-2.5 rounded-xl transition-colors ${
+                      isActive(item.to)
+                        ? 'bg-cyan-300/15 text-cyan-200'
+                        : 'hover:bg-white/5 text-slate-200'
                     }`}
                   >
-                    {entry.label}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold">{item.label}</span>
+                      {item.badge && (
+                        <span
+                          className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-full border ${
+                            item.badge === 'v3'
+                              ? 'text-gold-300 border-gold-400/30 bg-gold-400/10'
+                              : 'text-cyan-200 border-cyan-300/30 bg-cyan-300/10'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-400 mt-0.5 leading-snug">{item.desc}</p>
                   </Link>
-                ),
-              )}
-            </div>
-
-            {/* CTA + Hamburger */}
-            <div className="flex items-center gap-3">
-              <Link
-                to={otherLanguage(location.pathname).href}
-                hrefLang={otherLanguage(location.pathname).lang}
-                lang={otherLanguage(location.pathname).lang}
-                aria-label={otherLanguage(location.pathname).lang === 'fr' ? 'FR : version française' : 'EN: English version'}
-                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 rounded-lg text-xs font-semibold text-secondary hover:text-cyan-300 hover:bg-white/5"
-              >
-                {otherLanguage(location.pathname).label}
-              </Link>
-              <Link
-                to="/pricing"
-                className="hidden sm:inline-flex items-center px-4 py-2 border border-gold-400/60 text-gold-400 text-sm font-medium rounded-lg hover:bg-gold-400/10 transition-all duration-300"
-              >
-                Get License
-              </Link>
-              <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="lg:hidden flex flex-col items-center justify-center gap-1.5 p-2 min-h-[44px] min-w-[44px] rounded-lg hover:bg-white/5 transition-colors"
-                aria-label={location.pathname === '/fr' || location.pathname.startsWith('/fr/') ? (isOpen ? 'Fermer le menu' : 'Ouvrir le menu') : (isOpen ? 'Close menu' : 'Open menu')}
-                aria-expanded={isOpen}
-                aria-controls="mobile-menu"
-              >
-                <span className={`block w-5 h-0.5 bg-primary transition-all duration-300 ${isOpen ? 'rotate-45 translate-y-2' : ''}`} />
-                <span className={`block w-5 h-0.5 bg-primary transition-all duration-300 ${isOpen ? 'opacity-0' : ''}`} />
-                <span className={`block w-5 h-0.5 bg-primary transition-all duration-300 ${isOpen ? '-rotate-45 -translate-y-2' : ''}`} />
-              </button>
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+        )}
+      </div>
+    );
+  };
 
-        {/* Mobile Menu */}
-        <div
-          id="mobile-menu"
-          aria-hidden={!isOpen}
-          className={`lg:hidden mt-2 glass-nav rounded-2xl overflow-hidden transition-all duration-300 ${
-            isOpen ? 'max-h-[calc(100dvh-110px)] overflow-y-auto opacity-100 visible' : 'max-h-0 opacity-0 invisible'
-          }`}
-        >
-          <div className="px-4 py-3 space-y-1">
-            {navEntries.map((entry) =>
-              isGroup(entry) ? (
-                <div key={entry.label} className="pt-2">
-                  <div className="px-4 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{entry.label}</div>
-                  {entry.items.map((item) => (
-                    <Link
-                      key={item.href}
-                      to={item.href}
-                      aria-current={isActive(item.href) ? 'page' : undefined}
-                      className={`flex items-center px-4 py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition-all duration-200 ${
-                        isActive(item.href) ? 'text-cyan-300 bg-cyan-300/10' : 'text-secondary hover:text-primary hover:bg-white/5'
-                      }`}
-                      onClick={() => setIsOpen(false)}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <Link
-                  key={entry.href}
-                  to={entry.href}
-                  aria-current={isActive(entry.href) ? 'page' : undefined}
-                  className={`flex items-center px-4 py-3 min-h-[44px] rounded-lg text-sm font-medium transition-all duration-200 ${
-                    isActive(entry.href) ? 'text-cyan-300 bg-cyan-300/10' : 'text-secondary hover:text-primary hover:bg-white/5'
-                  }`}
-                  onClick={() => setIsOpen(false)}
-                >
-                  {entry.label}
-                </Link>
-              ),
-            )}
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 px-4 pt-3 transition-all duration-300">
+      <nav
+        ref={navRef}
+        aria-label="Main"
+        className={`max-w-7xl mx-auto rounded-2xl transition-all duration-300 ${
+          isScrolled
+            ? 'glass-nav px-4 sm:px-6 py-2.5'
+            : 'bg-[#040a1a]/65 backdrop-blur-md border border-white/5 px-4 sm:px-6 py-3'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-4">
+          {/* Brand */}
+          <Link
+            to={isFrench ? '/fr' : '/'}
+            onClick={closeAll}
+            className="flex items-center gap-3 group shrink-0"
+          >
+            <picture>
+              <source srcSet="/images/logo-80.webp 1x, /images/logo-160.webp 2x" type="image/webp" />
+              <img
+                src="/images/logo.png"
+                alt=""
+                aria-hidden="true"
+                width={36}
+                height={36}
+                className="w-9 h-9 rounded-lg object-cover ring-1 ring-cyan-300/20 group-hover:ring-cyan-300/50 transition-all"
+              />
+            </picture>
+            <div className="flex flex-col leading-none">
+              <span className="font-extrabold tracking-tight text-slate-100 text-base flex items-center gap-2">
+                QECTOR
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-300/15 text-cyan-200 border border-cyan-300/30">
+                  Mega v{MEGA_VERSION}
+                </span>
+              </span>
+              <span className="text-[11px] text-slate-400 mt-0.5 hidden md:inline">
+                {isFrench ? 'Décodage QEC vérifié' : 'Verified QEC Engine'}
+              </span>
+            </div>
+          </Link>
+
+          {/* Desktop links */}
+          <div className="hidden lg:flex items-center gap-1">
+            {renderDropdown('platform', isFrench ? 'Plateforme' : 'Platform', platformItemsEn)}
             <Link
-              to="/pricing"
-              className="sm:hidden mt-2 text-center px-4 py-3 min-h-[44px] flex items-center justify-center border border-gold-400/60 text-gold-400 text-sm font-medium rounded-lg hover:bg-gold-400/10 transition-all"
-              onClick={() => setIsOpen(false)}
+              to="/evidence"
+              onClick={closeAll}
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                isActive('/evidence')
+                  ? 'text-cyan-200 bg-cyan-300/10'
+                  : 'text-slate-300 hover:text-slate-100 hover:bg-white/5'
+              }`}
             >
-              Get License
+              {isFrench ? 'Preuves' : 'Evidence'}
+            </Link>
+            {renderDropdown('docs', isFrench ? 'Documentation' : 'Docs', docsItemsEn)}
+            <Link
+              to="/blog"
+              onClick={closeAll}
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                normalizedPath.startsWith('/blog')
+                  ? 'text-cyan-200 bg-cyan-300/10'
+                  : 'text-slate-300 hover:text-slate-100 hover:bg-white/5'
+              }`}
+            >
+              Blog
+            </Link>
+            {renderDropdown('company', isFrench ? 'Projet' : 'Company', companyItemsEn)}
+            <Link
+              to={isFrench ? '/fr/pricing' : '/pricing'}
+              onClick={closeAll}
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                isActive('/pricing') || isActive('/fr/pricing')
+                  ? 'text-cyan-200 bg-cyan-300/10'
+                  : 'text-slate-300 hover:text-slate-100 hover:bg-white/5'
+              }`}
+            >
+              {isFrench ? 'Licences & Contact' : 'Licensing & Contact'}
             </Link>
           </div>
-        </div>
-      </nav>
 
-      {/* Backdrop */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
-    </>
+          {/* Right actions */}
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+            <Link
+              to={langSwitchTarget}
+              hrefLang={isFrench ? 'en' : 'fr'}
+              onClick={closeAll}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-cyan-200 border border-slate-700/80 hover:border-cyan-300/40 transition-colors"
+            >
+              {isFrench ? 'EN' : 'FR'}
+              <span className="sr-only">{isFrench ? ' — Switch to English' : ' — Passer en français'}</span>
+            </Link>
+            <a
+              href={MEGA_LINKS.licensingMailto}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-300 to-teal-300 text-void hover:brightness-105 shadow-[0_0_20px_rgba(34,211,238,0.28)] transition-all"
+            >
+              <Mail size={14} aria-hidden="true" />
+              <span>{isFrench ? 'Demander une licence' : 'Licensing Inquiry'}</span>
+            </a>
+          </div>
+
+          {/* Mobile controls */}
+          <div className="flex lg:hidden items-center gap-2">
+            <Link
+              to={langSwitchTarget}
+              hrefLang={isFrench ? 'en' : 'fr'}
+              onClick={closeAll}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-300 border border-slate-700/80"
+            >
+              {isFrench ? 'EN' : 'FR'}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((o) => !o)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="p-2 rounded-xl text-slate-200 hover:text-cyan-200 hover:bg-white/5 border border-slate-800"
+            >
+              {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile menu */}
+        {mobileOpen && (
+          <div
+            id="mobile-menu"
+            className="lg:hidden mt-4 pt-4 border-t border-slate-800/90 space-y-5 pb-3 max-h-[78vh] overflow-y-auto"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 mb-2 px-2">
+                  QECTOR Mega v{MEGA_VERSION}
+                </p>
+                <ul className="space-y-1">
+                  {platformItemsEn.map((item) => (
+                    <li key={item.to}>
+                      <Link
+                        to={item.to}
+                        onClick={closeAll}
+                        className="flex items-center justify-between px-2 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/5"
+                      >
+                        <span>{item.label}</span>
+                        {item.badge && (
+                          <span className="text-[10px] font-mono text-slate-400">{item.badge}</span>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 mb-2 px-2">
+                  {isFrench ? 'Documentation & Projet' : 'Docs & Company'}
+                </p>
+                <ul className="space-y-1">
+                  {[...docsItemsEn, ...companyItemsEn].map((item) => (
+                    <li key={item.to}>
+                      <Link
+                        to={item.to}
+                        onClick={closeAll}
+                        className="block px-2 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/5"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-3 border-t border-slate-800/80 px-2">
+              <Link
+                to={isFrench ? '/fr/pricing' : '/pricing'}
+                onClick={closeAll}
+                className="btn-outline text-sm py-2.5 flex-1 text-center"
+              >
+                <Sparkles size={15} aria-hidden="true" />
+                {isFrench ? 'Licences & Contact' : 'Licensing & Contact'}
+              </Link>
+              <a
+                href={MEGA_LINKS.licensingMailto}
+                className="btn-cyan text-sm py-2.5 flex-1 text-center"
+              >
+                <Mail size={15} aria-hidden="true" />
+                admin@qector.store
+              </a>
+            </div>
+          </div>
+        )}
+      </nav>
+    </header>
   );
 }
-

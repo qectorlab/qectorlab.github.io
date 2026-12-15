@@ -1,31 +1,29 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import CodeBlock from '../components/CodeBlock';
-import { PRICES, usdFr } from '../lib/pricing';
-import { PYPI_VERSION, PYPI_WHEELS } from '../lib/releases';
+import NeuralReveal from '../components/NeuralReveal';
+import CopyTextButton from '../components/CopyEmailButton';
+import {
+  MEGA_INSTALL_SPEC,
+  MEGA_LINKS,
+  MEGA_RELEASE_DATE,
+  MEGA_VERSION,
+  MEGA_ZENODO_RECORDS,
+} from '../lib/releases';
+import { ArrowRight, Download, FileText, Mail, ShieldCheck } from 'lucide-react';
 
-// Page d'accueil en français. Les pages produit détaillées restent en anglais;
-// les pages commerciales et juridiques ont toutes leur version française.
-
-const PRODUITS = [
-  { titre: 'QECTOR Decoder v3', texte: 'La bibliothèque Python à noyau Rust : Union-Find, MWPM exact (Blossom), BP-OSD et Relay-BP pour les codes qLDPC, décodage par lots CPU et GPU, intégration Stim et Sinter.', lien: '/fr/decoder', libelle: 'Le décodeur' },
-  { titre: 'Plugiciel Claude', texte: 'Un serveur MCP isolé du réseau (air-gapped) qui apporte le décodage vérifié dans Claude Code et Claude Desktop, avec schémas validés et versions signées.', lien: '/claude-plugin', libelle: 'Le plugiciel (anglais)' },
-  { titre: 'Workbench', texte: 'L’application de bureau gratuite pour Windows et Linux : constructeur de circuits, familles de codes et décodeurs, sans installation de Python.', lien: '/workbench', libelle: 'Le Workbench (anglais)' },
-];
-
-const GARANTIES = [
-  ['Chaque correction est vérifiée', 'Chaque résultat satisfait H·c = s (mod 2) : la correction reproduit le syndrome.'],
-  ['Licences hors ligne', 'Jetons Ed25519 vérifiés localement. Aucun serveur de licence, aucune télémétrie : fonctionne sur des machines isolées.'],
-  ['Versions vérifiables', `${PYPI_WHEELS} wheels construites dans GitHub Actions, avec provenance Sigstore et attestations PyPI, testées sur chaque système avant publication.`],
-  ['Aucun nombre de postes', 'Une licence couvre l’usage interne de votre organisation, sur autant de machines et par autant de personnes que nécessaire.'],
+const METRICS_FR = [
+  { label: 'Fidélité au syndrome', value: '0 / 6,5 M', desc: 'Aucune correction infidèle sur 658 lignes décodeur-matrice.' },
+  { label: 'Sparse Blossom vs PyMatching', value: '1,58×', desc: 'Latence médiane réduite (1,08–8,94×), parité LER 98/98.' },
+  { label: 'Code qLDPC Gross [[144,12,12]]', value: '12 / 12', desc: 'Victoires appariées contre ldpc 2.4.1 (reproduites 12/12).' },
+  { label: 'Parité GPU f64 (Tesla T4)', value: '0 / 3,4 M', desc: 'Zéro tir discordant face au CPU f64 BP-OSD (build r6).' },
 ];
 
 export default function HomeFR() {
   return (
     <>
       <SEO
-        title="QECTOR · Décodage de correction d’erreurs quantiques pour Python"
-        description={`QECTOR Decoder v3 : décodeurs QEC à noyau Rust pour Python (Union-Find, MWPM, BP-OSD, Relay-BP, GPU). Gratuit pour la recherche non commerciale; licences commerciales dès ${usdFr(PRICES.proMonthly)}/mois, vérifiées hors ligne.`}
+        title={`QECTOR Mega v${MEGA_VERSION} · Décodage QEC vérifié pour Python`}
+        description="QECTOR Mega v5.0.0 — Moteur Rust/Python de correction d’erreurs quantiques avec fidélité algébrique vérifiée (0/6,5 M), 65 classes, parité GPU f64 et licences Ed25519 QM4 hors ligne."
         lang="fr"
         alternates={[
           { lang: 'en', href: 'https://qector.store/' },
@@ -34,73 +32,109 @@ export default function HomeFR() {
         ]}
       />
 
-      <section className="relative pt-36 pb-20 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-300/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding max-w-4xl mx-auto">
-          <div className="eyebrow-pill mb-6">v{PYPI_VERSION} · {PYPI_WHEELS} wheels vérifiées</div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-cyan-400">Décodage QEC</span> pour Python
-          </h1>
-          <p className="text-secondary text-lg md:text-xl leading-relaxed mb-4">
-            Une seule bibliothèque pour plusieurs familles de décodeurs sur la même matrice de contrôle : Union-Find, MWPM exact,
-            BP-OSD et Relay-BP pour les codes qLDPC, sur CPU et GPU, avec Stim et Sinter.{' '}
-            <span className="text-primary font-semibold">Chaque correction est vérifiée contre son syndrome</span>, et les licences
-            commerciales se vérifient hors ligne.
-          </p>
-          <p className="text-sm text-muted-foreground mb-10">
-            Gratuit pour la recherche universitaire et non commerciale. Forfaits commerciaux dès {usdFr(PRICES.proMonthly)}/mois,
-            avec garantie de remboursement de {PRICES.refundDays} jours.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center mb-10">
-            <Link to="/fr/pricing" className="btn-gold px-8 py-4">Voir les forfaits →</Link>
-            <Link to="/fr/decoder" className="btn-cyan px-8 py-4">Découvrir le décodeur</Link>
-          </div>
-          <div className="max-w-2xl mx-auto text-left">
-            <CodeBlock language="bash" filename="Démarrage rapide" code={`pip install qector-decoder-v3==${PYPI_VERSION}\npython -c "from qector_decoder_v3 import BlossomDecoder; print('QECTOR OK')"`} />
+      <section className="relative min-h-[82vh] flex items-center overflow-hidden pt-10 pb-20 md:py-24">
+        <picture className="absolute inset-0 w-full h-full pointer-events-none select-none">
+          <source type="image/avif" srcSet="/images/hero-bg-640.avif 640w, /images/hero-bg-1200.avif 1200w" sizes="100vw" />
+          <source type="image/webp" srcSet="/images/hero-bg-640.webp 640w, /images/hero-bg.webp 1200w" sizes="100vw" />
+          <img
+            src="/images/hero-bg.png"
+            alt=""
+            aria-hidden="true"
+            width={1200}
+            height={675}
+            className="w-full h-full object-cover object-right opacity-85"
+          />
+        </picture>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#020617] via-[#020617]/90 to-[#020617]/35 pointer-events-none" />
+
+        <div className="relative z-10 max-w-7xl mx-auto w-full section-padding">
+          <div className="max-w-3xl">
+            <span className="eyebrow-pill mb-6">
+              QECTOR Mega v{MEGA_VERSION} · Publié le {MEGA_RELEASE_DATE}
+            </span>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] mb-6 text-slate-50">
+              <NeuralReveal text="Décodage QEC pour Python." triggerOnView={false} className="block text-slate-50" />
+              <span className="text-gradient-cyan block mt-1">Vérifié en Rust. Prêt pour l’échelle.</span>
+            </h1>
+
+            <p className="text-lg text-slate-300 leading-relaxed max-w-2xl mb-8">
+              <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> réunit ~272 000 lignes de Rust
+              (65 classes, 83 fonctions, ABI C figée de 32 symboles) dans 7 roues binaires propriétaires pour Linux,
+              Windows et macOS. Chaque correction retournée satisfait{' '}
+              <code className="font-mono text-cyan-200">H·c = s (mod 2)</code> dans le système de types Rust, avec
+              rapport de tests de 78 pages et 5 dépôts DOI Zenodo.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3.5 mb-8">
+              <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm sm:text-base">
+                <Download size={17} aria-hidden="true" />
+                Roues v{MEGA_VERSION} &amp; SHA256
+              </a>
+              <a href={MEGA_LINKS.licensingMailto} className="btn-gold text-sm sm:text-base">
+                <Mail size={17} aria-hidden="true" />
+                Licences commerciales
+              </a>
+              <a href={MEGA_ZENODO_RECORDS[0].url} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm sm:text-base">
+                <FileText size={17} aria-hidden="true" />
+                Livre blanc Zenodo
+              </a>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <CopyTextButton text={`pip install ${MEGA_INSTALL_SPEC}`} copiedLabel="Copié" className="bg-[#060e22]/90 border-cyan-300/30 text-cyan-200" />
+              <Link to="/" hrefLang="en" className="text-xs font-mono text-cyan-300 hover:underline px-2">
+                English version →
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="section-padding pb-16">
-        <div className="max-w-6xl mx-auto grid sm:grid-cols-2 gap-6">
-          {GARANTIES.map(([t, d]) => (
-            <div key={t} className="card-surface">
-              <h2 className="text-lg font-bold mb-2">{t}</h2>
-              <p className="text-secondary text-sm leading-relaxed">{d}</p>
+      <section className="section-padding pb-20">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
+          {METRICS_FR.map((m) => (
+            <div key={m.label} className="card-surface">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 mb-2">{m.label}</div>
+              <div className="text-3xl font-extrabold text-slate-50 metric-num mb-1.5">{m.value}</div>
+              <p className="text-xs text-slate-400 leading-relaxed">{m.desc}</p>
             </div>
           ))}
         </div>
-      </section>
 
-      <section className="section-padding pb-16">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold mb-8 text-center">Les produits</h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            {PRODUITS.map((p) => (
-              <div key={p.titre} className="card-surface flex flex-col">
-                <h3 className="text-lg font-bold mb-2">{p.titre}</h3>
-                <p className="text-secondary text-sm leading-relaxed flex-1">{p.texte}</p>
-                <Link to={p.lien} hrefLang={p.lien.startsWith('/fr') ? undefined : 'en'} className="text-cyan-300 text-sm mt-4 hover:underline">{p.libelle} →</Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Link to="/fr/decoder" className="card-surface group">
+            <ShieldCheck size={20} className="text-cyan-300 mb-3" aria-hidden="true" />
+            <h2 className="text-xl font-bold text-slate-100 group-hover:text-cyan-200 mb-2">Moteur Mega v{MEGA_VERSION}</h2>
+            <p className="text-sm text-slate-400 mb-4">
+              Architecture, 12 capacités, 65 classes, résultats mesurés contre PyMatching 2.4.0 et ldpc 2.4.1.
+            </p>
+            <span className="text-xs font-semibold text-cyan-300 inline-flex items-center gap-1">
+              Découvrir <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </Link>
 
-      <section className="section-padding pb-24">
-        <div className="max-w-3xl mx-auto card-surface">
-          <h2 className="text-xl font-bold mb-4">En français</h2>
-          <ul className="space-y-2 text-secondary text-sm list-disc pl-5">
-            <li><Link to="/fr/decoder" className="text-cyan-300 hover:underline">Le décodeur</Link> et sa <Link to="/fr/license" className="text-cyan-300 hover:underline">licence</Link> (usage gratuit, usage commercial, activation).</li>
-            <li><Link to="/fr/pricing" className="text-cyan-300 hover:underline">Tarifs et forfaits</Link> : Pro, Labo, Pilote et Entreprise.</li>
-            <li><Link to="/fr/license-agreement" className="text-cyan-300 hover:underline">Contrat de licence commerciale</Link>, version 2026-11.</li>
-            <li><Link to="/fr/privacy" className="text-cyan-300 hover:underline">Politique de confidentialité</Link> (Loi 25).</li>
-            <li><Link to="/fr/terms" className="text-cyan-300 hover:underline">Conditions d’utilisation</Link> et <Link to="/fr/refund" className="text-cyan-300 hover:underline">politique de remboursement</Link>.</li>
-          </ul>
-          <p className="text-secondary text-sm mt-4">
-            La documentation technique est en anglais. Pour toute question, écrivez-nous en français à{' '}
-            <a href="mailto:admin@qector.store" className="text-cyan-300 hover:underline">admin@qector.store</a>.
-          </p>
+          <Link to="/fr/pricing" className="card-surface group">
+            <Mail size={20} className="text-gold-300 mb-3" aria-hidden="true" />
+            <h2 className="text-xl font-bold text-slate-100 group-hover:text-gold-200 mb-2">Licences &amp; Contact</h2>
+            <p className="text-sm text-slate-400 mb-4">
+              Socle core gratuit sans clé; licences commerciales, académiques et OEM délivrées hors ligne via admin@qector.store.
+            </p>
+            <span className="text-xs font-semibold text-gold-300 inline-flex items-center gap-1">
+              Consulter <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </Link>
+
+          <Link to="/evidence" className="card-surface group">
+            <FileText size={20} className="text-cyan-300 mb-3" aria-hidden="true" />
+            <h2 className="text-xl font-bold text-slate-100 group-hover:text-cyan-200 mb-2">Preuves &amp; Zenodo</h2>
+            <p className="text-sm text-slate-400 mb-4">
+              Suite complète de 5 dépôts DOI Zenodo, rapport de 78 pages, provenance signée et SBOM CycloneDX.
+            </p>
+            <span className="text-xs font-semibold text-cyan-300 inline-flex items-center gap-1">
+              Ouvrir le registre <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </Link>
         </div>
       </section>
     </>

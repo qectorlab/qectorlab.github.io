@@ -1,108 +1,122 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import { CLAUDE_PLUGIN_RELEASE, PYPI_VERSION } from '../lib/releases';
+import NeuralReveal from '../components/NeuralReveal';
+import { MEGA_LINKS, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
+import { CheckCircle2, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
 
-// Live status, checked from the visitor's browser on each load: the licence
-// service health endpoint, the published PyPI version, and the revocation
-// list. Licence verification itself never depends on any of these: tokens are
-// verified offline, so an outage here never stops installed software.
-
-type State = 'checking' | 'ok' | 'degraded' | 'down';
-interface Check { name: string; detail: string; state: State; note?: string }
-
-const LABEL: Record<State, string> = { checking: 'Checking…', ok: 'Operational', degraded: 'Degraded', down: 'Unavailable' };
-const DOT: Record<State, string> = { checking: 'bg-slate-500', ok: 'bg-green-400', degraded: 'bg-amber-400', down: 'bg-red-400' };
-
-async function timed<T>(fn: () => Promise<T>): Promise<[T, number]> {
-  const t0 = performance.now();
-  const v = await fn();
-  return [v, Math.round(performance.now() - t0)];
+interface ProbeState {
+  status: 'checking' | 'ok' | 'degraded';
+  detail: string;
 }
 
 export default function Status() {
-  const [checks, setChecks] = useState<Check[]>([
-    { name: 'Licence fulfilment', detail: 'Issues licence tokens after payment', state: 'checking' },
-    { name: 'Package index (PyPI)', detail: 'qector-decoder-v3 downloads', state: 'checking' },
-    { name: 'Revocation list', detail: 'Published list of revoked licences', state: 'checking' },
-  ]);
-  const [checkedAt, setCheckedAt] = useState<string>('');
+  const [pypi, setPypi] = useState<ProbeState>({ status: 'checking', detail: 'Querying pypi.org/pypi/qector-mega/json…' });
+  const [health, setHealth] = useState<ProbeState>({ status: 'checking', detail: 'Checking /health.json…' });
 
   useEffect(() => {
-    // Build-time prerender: keep the neutral "Checking…" state in static HTML.
-    if ((window as unknown as { __PRERENDER__?: boolean }).__PRERENDER__) return;
-    const ctrl = new AbortController();
-    const set = (i: number, patch: Partial<Check>) => setChecks((c) => c.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-    (async () => {
-      try {
-        const [h, ms] = await timed(async () => (await fetch('/stripe/health', { signal: ctrl.signal, cache: 'no-store' })).json());
-        const healthy = h?.ok && h?.key_matches_decoder !== false && h?.signing_key;
-        set(0, { state: healthy ? 'ok' : 'degraded', note: `v${h?.version ?? '?'} · ${ms} ms${h?.key_matches_decoder ? ' · signing key matches the decoder' : ''}` });
-      } catch {
-        if (!ctrl.signal.aborted) set(0, { state: 'down', note: 'No response. Payments are kept and fulfilled when it recovers.' });
-      }
-      try {
-        const [j, ms] = await timed(async () => (await fetch('https://pypi.org/pypi/qector-decoder-v3/json', { signal: ctrl.signal })).json());
-        const v = j?.info?.version;
-        set(1, { state: v ? 'ok' : 'degraded', note: `latest ${v ?? '?'} · ${ms} ms` });
-      } catch {
-        if (!ctrl.signal.aborted) set(1, { state: 'down', note: 'PyPI did not respond from your network.' });
-      }
-      try {
-        const [t, ms] = await timed(async () => (await fetch('/stripe/revoked.txt', { signal: ctrl.signal, cache: 'no-store' })).text());
-        const n = t.split('\n').filter((l) => l.trim() && !l.startsWith('#')).length;
-        set(2, { state: t.startsWith('#') ? 'ok' : 'degraded', note: `${n} revoked · ${ms} ms` });
-      } catch {
-        if (!ctrl.signal.aborted) set(2, { state: 'down' });
-      }
-      if (!ctrl.signal.aborted) setCheckedAt(new Date().toLocaleString());
-    })();
-    return () => ctrl.abort();
+    let active = true;
+    fetch('https://pypi.org/pypi/qector-mega/json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((data: { info?: { version?: string } }) => {
+        if (!active) return;
+        const ver = data?.info?.version ?? MEGA_VERSION;
+        setPypi({ status: 'ok', detail: `Published on PyPI (latest: v${ver})` });
+      })
+      .catch(() => {
+        if (!active) return;
+        setPypi({ status: 'degraded', detail: `Could not reach pypi.org from browser (expected v${MEGA_VERSION})` });
+      });
+
+    fetch('/health.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((data: { version?: string; package?: string }) => {
+        if (!active) return;
+        setHealth({ status: 'ok', detail: `${data.package ?? 'qector-mega'} v${data.version ?? MEGA_VERSION} metadata OK` });
+      })
+      .catch(() => {
+        if (!active) return;
+        setHealth({ status: 'degraded', detail: 'Static metadata endpoint unreachable' });
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const overall: State = checks.some((c) => c.state === 'checking') ? 'checking' : checks.every((c) => c.state === 'ok') ? 'ok' : checks.some((c) => c.state === 'down') ? 'down' : 'degraded';
+  const badge = (state: ProbeState['status']) => {
+    if (state === 'ok') return 'text-emerald-300 bg-emerald-400/10 border-emerald-400/30';
+    if (state === 'degraded') return 'text-gold-300 bg-gold-400/10 border-gold-400/30';
+    return 'text-cyan-300 bg-cyan-300/10 border-cyan-300/30';
+  };
 
   return (
     <>
-      <SEO title="Status · QECTOR" description="Live status of QECTOR's licence fulfilment, package index and revocation list. Installed software never depends on these: licences verify offline." />
-      <section className="relative pt-32 pb-12 md:pt-36 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-300/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding max-w-3xl mx-auto">
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6">Status</h1>
-          <p className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-gridline bg-surface text-primary" role="status" aria-live="polite">
-            <span className={`w-2.5 h-2.5 rounded-full ${DOT[overall]}`} aria-hidden="true" />
-            {overall === 'ok' ? 'All systems operational' : overall === 'checking' ? 'Checking…' : overall === 'down' ? 'Some systems unavailable' : 'Some systems degraded'}
+      <SEO
+        title={`Status · QECTOR Mega v${MEGA_VERSION}`}
+        description="Live status of QECTOR Mega v5.0.0 PyPI package index and site metadata. Installed wheels verify QM4 licences completely offline with zero network dependency."
+      />
+
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-4xl mx-auto">
+          <span className="eyebrow-pill mb-5">Air-Gapped Runtime · Live Distribution Checks</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text="Service Status" triggerOnView={false} />
+          </h1>
+          <p className="text-lg text-slate-300 leading-relaxed">
+            Installed <code className="font-mono text-cyan-200">qector_mega v{MEGA_VERSION}</code> wheels never depend
+            on any external service—decoding and Ed25519 <code className="font-mono text-gold-300">QM4..</code>{' '}
+            verification run 100% offline.
           </p>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
-        <div className="max-w-3xl mx-auto space-y-6">
-          <ul className="bg-[#0b1329]/40 border border-slate-800/80 rounded-2xl divide-y divide-slate-800/80">
-            {checks.map((c) => (
-              <li key={c.name} className="flex items-start justify-between gap-4 p-5">
-                <div>
-                  <p className="text-primary font-semibold">{c.name}</p>
-                  <p className="text-secondary text-sm">{c.detail}</p>
-                  {c.note && <p className="text-muted-foreground text-xs mt-1 font-mono">{c.note}</p>}
-                </div>
-                <span className="inline-flex items-center gap-2 text-sm text-secondary whitespace-nowrap">
-                  <span className={`w-2 h-2 rounded-full ${DOT[c.state]}`} aria-hidden="true" />{LABEL[c.state]}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-muted-foreground text-xs text-center">{checkedAt ? `Checked from your browser at ${checkedAt}.` : 'Checking from your browser…'} Reload to check again.</p>
+      <section className="section-padding pb-20">
+        <div className="max-w-4xl mx-auto space-y-5">
+          <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-100">PyPI Package Index (qector-mega)</h2>
+              <p className="text-xs text-slate-400 mt-0.5">{pypi.detail}</p>
+            </div>
+            <span className={`px-3 py-1 rounded-full text-xs font-mono border shrink-0 ${badge(pypi.status)}`}>
+              {pypi.status === 'checking' ? <RefreshCw size={12} className="inline animate-spin mr-1" aria-hidden="true" /> : <CheckCircle2 size={12} className="inline mr-1" aria-hidden="true" />}
+              {pypi.status.toUpperCase()}
+            </span>
+          </div>
 
-          <div className="bg-[#0b1329]/40 border border-slate-800/80 rounded-2xl p-6">
-            <h2 className="text-xl font-bold mb-3">Your installed software is not affected by outages</h2>
-            <p className="text-secondary text-sm leading-relaxed">
-              Licence tokens are verified offline against a key inside the package, so decoding never waits on any service on this page.
-              If fulfilment is down when you pay, Stripe keeps the payment event and the token is issued as soon as the service recovers.
-              Current releases: decoder <span className="font-mono text-cyan-300">{PYPI_VERSION}</span>, Claude plugin{' '}
-              <span className="font-mono text-cyan-300">{CLAUDE_PLUGIN_RELEASE.version}</span>. Problems? E-mail{' '}
-              <a href="mailto:admin@qector.store" className="text-cyan-300 hover:underline">admin@qector.store</a> or see <Link to="/security" className="text-cyan-300 hover:underline">Security</Link>.
-            </p>
+          <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-100">qector.store Static Metadata (/health.json)</h2>
+              <p className="text-xs text-slate-400 mt-0.5">{health.detail}</p>
+            </div>
+            <span className={`px-3 py-1 rounded-full text-xs font-mono border shrink-0 ${badge(health.status)}`}>
+              {health.status.toUpperCase()}
+            </span>
+          </div>
+
+          <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-100">Offline Licence Verification (QM4 Ed25519)</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Verified locally in Rust · No licence server · Always available air-gapped</p>
+            </div>
+            <span className="px-3 py-1 rounded-full text-xs font-mono border text-emerald-300 bg-emerald-400/10 border-emerald-400/30 shrink-0">
+              <ShieldCheck size={12} className="inline mr-1" aria-hidden="true" />
+              OFFLINE-NATIVE
+            </span>
+          </div>
+
+          <div className="card-surface text-xs text-slate-300 space-y-2">
+            <div className="font-semibold text-slate-100 text-sm">Canonical Distribution &amp; Archive Links</div>
+            <div className="flex flex-wrap gap-4">
+              <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1">
+                GitHub Release v{MEGA_VERSION} <ExternalLink size={11} aria-hidden="true" />
+              </a>
+              <a href={MEGA_LINKS.pypiRelease} target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1">
+                PyPI qector-mega {MEGA_VERSION} <ExternalLink size={11} aria-hidden="true" />
+              </a>
+              <a href={MEGA_ZENODO_RECORDS[3].url} target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1">
+                Zenodo Provenance ({MEGA_ZENODO_RECORDS[3].doi}) <ExternalLink size={11} aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
       </section>

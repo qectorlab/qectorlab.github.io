@@ -1,46 +1,38 @@
-import { APP_CONFIG } from './config';
+import { MEGA_VERSION } from './releases';
 
-const CACHE_KEY = 'qector-pypi-version';
-const CACHE_MS = 60 * 60 * 1000;
-let pending: Promise<string> | null = null;
+const FALLBACK_VERSION = MEGA_VERSION;
+const PYPI_JSON_URL = 'https://pypi.org/pypi/qector-mega/json';
 
-function readCache(): string | null {
-  try {
-    const cached = JSON.parse(window.sessionStorage.getItem(CACHE_KEY) || 'null') as { version?: unknown; at?: unknown } | null;
-    if (cached && typeof cached.version === 'string' && typeof cached.at === 'number' && Date.now() - cached.at < CACHE_MS) return cached.version;
-  } catch {
-    // Storage unavailable or unreadable: fall through to the network.
-  }
-  return null;
-}
+let cachedVersion: string | null = null;
+let inflight: Promise<string> | null = null;
 
-async function lookup(): Promise<string> {
-  try {
-    const res = await fetch(`https://pypi.org/pypi/${APP_CONFIG.pypiPackage}/json`);
-    if (!res.ok) return APP_CONFIG.version;
-    const version: unknown = (await res.json())?.info?.version;
-    if (typeof version !== 'string' || !/^\d+(\.\d+)+/.test(version)) return APP_CONFIG.version;
+export async function fetchLatestQectorVersion(): Promise<string> {
+  if (cachedVersion) return cachedVersion;
+  if (inflight) return inflight;
+
+  inflight = (async () => {
     try {
-      window.sessionStorage.setItem(CACHE_KEY, JSON.stringify({ version, at: Date.now() }));
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const response = await fetch(PYPI_JSON_URL, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' },
+      });
+      clearTimeout(timeoutId);
+      if (!response.ok) return FALLBACK_VERSION;
+      const data = (await response.json()) as { info?: { version?: string } };
+      const version = data?.info?.version;
+      if (typeof version === 'string' && /^\d+\.\d+\.\d+/.test(version)) {
+        cachedVersion = version;
+        return version;
+      }
+      return FALLBACK_VERSION;
     } catch {
-      // Not cached; the next page asks again.
+      return FALLBACK_VERSION;
+    } finally {
+      inflight = null;
     }
-    return version;
-  } catch {
-    return APP_CONFIG.version;
-  }
-}
+  })();
 
-/**
- * Latest published version of the package, or the built-in one if PyPI is
- * unreachable. Asked at most once an hour per browser session: the footer on
- * every page uses it.
- */
-export function fetchLatestQectorVersion(): Promise<string> {
-  const cached = readCache();
-  if (cached) return Promise.resolve(cached);
-  pending ??= lookup().finally(() => {
-    pending = null;
-  });
-  return pending;
+  return inflight;
 }

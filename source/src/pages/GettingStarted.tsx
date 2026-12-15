@@ -1,53 +1,57 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
+import NeuralReveal from '../components/NeuralReveal';
 import CodeBlock from '../components/CodeBlock';
-import { PYPI_VERSION, PYTHON_RANGE } from '../lib/releases';
+import { MEGA_INSTALL_SPEC, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
 import step1 from '../content/tutorial/step1.py?raw';
 import step2 from '../content/tutorial/step2.py?raw';
 import step3 from '../content/tutorial/step3.py?raw';
 import step4 from '../content/tutorial/step4.py?raw';
 import step5 from '../content/tutorial/step5.py?raw';
 
-// Every snippet is a real file in src/content/tutorial/, run end to end against
-// the published qector-decoder-v3 1.0.1 wheel before publishing. Re-run them
-// when the package changes; never edit the code here by hand.
-
 const STEPS = [
   {
-    id: 'install',
-    title: 'Install and check',
-    text: `Install from PyPI. Wheels exist for CPython ${PYTHON_RANGE} on Linux x86_64, Windows x64 and macOS on Apple silicon, so there is nothing to compile. The tier stays "Community" until you activate a licence, and every decoder works on the CPU in that tier.`,
-    shell: `python -m pip install --upgrade "qector-decoder-v3>=${PYPI_VERSION},<2" stim sinter`,
+    n: '01',
+    title: 'Install & Check Offline Licence State',
+    summary:
+      'Install the prebuilt wheel and confirm the compiled Rust core loads cleanly. The 35-class core capability runs immediately with no licence key.',
+    pre: `pip install ${MEGA_INSTALL_SPEC}`,
     code: step1,
-    file: 'step1_check.py',
+    filename: 'step1_check.py',
   },
   {
-    id: 'first-decode',
-    title: 'Your first decode, checked',
-    text: 'Build a distance-5 repetition code, inject one error, and decode its syndrome with Union-Find and exact matching. The assert is the contract every QECTOR decoder keeps: the correction reproduces the syndrome, H·c = s (mod 2).',
+    n: '02',
+    title: 'First Checked Decode (H·c = s mod 2)',
+    summary:
+      'Build a distance-5 repetition code, pass a uint8 NumPy syndrome array (Python lists raise TypeError), and verify that UnionFindDecoder and SparseBlossomDecoder both satisfy the residual faithfulness invariant.',
     code: step2,
-    file: 'step2_first_decode.py',
+    filename: 'step2_first_decode.py',
   },
   {
-    id: 'stim',
-    title: 'Decode a Stim circuit',
-    text: 'Generate a rotated surface-code memory experiment with Stim, turn its detector error model into a weighted matching graph, and count logical errors over sampled shots. The decoder uses the error model’s weights, so rare and common faults are treated differently.',
+    n: '03',
+    title: 'Decode a Stim Surface-Code DEM (Correlated MWPM)',
+    summary:
+      'Feed a Stim Detector Error Model straight into DemDecoder.from_dem_str() with correlated matching enabled and score predicted logical observables directly in batch.',
+    pre: 'pip install stim',
     code: step3,
-    file: 'step3_stim.py',
+    filename: 'step3_stim_dem.py',
   },
   {
-    id: 'qldpc',
-    title: 'qLDPC with BP-OSD',
-    text: 'Matching needs graph-like errors; qLDPC codes do not have them. Build the [[144,12,12]] bivariate bicycle code and decode a random error with belief propagation plus ordered statistics, again checking the syndrome.',
+    n: '04',
+    title: 'Non-Graphlike Decoding with Overflow-Free BP-OSD',
+    summary:
+      'Any check matrix with qubit degree > 2 is a hypergraph. Use BPOSDDecoder or BpLsdDecoder (orders 0–4 included in Community core) with tabulated φ(x) = -ln tanh(x/2) that never overflows in binary64.',
     code: step4,
-    file: 'step4_qldpc.py',
+    filename: 'step4_bposd.py',
   },
   {
-    id: 'sinter',
-    title: 'Scale up with Sinter',
-    text: 'Sinter runs many circuits across worker processes and collects statistics. QECTOR registers its decoders as Sinter custom decoders. Keep the main guard: Sinter starts worker processes.',
+    n: '05',
+    title: 'Scale Sweeps with the Built-In Sinter Plugin',
+    summary:
+      'Pass custom_decoders=qector_decoders() from qector_mega.sinter_plugin into sinter.collect() to decode bit-packed shots natively across workers (8 registered decoders).',
+    pre: 'pip install sinter stim',
     code: step5,
-    file: 'step5_sinter.py',
+    filename: 'step5_sinter.py',
   },
 ];
 
@@ -55,54 +59,59 @@ export default function GettingStarted() {
   return (
     <>
       <SEO
-        title="Getting Started · QECTOR Decoder v3"
-        description="A 15-minute tutorial for QECTOR Decoder v3: install, a first checked decode, a Stim surface-code circuit, qLDPC decoding with BP-OSD, and Sinter. Every snippet is tested against version 1.0.1."
+        title={`Getting Started · QECTOR Mega v${MEGA_VERSION}`}
+        description="15-minute hands-on tutorial for QECTOR Mega v5.0.0: install qector-mega==5.0.0, checked decoding, Stim DemDecoder with correlations, overflow-free BP-OSD, and Sinter."
       />
-      <section className="relative pt-32 pb-12 md:pt-36 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-300/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding max-w-3xl mx-auto">
-          <div className="eyebrow-pill mb-6">About 15 minutes · Tested on 1.0.1</div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6">Getting Started</h1>
-          <p className="text-secondary text-lg leading-relaxed">
-            From <code className="font-mono text-cyan-200">pip install</code> to decoding a surface-code circuit and a qLDPC code. Each step is a
-            complete script you can copy and run.
+
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-4xl mx-auto">
+          <span className="eyebrow-pill mb-5">15-Minute Hands-On Guide · qector_mega v{MEGA_VERSION}</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text="Getting Started" triggerOnView={false} />
+          </h1>
+          <p className="text-lg text-slate-300 leading-relaxed">
+            Five runnable steps covering the Community <code className="font-mono text-cyan-200">core</code> workflow
+            in <code className="font-mono text-cyan-200">qector_mega {MEGA_VERSION}</code>—no licence key required.
+            Requires Python 3.9–3.13 and NumPy &gt;= 1.24.
           </p>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
-        <div className="max-w-4xl mx-auto grid lg:grid-cols-[13rem_1fr] gap-10">
-          <nav aria-label="Steps" className="hidden lg:block">
-            <ol className="sticky top-28 space-y-2 text-sm">
-              {STEPS.map((s, i) => (
-                <li key={s.id}><a href={`#${s.id}`} className="text-secondary hover:text-cyan-300">{i + 1}. {s.title}</a></li>
-              ))}
-            </ol>
-          </nav>
+      <section className="section-padding pb-20">
+        <div className="max-w-4xl mx-auto space-y-8">
+          {STEPS.map((s) => (
+            <div key={s.n} className="card-surface">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-300/15 text-cyan-200 border border-cyan-300/30">
+                  Step {s.n}
+                </span>
+                <h2 className="text-xl font-bold text-slate-100">{s.title}</h2>
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed mb-4">{s.summary}</p>
+              {s.pre && <CodeBlock code={s.pre} language="bash" />}
+              <CodeBlock code={s.code.trim()} language="python" filename={s.filename} />
+            </div>
+          ))}
 
-          <div className="space-y-14 min-w-0">
-            {STEPS.map((s, i) => (
-              <article key={s.id} id={s.id} className="scroll-mt-28">
-                <p className="text-cyan-300 text-xs font-semibold uppercase tracking-wider mb-1">Step {i + 1}</p>
-                <h2 className="text-2xl font-bold mb-3">{s.title}</h2>
-                <p className="text-secondary leading-relaxed mb-4">{s.text}</p>
-                {s.shell && <div className="mb-4"><CodeBlock language="bash" filename="terminal" code={s.shell} /></div>}
-                <CodeBlock language="python" filename={s.file} code={s.code.trimEnd()} />
-              </article>
-            ))}
-
-            <div className="bg-[#0b1329]/40 border border-slate-800/80 rounded-2xl p-6">
-              <h2 className="text-xl font-bold mb-3">Where to go next</h2>
-              <ul className="text-secondary text-sm space-y-2 list-disc pl-5">
-                <li>Every class and function, with signatures: the <Link to="/technical-reference" className="text-cyan-300 hover:underline">API index</Link>.</li>
-                <li>Choosing a decoder and the full feature set: <Link to="/decoder" className="text-cyan-300 hover:underline">Decoder</Link> and the <Link to="/manual" className="text-cyan-300 hover:underline">user manual</Link>.</li>
-                <li>Using QECTOR from Claude: the <Link to="/claude-plugin" className="text-cyan-300 hover:underline">Claude plugin</Link>.</li>
-                <li>GPU batch decoding and commercial use: <Link to="/pricing" className="text-cyan-300 hover:underline">plans</Link>, from $79/month.</li>
-              </ul>
-              <p className="text-muted-foreground text-xs mt-4">
-                Verified: each script above was run against the published qector-decoder-v3 1.0.1 wheel on Linux (CPython 3.13) on 6 November 2026.
-                Logical-error counts depend on the random seed and noise settings; measure on your own workloads.
+          <div className="card-featured flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-bold text-slate-50 mb-1">Next: Read the 52-Page User Manual</h2>
+              <p className="text-sm text-slate-300">
+                Dive into typed exceptions, SoftOutputDecoder complementary gaps, GPU f64 parity, and QM4 activation.
               </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <a
+                href={MEGA_ZENODO_RECORDS[2].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-cyan text-sm"
+              >
+                User Manual PDF (DOI)
+              </a>
+              <Link to="/technical-reference" className="btn-outline text-sm">
+                API Index (159)
+              </Link>
             </div>
           </div>
         </div>

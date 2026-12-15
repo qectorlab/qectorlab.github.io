@@ -86,8 +86,8 @@ function applyRouteSeo(shell: string, route: PrerenderRoute, options: ShellOptio
 
   // og:image:alt and twitter:image:alt per language, kept in sync.
   const ogImgAlt = isFr
-    ? 'QECTOR Decoder v3 : décodeur Python de correction d\u2019erreur quantique'
-    : 'QECTOR Decoder v3 - Rust-core Python quantum error correction decoder'
+    ? 'QECTOR Mega v5.0.0 : moteur Rust/Python de correction d\u2019erreurs quantiques'
+    : 'QECTOR Mega v5.0.0 — Rust-core Python quantum error correction engine'
   html = setTag(html, /(<meta property="og:image:alt" content=")[^"]*(")/, ogImgAlt)
   html = setTag(html, /(<meta name="twitter:image:alt" content=")[^"]*(")/, ogImgAlt)
   if (fs.existsSync(path.resolve(__dirname, `public/og/${ogSlug}.jpg`))) {

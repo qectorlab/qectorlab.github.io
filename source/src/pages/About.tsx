@@ -1,184 +1,170 @@
-import { Fingerprint } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { SEO, JsonLd } from '../lib/seo';
-import { useScrollReveal } from '../hooks/useScrollReveal';
-import { PYPI_FIRST_STABLE_RELEASE, PYPI_VERSION, PYTHON_RANGE } from '../lib/releases';
+import { SEO } from '../lib/seo';
+import NeuralReveal from '../components/NeuralReveal';
+import { MEGA_LINKS, MEGA_RELEASE_DATE, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
+import { ExternalLink, Mail, ShieldCheck } from 'lucide-react';
+
+const TIMELINE = [
+  {
+    date: '2026-12-15',
+    badge: `v${MEGA_VERSION}`,
+    title: `QECTOR Mega v${MEGA_VERSION} Release`,
+    desc: 'Shipped 7 cross-platform closed-source wheels (Linux full + macOS ARM64 + Windows x64) with SHA256SUMS, CycloneDX SBOMs, verification scripts, and the 5-record Zenodo documentation and provenance suite.',
+  },
+  {
+    date: '2026-12-13',
+    badge: 'r6 Proof',
+    title: '78-Page Release Test Results Report (v3) & GPU f64 Parity',
+    desc: 'Completed r6 (e409dda) verification across 6.5M decoded shots (0 unfaithful), 98/98 PyMatching parity points, 12/12 Gross-code qLDPC wins vs ldpc 2.4.1, and 0/3.4M Tesla T4 GPU/CPU f64 discordances.',
+  },
+  {
+    date: '2026-11-06',
+    badge: 'Legacy v3',
+    title: 'QECTOR Decoder v3 (1.0.1) & Claude Plugin v2.0.1',
+    desc: 'Maintenance release of the legacy v3 line with 18 wheels, code-family fixes, and air-gapped qector-secure Claude Code plugin.',
+  },
+  {
+    date: '2026-09-04',
+    badge: 'Legacy v3',
+    title: 'QECTOR Workbench v1.0.7 (Windows & Linux)',
+    desc: 'Portable desktop GUI and 85-tool MCP server built on the legacy v3 runtime.',
+  },
+  {
+    date: '2026-08-06',
+    badge: 'Legacy v3',
+    title: 'QECTOR Decoder v3 v1.0.0 & Six-Record Zenodo Corpus',
+    desc: 'First stable v3 release establishing the syndrome-faithfulness contract and archival DOI workflow.',
+  },
+];
+
+const PRINCIPLES = [
+  {
+    title: 'Type-Enforced Correctness First',
+    desc: 'Residual faithfulness H·c = s (mod 2) is enforced inside Rust’s type system (UnverifiedCorrection → Correction) before any Python array is returned.',
+  },
+  {
+    title: 'Publish Limits Alongside Wins',
+    desc: 'We publish both our 1.58× Sparse Blossom speedup / 12/12 Gross-code wins and our exact limits: slower DEM construction at d>=59, higher build peak memory, soft-output overstatement above ~3 nats, and single-host testing.',
+  },
+  {
+    title: 'Proprietary Wheels, Transparent Provenance',
+    desc: 'QECTOR Mega v5.0.0 is closed-source proprietary software (LicenseRef-Qector-Proprietary) distributed strictly as verified binary wheels—backed by public SHA256SUMS, CycloneDX SBOMs, and five permanent Zenodo DOIs.',
+  },
+  {
+    title: 'Offline-First & Zero Telemetry',
+    desc: 'QM4 Ed25519 tokens verify strictly offline inside compiled Rust. Quantum circuits, detector error models, and syndromes never leave your infrastructure.',
+  },
+];
 
 export default function About() {
-  const addRef = useScrollReveal({ y: 30, duration: 600 });
-
   return (
     <>
       <SEO
-        title="About · QECTOR"
-        description="About QECTOR: Guillaume Lessard, iD01t Productions, QEC research background, ORCID, GitHub artifacts, mission and engineering philosophy."
-      />
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'Person',
-              name: 'Guillaume Lessard',
-              alternateName: "El'Nox Rah",
-              url: 'https://qector.store/about',
-              sameAs: ['https://orcid.org/0009-0000-3465-3753', 'https://github.com/GuillaumeLessard'],
-              affiliation: { '@type': 'Organization', name: 'iD01t Productions' },
-              jobTitle: 'Independent QEC Researcher & Software Engineer',
-              knowsAbout: ['Quantum Error Correction', 'CSS Codes', 'LDPC Codes', 'MWPM Decoding', 'Rust', 'Python'],
-            },
-            {
-              '@type': 'Organization',
-              name: 'iD01t Productions',
-              url: 'https://qector.store',
-              founder: { '@type': 'Person', name: 'Guillaume Lessard' },
-              description: 'QEC software division of iD01t Productions, developing high-performance QEC decoder libraries and GUIs.',
-            },
-          ],
-        }}
+        title={`About QECTOR · QECTOR Mega v${MEGA_VERSION}`}
+        description="About QECTOR and iD01t Productions: Guillaume Lessard (ORCID 0009-0000-3465-3753), QECTOR Mega v5.0.0 engineering philosophy, transparency statement, and project milestones."
       />
 
-      {/* Hero */}
-      <section className="relative py-24 md:py-32 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-300/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding">
-          <div className="eyebrow-pill mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-pulse-dot" />
-            iD01t Productions · Longueuil, Québec · ORCID 0009-0000-3465-3753
-          </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">About QECTOR</h1>
-          <p className="text-secondary text-lg md:text-xl max-w-2xl mx-auto leading-relaxed mb-8">
-            Independent quantum error correction research, engineering, and commercialization,
-            built by <span className="text-cyan-300 font-semibold">Guillaume Lessard</span> with full transparency,
-            reproducible artifacts, and no speculative claims.
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-5xl mx-auto">
+          <span className="eyebrow-pill mb-5">Longueuil, Québec, Canada · iD01t Productions</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text="About QECTOR" triggerOnView={false} />
+          </h1>
+          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
+            QECTOR is engineered by{' '}
+            <Link to="/guillaume-lessard" className="link-accent font-semibold">
+              Guillaume Lessard
+            </Link>{' '}
+            (ORCID 0009-0000-3465-3753) under iD01t Productions. The project builds verified, high-throughput quantum
+            error correction decoding software in Rust and Python—culminating in{' '}
+            <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> (released {MEGA_RELEASE_DATE}).
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <a href="https://github.com/GuillaumeLessard/qector-decoder" target="_blank" rel="noopener noreferrer" className="btn-outline">GitHub Artifacts<span className="sr-only">(opens in new tab)</span></a>
-            <Link to="/contact" className="btn-cyan">Contact</Link>
-          </div>
         </div>
       </section>
 
-      {/* Content */}
-      <section className="section-padding pb-24">
-        <div className="max-w-4xl mx-auto space-y-6">
-
-          {/* Creator */}
-          <div ref={(el) => addRef(el, 0)} className="card-surface">
-            <h2 className="text-cyan-300 font-semibold text-sm uppercase tracking-wider mb-4">Creator</h2>
-            <p className="text-primary text-lg mb-3">
-              <strong>Guillaume Lessard</strong>, software engineer and researcher based in Montreal / Longueuil, Québec, Canada.
-            </p>
-            <p className="text-secondary leading-relaxed mb-4">
-              Operating as the QEC software division of <strong>iD01t Productions</strong> (founded 2012), Guillaume focuses on quantum error correction software engineering, building high-throughput decoders and advanced validation tooling.
-            </p>
-            <div className="flex flex-wrap gap-2 mb-4">
-              <span className="text-secondary text-sm">Publishing aliases:</span>
-              <span className="px-2 py-1 bg-surface rounded text-xs text-muted-foreground font-mono">Guillaume Lessard</span>
-              <span className="text-muted-foreground text-xs self-center">(engineering)</span>
-              <span className="px-2 py-1 bg-surface rounded text-xs text-muted-foreground font-mono">El'Nox Rah</span>
-              <span className="text-muted-foreground text-xs self-center">(research / authorship)</span>
-              <span className="px-2 py-1 bg-surface rounded text-xs text-muted-foreground font-mono">DJ iD01t</span>
-              <span className="text-muted-foreground text-xs self-center">(music)</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <a href="https://orcid.org/0009-0000-3465-3753" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 bg-green-400/10 border border-green-400/20 rounded-lg text-sm text-green-400 font-mono hover:bg-green-400/20 transition-colors">
-                <Fingerprint size={16} className="shrink-0" aria-hidden="true" /> ORCID 0009-0000-3465-3753
-              </a>
-              {[
-                { label: 'GitHub Artifacts', href: 'https://github.com/GuillaumeLessard/qector-decoder', external: true },
-                { label: 'PyPI', href: 'https://pypi.org/project/qector-decoder-v3/', external: true },
-                { label: 'Play Store Book', href: 'https://play.google.com/store/books/details?id=dGXuEQAAQBAJ', external: true },
-              ].map((link) => (
-                <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="px-3 py-2 bg-surface border border-gridline rounded-lg text-sm text-muted-foreground hover:text-cyan-300 hover:border-cyan-300/30 transition-colors">
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Two-column grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div ref={(el) => addRef(el, 1)} className="card-surface">
-                <h2 className="text-cyan-300 font-semibold text-sm uppercase tracking-wider mb-4">Research Background</h2>
-                <ul className="space-y-2 text-secondary text-sm leading-relaxed list-disc pl-5">
-                  <li>CSS stabilizer codes: surface codes, LDPC, qLDPC</li>
-                  <li>MWPM (Blossom), Belief-Matching, BP-OSD decoding</li>
-                  <li>Custom CSS code topology research and GF(2) eligibility analysis</li>
-                  <li>Bivariate bicycle qLDPC codes</li>
-                  <li>Reproducible provenance and SHA-256 sealed artifacts on GitHub</li>
-                  <li>Monte Carlo threshold analysis and reproducible validation workflows</li>
-                </ul>
-              </div>
-              <div ref={(el) => addRef(el, 2)} className="card-surface">
-                <h2 className="text-cyan-300 font-semibold text-sm uppercase tracking-wider mb-4">Software Stack</h2>
-                <ul className="space-y-2 text-secondary text-sm leading-relaxed list-disc pl-5">
-                  <li>Rust / PyO3: core decoder engine</li>
-                  <li>Python {PYTHON_RANGE}: API, CLI, benchmarking, simulation</li>
-                  <li>Stim: circuit-level noise simulation</li>
-                  <li>OpenCL / CUDA: GPU-accelerated batch decoding</li>
-                  <li>PyPI distribution: <code className="text-cyan-300 text-xs">qector-decoder-v3</code></li>
-                  <li>Ed25519 offline cryptographic signature verification</li>
-                  <li>CustomTkinter / FastAPI: QECTOR Workbench desktop interface &amp; REST engine</li>
-                </ul>
-              </div>
-              <div ref={(el) => addRef(el, 3)} className="card-surface">
-                <h2 className="text-cyan-300 font-semibold text-sm uppercase tracking-wider mb-4">Engineering Philosophy</h2>
-                <ul className="space-y-2 text-secondary text-sm leading-relaxed list-disc pl-5">
-                  <li>Reproducibility first: public claims link to supporting artifacts where published</li>
-                  <li>Honest documentation: Decoder is Source-Available (not free); Workbench GUI app is free</li>
-                  <li>Simulation-validated before any public claim</li>
-                  <li>Full provenance trail: SHA-256 bundles</li>
-                  <li>No vendor lock-in: pluggable CodeProvider architecture</li>
-                  <li>Transparent validation reports with non-pass classification</li>
-                </ul>
-              </div>
-              <div ref={(el) => addRef(el, 4)} className="card-surface">
-                <h2 className="text-cyan-300 font-semibold text-sm uppercase tracking-wider mb-4">QECTOR Product Scope</h2>
-                <p className="text-xs text-secondary mb-2">This site and QECTOR Decoder v3 + Workbench constitute the high-performance decoder library and professional GUI.</p>
-                <ul className="space-y-2 text-secondary text-sm leading-relaxed list-disc pl-5">
-                  <li><strong className="text-primary">QECTOR Decoder v3</strong>: Rust/Python multi-algorithm QEC decoder library (Source-Available)</li>
-                   <li><strong className="text-primary">Free QECTOR Workbench</strong>: live Windows and Linux releases with 85-tool MCP servers and 19 named decoder kinds (17 concrete configurations plus AutoDecoder and Auto Router).</li>
-                   <li><strong className="text-primary">Documentation & Education</strong>: Public methodology, validation guidance, and "Mastering QEC" book context (see the decoder repository for primary evidence).</li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Timeline */}
-            <div ref={(el) => addRef(el, 5)} className="card-surface">
-              <h2 className="text-cyan-300 font-semibold text-sm uppercase tracking-wider mb-4">Project Timeline</h2>
-              <div className="space-y-4">
-                 {[
-                   { year: '2026-06-23', event: 'The public qectorlab.github.io repository was created.' },
-                   { year: '2026-06-24', event: 'The qector-decoder repository was created and v0.5.0 / v0.5.1 were first recorded on PyPI.' },
-                   { year: '2026-06-24 to 2026-07-26', event: 'The verified PyPI release train progressed from v0.5.0 through v0.6.9. Dates are listed on the Changelog page from PyPI upload metadata.' },
-                   { year: '2026-08-02', event: 'QECTOR Decoder v3 v0.7.0 was published on PyPI.' },
-                   { year: '2026-08-06', event: 'QECTOR Decoder v3 v1.0.0 reached its first stable release, with the official reference manual (DOI 10.5281/zenodo.21941046).' },
-                   { year: '2026-08-11 to 2026-09-04', event: 'QECTOR Workbench Windows v1.0.0 and v1.0.1 were followed by verified v1.0.7 releases for Windows and Linux (2026-09-04).' },
-                   { year: '2026-08-15 to 2026-08-24', event: 'The Claude Plugin repository was created on 2026-08-15; plugin v1.0.6 was published on 2026-08-24.' },
-                   { year: '2026-11-06', event: `QECTOR Decoder v3 v1.0.1 was published with 18 wheels for Python 3.9-3.14 and signed build provenance, alongside Claude Plugin v2.0.1 and the new commercial plans.` },
-                 ].map((item) => (
-                <div key={item.year} className="flex flex-col gap-1 sm:flex-row sm:gap-4 items-start pb-4 border-b border-gridline/50 last:border-0">
-                  <span className="text-cyan-300 font-mono text-sm sm:min-w-[80px] shrink-0 pt-0.5">{item.year}</span>
-                  <p className="text-secondary text-sm leading-relaxed min-w-0">{item.event}</p>
+      <section className="section-padding pb-20">
+        <div className="max-w-5xl mx-auto space-y-12">
+          {/* Engineering Philosophy */}
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-5">Engineering Philosophy</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {PRINCIPLES.map((p) => (
+                <div key={p.title} className="card-surface">
+                  <h3 className="text-lg font-bold text-cyan-200 mb-2">{p.title}</h3>
+                  <p className="text-sm text-slate-300 leading-relaxed">{p.desc}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Transparency Statement */}
-          <div ref={(el) => addRef(el, 6)} className="p-6 bg-green-400/5 border border-green-400/20 rounded-2xl">
-            <h2 className="text-green-400 font-semibold text-sm uppercase tracking-wider mb-3">Transparency Statement</h2>
-            <p className="text-secondary text-sm leading-relaxed">
-              QECTOR is an independent R&D project, not backed by a quantum hardware company, VC funding, or a university lab.
-               No hardware-specific measurement figures are published on this site, because results depend on your hardware. The decoder reached its first stable release on {PYPI_FIRST_STABLE_RELEASE.releaseDate} (v{PYPI_FIRST_STABLE_RELEASE.version}); the current release is v{PYPI_VERSION}.
-               QECTOR Decoder is source-available under the published license. Workbench release terms are platform-specific. We publish validation guidance and known limitations openly.
-              Documented behavior is what ships.
+          <div className="card-surface border-cyan-300/25 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-300">
+              <ShieldCheck size={15} aria-hidden="true" />
+              Transparency Statement (v{MEGA_VERSION})
+            </div>
+            <h2 className="text-2xl font-bold text-slate-100">Clear Commercial &amp; Scientific Boundaries</h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              The current flagship release is <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong>{' '}
+              (<code className="text-cyan-200">qector-mega==5.0.0</code>, {MEGA_RELEASE_DATE}), distributed as
+              proprietary closed-source binary wheels (<code className="text-cyan-200">LicenseRef-Qector-Proprietary</code>)
+              with no public source tarball. The 35-class <code className="text-cyan-200">core</code> suite runs locally
+              without a key; commercial rights and gated capabilities are licensed directly via{' '}
+              <a href={MEGA_LINKS.licensingMailto} className="link-accent">
+                admin@qector.store
+              </a>
+              .
             </p>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              All published v{MEGA_VERSION} numbers come from build <code className="text-cyan-200">r6</code>{' '}
+              (<code className="text-cyan-200">e409dda</code>) on a single Intel Xeon + NVIDIA Tesla T4 test host and
+              are archived openly in the{' '}
+              <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent">
+                78-page Release Test Results Report (DOI {MEGA_ZENODO_RECORDS[1].doi})
+              </a>
+              . Independent third-party replication has not yet been performed and is explicitly encouraged.
+            </p>
+          </div>
+
+          {/* Project Timeline */}
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-5">Project Timeline</h2>
+            <div className="space-y-4">
+              {TIMELINE.map((item) => (
+                <div key={item.date + item.title} className="card-surface !p-5 flex flex-col sm:flex-row gap-4">
+                  <div className="sm:w-36 shrink-0">
+                    <div className="font-mono text-xs text-cyan-300 font-semibold">{item.date}</div>
+                    <span className={`mt-1.5 inline-block ${item.badge.startsWith('Legacy') ? 'badge-legacy' : 'badge-v5'}`}>
+                      {item.badge}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-slate-100 mb-1">{item.title}</h3>
+                    <p className="text-sm text-slate-300 leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Links */}
+          <div className="flex flex-wrap gap-3">
+            <Link to="/guillaume-lessard" className="btn-outline text-sm">
+              Founder Profile
+            </Link>
+            <a href={MEGA_LINKS.githubRepo} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              GitHub · qector-mega <ExternalLink size={14} aria-hidden="true" />
+            </a>
+            <a href={MEGA_LINKS.bluesky} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              Bluesky · @id01t.bsky.social <ExternalLink size={14} aria-hidden="true" />
+            </a>
+            <a href={MEGA_LINKS.licensingMailto} className="btn-cyan text-sm">
+              <Mail size={15} aria-hidden="true" />
+              admin@qector.store
+            </a>
           </div>
         </div>
       </section>
     </>
   );
 }
-

@@ -1,102 +1,99 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
+import NeuralReveal from '../components/NeuralReveal';
 import { blogPosts } from '../lib/blogData';
-import { BookOpen, Calendar, ArrowRight } from 'lucide-react';
+import { ArrowRight, Clock } from 'lucide-react';
 
 export default function Blog() {
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const categories = ['All', ...Array.from(new Set(blogPosts.map((post) => post.category)))];
-  const visiblePosts = selectedCategory === 'All'
-    ? blogPosts
-    : blogPosts.filter((post) => post.category === selectedCategory);
+  const [activeCategory, setActiveCategory] = useState('All');
+
+  const categories = useMemo(() => {
+    const seen = new Set<string>(['All']);
+    for (const p of blogPosts) seen.add(p.category);
+    return [...seen];
+  }, []);
+
+  const filtered = useMemo(
+    () => (activeCategory === 'All' ? blogPosts : blogPosts.filter((p) => p.category === activeCategory)),
+    [activeCategory],
+  );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50 font-sans selection:bg-cyan-400/30">
-        <SEO
-          title="Blog · QECTOR"
-          description="QECTOR field notes on quantum error correction, decoder algorithms, qLDPC, noise models, evidence, systems, and ecosystem integration."
+    <>
+      <SEO
+        title="QEC Field Notes · QECTOR Blog"
+        description="24 technical field notes on QECTOR Mega v5.0.0, qLDPC Gross-code BP-OSD, f64 CUDA parity, Sparse Blossom, syndrome faithfulness, DEMs, and reproducible QEC engineering."
       />
 
-      <div className="pt-32 pb-24 relative overflow-hidden">
-        {/* Background Gradients */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-cyan-400/10 blur-[120px] rounded-full pointer-events-none" />
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-6xl mx-auto">
+          <span className="eyebrow-pill mb-5">24 Technical Field Notes · Mega v5.0.0 &amp; Foundations</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text="QEC Field Notes" triggerOnView={false} />
+          </h1>
+          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
+            Deep technical notes covering QECTOR Mega v5.0.0 verification results, binary64 BP-OSD stability, f64 GPU
+            parity, Sparse Blossom matching, DEM pipelines, and foundational GF(2) proofs.
+          </p>
+        </div>
+      </section>
 
-        <div className="max-w-6xl mx-auto px-6 relative z-10">
-          <div className="text-center mb-20 animate-in fade-in slide-in-from-bottom-8 duration-700">
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-6 bg-gradient-to-br from-white to-slate-400 bg-clip-text text-transparent">
-              Engineering <br />
-              <span className="text-cyan-300">Fault Tolerance</span>
-            </h1>
-            <p className="text-xl text-slate-400 max-w-2xl mx-auto">
-              Field notes from parity checks to production interfaces: mathematics, decoder design, evidence, and systems practice for quantum error correction.
-            </p>
-          </div>
-
-          <div className="mb-12 flex flex-wrap items-center justify-center gap-3" role="group" aria-label="Filter articles by topic">
-            {categories.map((category) => (
+      <section className="section-padding pb-24">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label="Filter articles by topic">
+            {categories.map((cat) => (
               <button
-                key={category}
+                key={cat}
                 type="button"
-                aria-pressed={selectedCategory === category}
-                onClick={() => setSelectedCategory(category)}
-                className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-300 ${
-                  selectedCategory === category
-                    ? 'border-cyan-300 bg-cyan-300/10 text-cyan-200'
-                    : 'border-slate-800 bg-slate-900/50 text-slate-400 hover:border-cyan-400/40 hover:text-slate-200'
+                aria-pressed={activeCategory === cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                  activeCategory === cat
+                    ? 'bg-cyan-300/15 border-cyan-300/50 text-cyan-200'
+                    : 'bg-surface/60 border-slate-800 text-slate-300 hover:border-slate-700'
                 }`}
               >
-                {category}
+                {cat}
               </button>
             ))}
           </div>
 
-          <p className="mb-6 text-center text-sm text-slate-400">
-            Showing {visiblePosts.length} of {blogPosts.length} field notes. Claims are scoped to the <a className="text-cyan-300 underline underline-offset-2 hover:text-cyan-200" href="https://doi.org/10.5281/zenodo.21941046">v1.0.0 reference manual</a>.
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {visiblePosts.map((post, index) => (
-              <Link 
-                key={post.id} 
-                 to={`/blog/${post.id}`}
-                className="group relative flex flex-col bg-slate-900/50 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 hover:bg-slate-800/50 hover:border-cyan-400/30 transition-all duration-500 animate-in fade-in slide-in-from-bottom-8"
-                style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'both' }}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((post) => (
+              <Link
+                key={post.id}
+                to={`/blog/${post.id}`}
+                className={`card-surface group flex flex-col justify-between ${
+                  post.release === 'v5.0.0' ? 'border-cyan-300/30' : ''
+                }`}
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl" />
-                
-                <div className="relative z-10 flex flex-col h-full">
-                    <div className="flex items-center justify-between gap-3 mb-6">
-                      <div className="flex items-center space-x-2 text-cyan-300">
-                      <BookOpen size={18} />
-                      <span className="text-sm font-semibold tracking-wider uppercase">Article</span>
-                      </div>
-                      <span className="rounded-full border border-slate-700 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-slate-400">
-                        {post.category}
-                      </span>
-                    </div>
-                  
-                  <h2 className="text-2xl font-bold mb-4 text-white group-hover:text-cyan-200 transition-colors duration-300">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className={post.release === 'v5.0.0' ? 'badge-v5' : 'badge-legacy'}>
+                      {post.category}
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-400 inline-flex items-center gap-1">
+                      <Clock size={12} aria-hidden="true" />
+                      {post.readTime}
+                    </span>
+                  </div>
+                  <h2 className="text-lg font-bold text-slate-100 group-hover:text-cyan-200 transition-colors mb-2 leading-snug">
                     {post.title}
                   </h2>
-                  
-                  <p className="text-slate-400 mb-8 flex-grow leading-relaxed">
-                    {post.description}
-                  </p>
-                  
-                  <div className="flex items-center justify-between mt-auto pt-6 border-t border-slate-800">
-                    <div className="flex items-center text-slate-400 text-sm">
-                      <Calendar size={14} className="mr-2" />
-                      {post.date}
-                    </div>
-                    <ArrowRight size={18} className="text-cyan-400 transform group-hover:translate-x-1 transition-transform duration-300" />
-                  </div>
+                  <p className="text-sm text-slate-400 leading-relaxed">{post.description}</p>
+                </div>
+                <div className="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                  <span className="font-mono text-slate-500">{post.date}</span>
+                  <span className="font-semibold text-cyan-300 inline-flex items-center gap-1">
+                    Read note <ArrowRight size={13} aria-hidden="true" />
+                  </span>
                 </div>
               </Link>
             ))}
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

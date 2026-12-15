@@ -1,121 +1,202 @@
+import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
-import { usePyPIVersion } from '../hooks/usePyPIVersion';
-import { PYPI_VERSION, PYPI_WHEELS, PYTHON_RANGE } from '../lib/releases';
+import CodeBlock from '../components/CodeBlock';
+import TerminalEmulator from '../components/TerminalEmulator';
+import {
+  LEGACY_V3_INSTALL_SPEC,
+  LEGACY_V3_VERSION,
+  MEGA_INSTALL_SPEC,
+  MEGA_LINKS,
+  MEGA_PYTHON_RANGE,
+  MEGA_VERSION,
+  MEGA_WHEELS,
+  MEGA_WHEELS_COUNT,
+  MEGA_ZENODO_RECORDS,
+} from '../lib/releases';
+import { CheckCircle2, Download, ExternalLink, ShieldCheck } from 'lucide-react';
+
+const INSTALL_CODE = `# Install prebuilt QECTOR Mega v${MEGA_VERSION} wheel from PyPI (Linux, Windows, macOS)
+pip install ${MEGA_INSTALL_SPEC}
+
+# Optional ecosystem tools for circuits, Sinter sweeps, and Qiskit
+pip install stim sinter`;
+
+const VERIFY_WHEELS_CODE = `# Download release wheels + SHA256SUMS from GitHub Releases:
+# ${MEGA_LINKS.githubRelease}
+
+sha256sum -c SHA256SUMS
+pip install --no-index --find-links . qector-mega==${MEGA_VERSION}`;
+
+const SMOKE_CODE = `python - <<'PY'
+import numpy as np
+import qector_mega as qm
+
+print("Version:", qm.__version__)
+print("License info:", qm.license_info())
+
+checks = [[0, 1], [1, 2], [2, 3], [3, 4]]
+H = np.zeros((4, 5), dtype=np.uint8)
+for row, qs in enumerate(checks):
+    H[row, qs] = 1
+
+syndrome = np.array([0, 1, 0, 0], dtype=np.uint8)
+corr = qm.SparseBlossomDecoder(checks, n_qubits=5).decode(syndrome)
+assert np.array_equal((H @ corr) % 2, syndrome)
+print("Faithful correction verified:", corr)
+PY`;
+
+const LEGACY_V3_CODE = `# Legacy QECTOR Decoder v3 (${LEGACY_V3_VERSION}, archived — 18 wheels, Python 3.9–3.14)
+pip install ${LEGACY_V3_INSTALL_SPEC}`;
 
 export default function Installer() {
-  const { version: pypiVersion } = usePyPIVersion();
   return (
     <>
-      <SEO title="Installation · QECTOR" description="Install QECTOR Decoder v3 on Linux, macOS, or Windows. PyPI pip install with binary wheels." />
+      <SEO
+        title={`Installation & SHA256SUMS · QECTOR Mega v${MEGA_VERSION}`}
+        description="Install QECTOR Mega v5.0.0 from PyPI or verified GitHub Release wheels. 7 prebuilt closed-source wheels for Linux x86_64, Windows x64, and macOS ARM64 with published SHA256SUMS."
+      />
 
-      <section className="relative py-24 md:py-32 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-300/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding">
-          <div className="eyebrow-pill mb-6">
-            PyPI Binary Wheels · AIO Installer · CUDA Optional · OpenCL Needs a Source Build
-          </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6"><NeuralReveal text="Installation" className="text-4xl md:text-6xl font-extrabold" /></h1>
-          <p className="text-secondary text-lg md:text-xl max-w-2xl mx-auto leading-relaxed mb-8">
-            QECTOR Decoder v3 ships as a Rust-compiled Python wheel (v{PYPI_VERSION}: {PYPI_WHEELS} binary wheels for CPython {PYTHON_RANGE},
-            no sdist).
-            One command on <span className="text-cyan-300 font-semibold">Linux x86_64, macOS ARM64, and Windows amd64</span>.
-            CUDA batch decoding is optional; OpenCL is not in the wheels and requires a source build.
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-5xl mx-auto">
+          <span className="eyebrow-pill mb-5">
+            {MEGA_WHEELS_COUNT} Prebuilt Wheels · Closed-Source · No sdist
+          </span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text={`Install QECTOR Mega v${MEGA_VERSION}`} triggerOnView={false} />
+          </h1>
+          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
+            QECTOR Mega v{MEGA_VERSION} ships exclusively as {MEGA_WHEELS_COUNT} prebuilt Rust/Python binary wheels
+            (Python {MEGA_PYTHON_RANGE}, NumPy &gt;= 1.24) on PyPI and GitHub Releases—no source tarball or local Rust
+            compilation required.
           </p>
-          <div className="inline-block px-6 py-3 bg-void border border-gridline rounded-xl font-mono text-sm text-cyan-300">
-            pip install qector-decoder-v3
+          <div className="flex flex-wrap gap-3">
+            <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
+              <Download size={16} aria-hidden="true" />
+              GitHub Release v{MEGA_VERSION} &amp; SHA256SUMS
+            </a>
+            <a href={MEGA_LINKS.pypiRelease} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              PyPI · qector-mega {MEGA_VERSION}
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+            <a href={MEGA_ZENODO_RECORDS[3].url} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              Signed Provenance &amp; SBOM
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
-        <div className="max-w-3xl mx-auto space-y-8">
-
-          {/* Requirements */}
+      <section className="section-padding pb-20">
+        <div className="max-w-5xl mx-auto space-y-10">
+          {/* Step 1 */}
           <div className="card-surface">
-            <h2 className="text-xl font-bold mb-4">System Requirements</h2>
-            <ul className="space-y-2 text-secondary text-sm list-disc pl-5">
-              <li>CPython {PYTHON_RANGE}</li>
-              <li>64-bit operating system (Linux x86_64, macOS arm64, Windows amd64)</li>
-               <li>Stim/Sinter/PyMatching are optional extras; install <code className="text-cyan-300 font-mono text-xs">qector-decoder-v3[stim]</code> when needed.</li>
-               <li>GPU paths are optional and environment-dependent; follow the package release documentation for supported drivers and extras. OpenCL is not included in the published wheels: it requires a source build.</li>
-            </ul>
-          </div>
-
-          {/* Quick Install */}
-          <div className="card-surface border-cyan-300/20">
-            <h2 className="text-xl font-bold mb-4 text-cyan-300">Quick Install (Recommended)</h2>
-            <div className="p-4 bg-void rounded-xl font-mono text-sm text-muted-foreground">
-              <div>pip install qector-decoder-v3=={pypiVersion}</div>
-            </div>
-            <p className="text-secondary text-sm mt-3">
-              This installs the latest stable release with pre-compiled binary wheels.
+            <h2 className="text-2xl font-bold text-slate-100 mb-3">1. Install via PyPI</h2>
+            <p className="text-sm text-slate-300 mb-4">
+              Install directly into a standard CPython ({MEGA_PYTHON_RANGE}) virtual environment. Note that there is no
+              CLI console script in <code className="text-cyan-200">qector_mega</code>; all decoders, Sinter plugins,
+              and servers are imported from Python.
             </p>
-            <p className="text-secondary text-xs mt-2">
-               Optional extras: <code className="text-cyan-300 font-mono text-xs">[stim]</code> (Stim/Sinter/PyMatching), <code className="text-cyan-300 font-mono text-xs">[bench]</code> (local measurement tools), <code className="text-cyan-300 font-mono text-xs">[all]</code> (full environment).
+            <CodeBlock code={INSTALL_CODE} language="bash" filename="install_pypi.sh" />
+          </div>
+
+          {/* Step 2: SHA256SUMS & 7 Wheels */}
+          <div className="card-surface">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 className="text-2xl font-bold text-slate-100">2. Verify Release Wheels &amp; SHA256SUMS</h2>
+              <span className="badge-v5">7 / 7 SHA-256 Verified</span>
+            </div>
+            <p className="text-sm text-slate-300 mb-4">
+              For air-gapped clusters or strict supply-chain verification, download the wheels and{' '}
+              <code className="text-cyan-200">SHA256SUMS</code> from{' '}
+              <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="link-accent">
+                GitHub Release v{MEGA_VERSION}
+              </a>{' '}
+              and check every digest before installing:
             </p>
-          </div>
+            <CodeBlock code={VERIFY_WHEELS_CODE} language="bash" filename="verify_sha256.sh" />
 
-          {/* Verify */}
-          <div className="card-surface">
-            <h2 className="text-xl font-bold mb-4">Verify Installation</h2>
-            <div className="p-4 bg-void rounded-xl font-mono text-sm text-muted-foreground space-y-1">
-              <div>python -c "import qector_decoder_v3; print(qector_decoder_v3.__version__)"</div>
-              <div className="text-green-400 font-semibold"># Should print: {pypiVersion}</div>
-              <div className="mt-2">qector-doctor</div>
-              <div className="text-green-400"># 15-check environment diagnostic; reports PASS / WARN / FAIL per check</div>
-              <div className="mt-2">python -c "from qector_decoder_v3 import BlossomDecoder, UnionFindDecoder; print('QECTOR OK')"</div>
-              <div className="text-green-400"># Should print: QECTOR OK</div>
+            <div className="overflow-x-auto mt-6" tabIndex={0} role="region" aria-label="QECTOR Mega v5.0.0 wheel SHA256SUMS table">
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="border-b border-slate-800 font-mono uppercase tracking-wider text-cyan-300">
+                    <th className="py-2.5 pr-4">Wheel &amp; Platform</th>
+                    <th className="py-2.5 pr-4">Python / ABI</th>
+                    <th className="py-2.5 pr-4">Compiled Features</th>
+                    <th className="py-2.5">SHA-256 Digest</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70 text-slate-300">
+                  {MEGA_WHEELS.map((w) => (
+                    <tr key={w.filename} className="align-top">
+                      <td className="py-3 pr-4">
+                        <div className="font-mono text-slate-100 break-all">{w.filename}</div>
+                        <div className="text-slate-400 mt-0.5">{w.platform} · {(w.sizeBytes / 1e6).toFixed(2)} MB · {w.crates} crates SBOM</div>
+                      </td>
+                      <td className="py-3 pr-4 whitespace-nowrap">{w.python}</td>
+                      <td className="py-3 pr-4">{w.features}</td>
+                      <td className="py-3 font-mono text-[11px] text-cyan-200 break-all">{w.sha256}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
 
-          {/* Platform-specific */}
+          {/* Step 3: Smoke test */}
           <div className="card-surface">
-            <h2 className="text-xl font-bold mb-4">Platform-Specific Notes</h2>
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-primary font-semibold text-sm mb-2">Linux</h3>
-                 <p className="text-secondary text-sm">Use the current PyPI wheel and the release documentation for supported Linux platforms and runtime dependencies.</p>
-              </div>
-              <div>
-                <h3 className="text-primary font-semibold text-sm mb-2">macOS</h3>
-                 <p className="text-secondary text-sm">Use the current PyPI wheel and the release documentation for supported macOS architectures and minimum version.</p>
-              </div>
-              <div>
-                <h3 className="text-primary font-semibold text-sm mb-2">Windows</h3>
-                 <p className="text-secondary text-sm">Use the current PyPI wheel for supported Windows Python and architecture combinations. GPU availability remains driver- and device-dependent.</p>
-              </div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-3">3. Run Local Faithfulness Smoke Check</h2>
+            <p className="text-sm text-slate-300 mb-4">
+              Confirm the native Rust extension loads, inspect offline licence state, and verify{' '}
+              <code className="text-cyan-200">H·c = s (mod 2)</code> on a local check matrix:
+            </p>
+            <CodeBlock code={SMOKE_CODE} language="bash" filename="smoke_check.sh" />
+            <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-300">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 size={14} className="text-emerald-400" aria-hidden="true" />
+                35 core classes work with no licence key
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-cyan-300" aria-hidden="true" />
+                Offline QM4 activation via ~/.config/qector/license.key
+              </span>
             </div>
           </div>
 
-          {/* GPU Setup */}
-           <div className="card-surface">
-             <h2 className="text-xl font-bold mb-4">Optional GPU Workflows</h2>
-             <p className="text-secondary text-sm mb-3">GPU availability depends on the installed wheel, optional dependencies, operating system, driver, and device. Use the extras and support matrix documented by the package release rather than assuming a GPU backend is available.</p>
-             <p className="text-secondary text-sm mb-3">
-               Since 1.0.1 every paid licence (Pro or Enterprise) unlocks GPU batch decoding. The OpenCL backend is not part of the published wheels:{' '}
-               <code className="text-cyan-300 font-mono text-xs">OpenCLBatchDecoder</code> requires a source build with{' '}
-               <code className="text-cyan-300 font-mono text-xs">--features opencl</code>, and PyPI carries wheels only (no sdist).
-             </p>
-             <div className="p-4 bg-void rounded-xl font-mono text-sm text-muted-foreground space-y-1">
-               <div className="text-cyan-300"># Optional full environment</div>
-               <div>pip install "qector-decoder-v3[all]"</div>
-               <div className="mt-2 text-cyan-300"># Verify the installed package API and environment</div>
-               <div>qector-doctor</div>
-               <div className="text-green-400"># Read the diagnostic&apos;s backend-specific PASS / WARN / FAIL output</div>
-             </div>
+          {/* Interactive preview */}
+          <div>
+            <h2 className="text-xl font-bold text-slate-100 mb-3">Interactive Command Preview</h2>
+            <TerminalEmulator />
           </div>
 
-          {/* Troubleshooting */}
-          <div className="card-surface">
-            <h2 className="text-xl font-bold mb-4">Troubleshooting</h2>
-            <div className="space-y-3 text-secondary text-sm">
-              <p><strong className="text-primary">ImportError on macOS:</strong> Ensure you have Python {PYTHON_RANGE} from python.org or Homebrew. The system Python may not work.</p>
-              <p><strong className="text-primary">GPU not detected:</strong> Verify CUDA installation with <code className="text-cyan-300 font-mono">nvidia-smi</code>. Check the package release documentation for supported CUDA versions.</p>
-              <p><strong className="text-primary">Slow import:</strong> First import initializes the runtime and validates optional paths. Subsequent imports are fast.</p>
+          {/* Legacy v3 Collapsible Section */}
+          <details className="card-surface border-gold-400/20">
+            <summary className="cursor-pointer font-bold text-slate-100 flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2.5">
+                <span>Legacy v3 Installation (qector-decoder-v3=={LEGACY_V3_VERSION})</span>
+                <span className="badge-legacy">Archived v3</span>
+              </span>
+              <span className="text-xs font-mono text-gold-300">Expand</span>
+            </summary>
+            <div className="mt-4 pt-4 border-t border-slate-800 space-y-3 text-sm text-slate-300">
+              <p>
+                Only needed if maintaining an existing legacy v3 pipeline, Workbench v1.0.7, or Claude Plugin v2.0.1.
+                New projects should install <code className="text-cyan-200">{MEGA_INSTALL_SPEC}</code>.
+              </p>
+              <CodeBlock code={LEGACY_V3_CODE} language="bash" filename="legacy_v3.sh" />
+              <div className="flex flex-wrap gap-4 text-xs">
+                <a href={MEGA_LINKS.legacyPypi} target="_blank" rel="noopener noreferrer" className="link-accent">
+                  Legacy PyPI (qector-decoder-v3) →
+                </a>
+                <a href={MEGA_LINKS.legacyGithub} target="_blank" rel="noopener noreferrer" className="link-accent">
+                  Legacy GitHub (qector-decoder) →
+                </a>
+                <Link to="/pricing" className="link-accent">
+                  Migration to Mega v{MEGA_VERSION} →
+                </Link>
+              </div>
             </div>
-          </div>
-
+          </details>
         </div>
       </section>
     </>

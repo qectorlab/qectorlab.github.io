@@ -4,7 +4,7 @@ import NeuralReveal from '../components/NeuralReveal';
 import { Home, BookOpen, Cpu, FlaskConical, Mail, ArrowRight } from 'lucide-react';
 
 const HELPFUL_LINKS = [
-  { to: '/decoder', icon: Cpu, title: 'QECTOR Decoder v3', desc: '17 decoder configurations for Python' },
+  { to: '/decoder', icon: Cpu, title: 'QECTOR Mega v5.0.0', desc: '65 classes, 83 functions, Rust/PyO3 + GPU f64' },
   { to: '/docs', icon: BookOpen, title: 'Documentation Hub', desc: 'Guides, manuals, and references' },
   { to: '/evidence', icon: FlaskConical, title: 'Evidence & Reports', desc: 'Contracts, methodology, artifacts' },
   { to: '/contact', icon: Mail, title: 'Contact Engineering', desc: 'Talk to the team behind QECTOR' },

@@ -1,247 +1,264 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
-import AlgorithmCard from '../components/AlgorithmCard';
 import CodeBlock from '../components/CodeBlock';
-import EvidenceBlock from '../components/EvidenceBlock';
-import { FileText, Github, ExternalLink, Lock } from 'lucide-react';
-import { PYPI_INSTALL_SPEC, PYPI_VERSION, REFERENCE_MANUAL_DOI, ZENODO_RECORDS } from '../lib/releases';
-import { useScrollReveal } from '../hooks/useScrollReveal';
+import {
+  LEGACY_V3_ZENODO_RECORDS,
+  MEGA_EVIDENCE_METRICS,
+  MEGA_LINKS,
+  MEGA_RELEASE_DATE,
+  MEGA_VERSION,
+  MEGA_ZENODO_RECORDS,
+} from '../lib/releases';
+import { AlertTriangle, CheckCircle2, ExternalLink, FileText, ShieldCheck } from 'lucide-react';
 
-const REPORTS_DATA = [
+const VERIFICATION_TABLE = [
   {
-    title: 'Normative Reference Manual v1.0.0',
-    desc: `QECTOR Decoder v3 Reference Manual v1.0.0 (DOI ${REFERENCE_MANUAL_DOI}): the normative source for decoder contracts and claim boundaries.`,
-    status: 'Verified',
+    suite: 'Residual Faithfulness Contract',
+    hardware: 'Intel Xeon 2.00 GHz (8 vCPU / 4 cores) + Tesla T4 (r6 e409dda)',
+    result: '0 unfaithful corrections in 6,500,000 decoded shots across 658 decoder-matrix rows (37 typed refusals counted as failures)',
+    scope: 'Type-enforced in Rust; 3 flag-reporting exceptions documented (UltraBeamDecoder, DenseCudaPredecoder, MultiBlockTick)',
   },
   {
-    title: 'SHA-256 Sealed Artifact Manifests',
-    desc: 'Source and artifact releases carry SHA-256 sealed manifests on GitHub, so published builds can be verified against their recorded hashes.',
-    status: 'Verified',
+    suite: 'Exact Matching vs PyMatching 2.4.0',
+    hardware: 'Intel Xeon 2.00 GHz, Stim/sinter 1.16.0',
+    result: '98/98 circuit-noise points (d=3..99, up to 970,200 detectors) shot-for-shot LER parity; 1.58× median single-shot latency speedup (1.08–8.94×); p99.9 1.15–2.43× faster; 8 threads 3.4–4.6× with 1/6–1/3 PSS memory',
+    scope: '11 follow-up discordant shots all verified complementary-gap 0 equal-weight ties; DEM build 5.5–8.4× slower at d>=59',
   },
   {
-    title: 'Syndromic Validation Harness',
-    desc: 'Decode runs verify H·c = s on every shot through the self-debugging harness shipped in the package, with the harness published on GitHub.',
-    status: 'Verified',
+    suite: 'Correlated Matching',
+    hardware: 'Intel Xeon 2.00 GHz, circuit noise p=0.5%',
+    result: '5.2×–15.4× fewer logical failures than plain matching at d=15..21; tied with PyMatching-correlated for d>=5 (|z|<=1.41), beats it at d=3; 1.38× median throughput (0.75–1.90×)',
+    scope: 'Paired identical-shot Stim circuits',
   },
   {
-    title: 'Scoped Methodology and Limitations',
-    desc: 'The manual excludes hardware-bound performance figures and documents the metadata, confidence intervals, and artifact requirements for future measurements.',
-    status: 'Methodology',
+    suite: 'qLDPC Gross Code [[144,12,12]] vs ldpc 2.4.1',
+    hardware: 'Intel Xeon 2.00 GHz, 20,000 paired shots per point (p=5,6,7%)',
+    result: '12/12 paired wins (McNemar z = -3.30 to -8.00, p <= 0.0013), independently reproduced 12/12 (z = -4.13 to -8.43); 2.0–2.5× faster OSD-0 & 2.5–5.3× faster OSD-CS4 on d<=9',
+    scope: 'Root cause proved: ldpc tanh(x/2) rounds to 1.0 in binary64 for x > 38.12 -> +inf/NaN (filed upstream as quantumgizmos/ldpc#126)',
+  },
+  {
+    suite: 'GPU Parity & Smoke Suite (r6)',
+    hardware: 'NVIDIA Tesla T4',
+    result: '14/14 GPU checks PASS; 110/110 licensed smoke tests; 263×2 Rust GPU unit tests; CUDABpOsdDecoder f64 achieves 0/3.4M discordant shots vs CPU f64 (1.9–7.8× 1 CPU thread, PCIe included)',
+    scope: 'CUDABatchDecoder (UF) bit-identical to CPU; r6 f64 rewrite takes 2.4–4.3× r5 f32 time to eliminate 4,743 f32 discordances',
+  },
+  {
+    suite: 'Small-Code MLD, Soft Output & Streaming',
+    hardware: 'Intel Xeon 2.00 GHz',
+    result: 'TensorNetworkDecoder matches exact 2^18 MLD oracle on L=3 toric code outside ties; SoftOutputDecoder drops d=11 p=0.3% LER from 2.5e-4 to 5e-6 at 1% discard; StreamingDecoder within -6..+13/10,000 of full 3D PyMatching',
+    scope: 'SoftOutputDecoder overstates probability above ~3 nats (1.4–7.6× observed vs predicted at 4–14 nats)',
+  },
+  {
+    suite: 'Release Gates (r6 e409dda)',
+    hardware: 'CI + Linux/macOS/Windows release builders',
+    result: '3,027 full+proptest Rust lib tests (2,601 default), 25/24 doc-tests, 101/82 integration tests (14 binaries), 1,980 manifest SHA-256 entries, 7/7 SHA256SUMS wheels',
+    scope: 'Single CPU/GPU test hardware models; no independent third-party reproduction yet',
   },
 ];
 
+const BIBTEX_V5 = `@software{lessard2026qectormega,
+  author       = {Guillaume Lessard},
+  title        = {{QECTOR Mega v5.0.0: Verified Quantum Error Correction Decoding Engine for Python}},
+  year         = {2026},
+  month        = dec,
+  version      = {5.0.0},
+  publisher    = {iD01t Productions / Zenodo},
+  doi          = {10.5281/zenodo.25178874},
+  url          = {https://doi.org/10.5281/zenodo.25178874},
+  note         = {White Paper (10.5281/zenodo.25178874), 78-page Release Test Results Report (10.5281/zenodo.25176184), User Manual (10.5281/zenodo.25175013), Provenance \\& SBOM (10.5281/zenodo.25180612), Supplemental Deposit (10.5281/zenodo.25227313)}
+}`;
+
 export default function Evidence() {
-  const [selectedStatus, setSelectedStatus] = useState('All');
-  const addRef = useScrollReveal({ y: 30, duration: 600 });
-
-  const filteredReports = REPORTS_DATA.filter(
-    (report) => selectedStatus === 'All' || report.status === selectedStatus
-  );
-
   return (
     <>
       <SEO
-        title="Evidence & Reports · QECTOR"
-        description="Validation reports, reproducible artifacts, and evidence bundles for QECTOR quantum error correction decoder. Available on GitHub."
+        title={`Evidence & Reports · QECTOR Mega v${MEGA_VERSION}`}
+        description="QECTOR Mega v5.0.0 five-record Zenodo evidence corpus (DOIs 25178874, 25176184, 25175013, 25180612, 25227313), 78-page r6 Release Test Results Report, and legacy v3 archive."
       />
 
-      <section className="relative py-24 md:py-32 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-green-400/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-green-400/10 border border-green-400/20 rounded-full text-xs font-semibold text-green-400 uppercase tracking-wider mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse-dot" />
-            Verified v1.0.0 Manual · SHA-256 Sealed Manifests
-          </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">
-            <NeuralReveal text="Evidence & Reports" className="text-4xl md:text-6xl font-extrabold" />
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-6xl mx-auto">
+          <span className="eyebrow-pill mb-5">
+            5 Permanent Zenodo DOIs · Build r6 (e409dda) · Released {MEGA_RELEASE_DATE}
+          </span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text={`QECTOR Mega v${MEGA_VERSION} Evidence & Reports`} triggerOnView={false} />
           </h1>
-          <p className="text-secondary text-lg md:text-xl max-w-3xl mx-auto leading-relaxed mb-8">
-            Public claims are documented with their boundaries: the six-record Zenodo evidence corpus,
-            validation reports, and SHA-256 sealed manifests archived on GitHub.
+          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
+            Every architectural, faithfulness, latency, qLDPC, and GPU claim for QECTOR Mega v{MEGA_VERSION} is backed by
+            five open Zenodo archival deposits, a 78-page Release Test Results Report, CycloneDX SBOMs, and SHA-256
+            sealed wheel manifests on GitHub Releases.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <a href="https://github.com/GuillaumeLessard/qector-decoder" target="_blank" rel="noopener noreferrer" className="btn-cyan">GitHub Repository →</a>
-            <Link to="/technical-reference" className="btn-outline">Technical Reference</Link>
+          <div className="flex flex-wrap gap-3">
+            <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
+              <FileText size={16} aria-hidden="true" />
+              78-Page Test Results Report (DOI)
+            </a>
+            <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              GitHub Release v{MEGA_VERSION} &amp; SHA256SUMS
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
-        <div className="max-w-5xl mx-auto space-y-12">
-
-          {/* Artifacts CTA Grid */}
-          <div ref={(el) => addRef(el, 0)} className="flex flex-wrap justify-center gap-4">
-            <a
-              href="https://github.com/GuillaumeLessard/qector-decoder"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-8 py-4 bg-cyan-300/10 border border-cyan-300/20 rounded-2xl hover:bg-cyan-300/20 transition-all"
-            >
-              <Github className="w-6 h-6 text-cyan-300" aria-hidden="true" />
-              <div className="text-left">
-                <div className="text-cyan-300 font-semibold">GitHub Artifacts &amp; Validation</div>
-                <div className="text-muted-foreground text-sm">github.com/GuillaumeLessard/qector-decoder</div>
-              </div>
-            </a>
-              <a
-                href="/docs/reference.md"
-                className="inline-flex items-center gap-3 px-8 py-4 bg-gold-400/10 border border-gold-400/20 rounded-2xl hover:bg-gold-400/20 transition-all"
-              >
-                <FileText className="w-6 h-6 text-gold-400" aria-hidden="true" />
-              <div className="text-left">
-                <div className="text-gold-400 font-semibold">Reference Manual v1.0.0 · Web Companion</div>
-                <div className="text-muted-foreground text-sm">qector.store/docs/reference.md</div>
-              </div>
-            </a>
-          </div>
-
-          {/* Status Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 max-w-lg mx-auto">
-            {['All', 'Verified', 'Methodology'].map((status) => (
-              <button
-                key={status}
-                aria-pressed={selectedStatus === status}
-                onClick={() => setSelectedStatus(status)}
-                className={`px-4 py-2 text-xs font-semibold rounded-lg border transition-all duration-300 ${
-                  selectedStatus === status
-                    ? 'bg-cyan-300 text-void border-cyan-300 shadow-[0_0_12px_rgba(103,232,249,0.35)]'
-                    : 'bg-[#0b1329]/40 text-secondary border-gridline hover:text-primary hover:border-cyan-300/40'
-                }`}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
-
-          {/* Reports Grid */}
-          <div ref={(el) => addRef(el, 1)} className="space-y-4">
-            <h2 className="text-2xl font-bold">Evidence Reports</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredReports.map((report) => (
-              <AlgorithmCard
-                key={report.title}
-                title={report.title}
-                badge={{
-                  label: report.status,
-                  color: report.status === 'Verified' ? 'green' : 'gold',
-                }}
-                desc={report.desc}
-              />
-            ))}
+      {/* Metrics Summary */}
+      <section className="section-padding pb-12">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {MEGA_EVIDENCE_METRICS.map((m) => (
+            <div key={m.label} className="card-surface">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 mb-1.5">{m.label}</div>
+              <div className="text-3xl font-extrabold text-slate-50 metric-num mb-1">{m.value}</div>
+              <p className="text-xs text-slate-300">{m.sublabel}</p>
             </div>
-          </div>
+          ))}
+        </div>
+      </section>
 
-          {/* Zenodo Evidence Registry */}
-          <div ref={(el) => addRef(el, 2)} className="space-y-4">
-            <div>
-              <h2 className="text-2xl font-bold">Zenodo Evidence Registry</h2>
-              <p className="text-secondary text-sm mt-1">
-                The complete six-record evidence corpus for QECTOR Decoder v3 v1.0.0. Each record is a DOI-stable,
-                versioned deposit with its scope and date listed below. This corpus was produced for v1.0.0; the{' '}
-                <Link to="/changelog" className="text-cyan-300 hover:underline">changelog</Link> lists what has changed
-                since then, up to the current release, v{PYPI_VERSION}.
-              </p>
+      {/* 5-Record v5.0.0 Zenodo Corpus */}
+      <section className="section-padding pb-16">
+        <div className="max-w-6xl mx-auto space-y-12">
+          <div className="card-surface">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 className="text-2xl font-bold text-slate-100">QECTOR Mega v{MEGA_VERSION} Evidence Corpus (5 Zenodo DOIs)</h2>
+              <span className="badge-v5">Current v5.0.0 Suite</span>
             </div>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Published records">
-              <table className="w-full min-w-[640px] text-left text-sm border-collapse">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="QECTOR Mega v5.0.0 Zenodo Evidence Corpus">
+              <table className="w-full text-sm text-left">
                 <thead>
-                  <tr className="border-b border-gridline text-cyan-300 text-xs uppercase tracking-wider font-semibold">
-                    <th className="py-3 px-3">DOI</th>
-                    <th className="py-3 px-3">Scope</th>
-                    <th className="py-3 px-3 hidden md:table-cell">Title</th>
-                    <th className="py-3 px-3">Date</th>
-                    <th className="py-3 px-3">Access</th>
+                  <tr className="border-b border-slate-800 font-mono text-xs uppercase tracking-wider text-cyan-300">
+                    <th className="py-3 pr-4">Record</th>
+                    <th className="py-3 pr-4">Permanent DOI</th>
+                    <th className="py-3 pr-4">Date</th>
+                    <th className="py-3">Scope</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gridline/50">
-                  {ZENODO_RECORDS.map((rec) => (
-                    <tr key={rec.id} className="hover:bg-surface/30 transition-colors">
-                      <td className="py-3 px-3">
+                <tbody className="divide-y divide-slate-800/70 text-slate-300">
+                  {MEGA_ZENODO_RECORDS.map((r) => (
+                    <tr key={r.doi} className="align-top">
+                      <td className="py-3.5 pr-4 font-semibold text-slate-100">{r.title}</td>
+                      <td className="py-3.5 pr-4 whitespace-nowrap">
                         <a
-                          href={rec.url}
+                          href={r.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-mono text-cyan-300 hover:underline inline-flex items-center gap-1"
+                          className="font-mono text-xs text-cyan-300 hover:underline inline-flex items-center gap-1"
                         >
-                          10.5281/zenodo.{rec.id}
-                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          {r.doi}
+                          <ExternalLink size={12} aria-hidden="true" />
                         </a>
                       </td>
-                      <td className="py-3 px-3 text-secondary text-xs">{rec.kindLabel}</td>
-                      <td className="py-3 px-3 text-muted-foreground text-xs hidden md:table-cell">{rec.title}</td>
-                      <td className="py-3 px-3 text-muted-foreground text-xs font-mono whitespace-nowrap">{rec.date}</td>
-                      <td className="py-3 px-3 text-xs whitespace-nowrap">
-                        {rec.access === 'open' ? (
-                          <span className="text-green-400">open</span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-gold-400">
-                            <Lock className="w-3 h-3" aria-hidden="true" /> embargoed
-                          </span>
-                        )}
-                      </td>
+                      <td className="py-3.5 pr-4 font-mono text-xs whitespace-nowrap">{r.date}</td>
+                      <td className="py-3.5 text-xs leading-relaxed">{r.scope}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              Document deposits carry their own document-level publication licence; software licensing
-              (PolyForm Noncommercial / commercial) is separate and governed by the{' '}
-              <Link to="/license" className="text-cyan-300 hover:underline">license page</Link>. The embargoed record is
-              restricted source custody and is not part of the public evidence set.
-            </p>
           </div>
 
-          {/* Reproducibility */}
-          <div ref={(el) => addRef(el, 3)} className="card-surface">
-            <h3 className="text-cyan-300 font-semibold mb-3">Verify on Your Own Machine</h3>
-            <p className="text-secondary text-sm leading-relaxed mb-4">
-              No universal benchmark figures are published on this site, because results depend on your hardware.
-              The package ships the qector-doctor environment diagnostic and the qector bench harness so you can
-              validate and measure on your own machines. Run them yourself:
-            </p>
-            <CodeBlock
-              language="bash"
-              code={`# Quick validation
-pip install --upgrade "${PYPI_INSTALL_SPEC}"
-python -c "import qector_decoder_v3 as qd; print(qd.__version__)"
-# environment diagnostic
-qector-doctor
-# Throughput benchmark on a generated surface-code circuit
-qector bench -d 5 -r 5 -s 10000 --decoder blossom --noise 0.001`}
-            />
-          </div>
-
-          {/* Citation BibTeX */}
+          {/* Measured Verification Table */}
           <div className="card-surface">
-            <h3 className="text-cyan-300 font-semibold mb-3">How to Cite QECTOR</h3>
-            <p className="text-secondary text-xs leading-relaxed mb-3">
-              If you use QECTOR Decoder v3 or its validation artifacts in academic research, please cite our software artifact release:
-            </p>
-            <pre className="p-4 bg-void border border-gridline rounded-xl text-xs text-muted-foreground font-mono overflow-x-auto select-all" tabIndex={0} role="region" aria-label="BibTeX citation">
-{`@software{lessard2026qector,
-  author  = {Guillaume Lessard},
-  title   = {{QECTOR Decoder v3}: Rust/Python Quantum Error Correction Decoding Platform},
-  year    = {2026},
-  version = {${PYPI_VERSION}},
-  url     = {https://qector.store/},
-  note    = {Source-available under PolyForm Noncommercial 1.0.0. Commercial license required for commercial use.}
-}`}
-            </pre>
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-300 mb-2">
+              <ShieldCheck size={15} aria-hidden="true" />
+              r6 (e409dda) Measured Results &amp; Explicit Scope
+            </div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-4">Verification Breakdown</h2>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="r6 Verification Breakdown">
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="border-b border-slate-800 font-mono uppercase tracking-wider text-cyan-300">
+                    <th className="py-3 pr-4">Suite</th>
+                    <th className="py-3 pr-4">Hardware / Baseline</th>
+                    <th className="py-3 pr-4">Measured Result</th>
+                    <th className="py-3">Documented Boundary / Caveat</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70 text-slate-300">
+                  {VERIFICATION_TABLE.map((row) => (
+                    <tr key={row.suite} className="align-top">
+                      <td className="py-3.5 pr-4 font-semibold text-slate-100">{row.suite}</td>
+                      <td className="py-3.5 pr-4 text-slate-400">{row.hardware}</td>
+                      <td className="py-3.5 pr-4 text-slate-200 leading-relaxed">{row.result}</td>
+                      <td className="py-3.5 text-slate-400 leading-relaxed">{row.scope}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-5 p-4 rounded-xl bg-gold-400/5 border border-gold-400/20 flex items-start gap-3 text-xs text-slate-300">
+              <AlertTriangle size={16} className="text-gold-300 shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="leading-relaxed">
+                <strong className="text-gold-200">Honesty Note:</strong> All numbers above are measured on a single
+                Xeon + Tesla T4 host (r6) and have not yet undergone independent third-party reproduction. No
+                finite-size-scaling threshold is claimed. See the{' '}
+                <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent">
+                  78-page Test Results Report
+                </a>{' '}
+                for full tables, seeds, and Appendices A–G.
+              </p>
+            </div>
           </div>
 
-          {/* Transparency */}
-          <EvidenceBlock
-            title="Our Transparency Commitment"
-            statement={`We document validation results openly, including known limitations. Published numeric claims link to GitHub artifact releases. We do not hide non-passes behind aggregate statistics.`}
-          />
+          {/* BibTeX Citation */}
+          <div className="card-surface">
+            <h2 className="text-2xl font-bold text-slate-100 mb-3">Cite QECTOR Mega v{MEGA_VERSION}</h2>
+            <p className="text-sm text-slate-300 mb-4">
+              Cite the permanent Zenodo DOI for the Technical White Paper and accompanying verification suite:
+            </p>
+            <CodeBlock code={BIBTEX_V5} language="bibtex" filename="qector_mega_5_0_0.bib" />
+            <div className="flex flex-wrap gap-4 mt-4 text-xs">
+              <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                Release wheels &amp; SHA256SUMS: github.com/GuillaumeLessard/qector-mega
+              </span>
+              <Link to="/compare" className="link-accent">
+                Head-to-head comparison vs PyMatching &amp; ldpc →
+              </Link>
+            </div>
+          </div>
 
+          {/* Legacy v3 Archive */}
+          <div className="card-surface border-gold-400/20">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 className="text-xl font-bold text-slate-100">Legacy v3 Archive (QECTOR Decoder v3 · Aug 2026)</h2>
+              <span className="badge-legacy">Archived v3</span>
+            </div>
+            <p className="text-xs text-slate-400 mb-4 leading-relaxed">
+              Preserved for citation continuity and existing <code className="text-slate-300">qector-decoder-v3</code>{' '}
+              users. Superseded by the QECTOR Mega v{MEGA_VERSION} corpus above.
+            </p>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Legacy v3 Zenodo archive">
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="border-b border-slate-800 font-mono uppercase text-gold-300">
+                    <th className="py-2.5 pr-4">Record</th>
+                    <th className="py-2.5 pr-4">DOI</th>
+                    <th className="py-2.5 pr-4">Date</th>
+                    <th className="py-2.5">Access</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70 text-slate-400">
+                  {LEGACY_V3_ZENODO_RECORDS.map((r) => (
+                    <tr key={r.doi}>
+                      <td className="py-2.5 pr-4 text-slate-200">{r.title}</td>
+                      <td className="py-2.5 pr-4 font-mono">
+                        <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-cyan-300/80 hover:underline">
+                          {r.doi}
+                        </a>
+                      </td>
+                      <td className="py-2.5 pr-4 font-mono">{r.date}</td>
+                      <td className="py-2.5">{r.access}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
     </>
   );
 }
-
-

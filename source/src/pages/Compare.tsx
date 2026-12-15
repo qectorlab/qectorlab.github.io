@@ -1,122 +1,135 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
+import { MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
+import { AlertTriangle, ExternalLink } from 'lucide-react';
 
-// Feature comparison with the main open-source QEC decoders. Features and
-// licences only, taken from each project's PyPI page (checked 2026-11-06).
-// No speed numbers: QECTOR publishes no portable performance figures.
-
-type Cell = string;
-interface Row { label: string; qector: Cell; pymatching: Cell; ldpc: Cell; fusion: Cell }
-
-const ROWS: Row[] = [
-  { label: 'Main decoders', qector: 'Union-Find, exact MWPM (Blossom), near-optimal Sparse Blossom, BP-OSD, Relay-BP', pymatching: 'MWPM (Sparse Blossom), correlated matching', ldpc: 'BP+OSD, BP+LSD, BeliefFind (BP + Union-Find)', fusion: 'Parallel MWPM' },
-  { label: 'Graph-like codes (surface, repetition)', qector: 'Yes', pymatching: 'Yes, its specialty', ldpc: 'Yes', fusion: 'Yes' },
-  { label: 'qLDPC and non-graph-like codes', qector: 'Yes (BP-OSD, Relay-BP)', pymatching: 'No: needs graph-like error models', ldpc: 'Yes, its specialty', fusion: 'No' },
-  { label: 'Several families on one check matrix', qector: 'Yes, one API', pymatching: 'Matching only', ldpc: 'BP-based family', fusion: 'Matching only' },
-  { label: 'GPU batch decoding', qector: 'Yes (CUDA, OpenCL; paid plans)', pymatching: 'No', ldpc: 'No', fusion: 'No' },
-  { label: 'Stim and Sinter', qector: 'Yes', pymatching: 'Yes', ldpc: 'Via Sinter decoder classes', fusion: 'Via Sinter' },
-  { label: 'Core language', qector: 'Rust, Python API', pymatching: 'C++, Python API', ldpc: 'C++, Python API', fusion: 'Rust, Python API' },
-  { label: 'Licence', qector: 'PolyForm Noncommercial; commercial plans', pymatching: 'Apache 2.0', ldpc: 'MIT', fusion: 'MIT' },
-  { label: 'Commercial support', qector: 'Yes, with offline-verified licences', pymatching: 'Community', ldpc: 'Community', fusion: 'Community' },
+const COMPARISON_ROWS = [
+  {
+    feature: 'Exact Graphlike MWPM',
+    qector: 'SparseBlossom & Blossom: 98/98 LER parity vs PyMatching 2.4.0 (d=3..99); 1.58× median speedup (1.08–8.94×); 1/6–1/3 multithread PSS',
+    pymatching: 'Fast C++ Sparse Blossom; faster DEM build (5.5–8.4× at d>=59) and lower build peak RAM (4.1–4.4× at d=21..51)',
+    ldpc: 'Not an MWPM decoder',
+    fusion: 'Fast Rust parallel MWPM (partitioned fusion)',
+  },
+  {
+    feature: 'Correlated Matching',
+    qector: 'DemDecoder(enable_correlations=True): 5.2–15.4× lower LER vs plain; tied with PyMatching-corr d>=5, beats d=3; 1.38× median throughput',
+    pymatching: 'Supported (PyMatching 2.4.0 correlated matching)',
+    ldpc: 'N/A',
+    fusion: 'Custom edge reweighting',
+  },
+  {
+    feature: 'qLDPC / Hypergraphs (BP-OSD & BP-LSD)',
+    qector: 'BPOSDDecoder & BpLsdDecoder: 12/12 paired wins vs ldpc 2.4.1 on [[144,12,12]] Gross code (reproduced 12/12); tabulated φ(x) avoids binary64 tanh overflow',
+    pymatching: 'Requires graphlike decomposition (hyperedges split)',
+    ldpc: 'Reference C++/Python BP-OSD & BP-LSD (binary64 tanh(x/2) overflow above x ≈ 38.12 filed as ldpc#126)',
+    fusion: 'Graphlike matching only',
+  },
+  {
+    feature: 'Residual Faithfulness Enforcement',
+    qector: 'Type-enforced in Rust (UnverifiedCorrection → Correction): 0/6.5M unfaithful, 37 typed refusals',
+    pymatching: 'Exact on graphlike graphs',
+    ldpc: 'OSD guarantees residual solve unless NaN/overflow occurs',
+    fusion: 'Exact on matching graphs',
+  },
+  {
+    feature: 'GPU Acceleration',
+    qector: 'CUDA f64 BP-OSD (0/3.4M discordant vs CPU on Tesla T4), bit-identical CUDA UF, OpenCL (Linux full wheel)',
+    pymatching: 'CPU only',
+    ldpc: 'CPU only',
+    fusion: 'CPU / multi-threaded Rust',
+  },
+  {
+    feature: 'Soft Output, Streaming, Servers & C ABI',
+    qector: 'SoftOutputDecoder, Streaming/SlidingWindow/SpaceTime, 8 Sinter decoders, Qiskit, 13-tool MCP, gRPC, 32-symbol frozen C ABI',
+    pymatching: 'Sinter integration, complementary gap',
+    ldpc: 'Sinter via custom wrapper',
+    fusion: 'Rust/Python bindings, web visualizer',
+  },
+  {
+    feature: 'Licence & Distribution',
+    qector: 'Proprietary closed-source wheels (LicenseRef-Qector-Proprietary); 35 core classes keyless; offline QM4 commercial tokens',
+    pymatching: 'Apache-2.0 (open source)',
+    ldpc: 'MIT (open source)',
+    fusion: 'MIT (open source)',
+  },
 ];
-
-const SOURCES = [
-  ['PyMatching', 'https://pypi.org/project/pymatching/'],
-  ['ldpc', 'https://pypi.org/project/ldpc/'],
-  ['fusion-blossom', 'https://pypi.org/project/fusion-blossom/'],
-  ['QECTOR Decoder v3', 'https://pypi.org/project/qector-decoder-v3/'],
-] as const;
 
 export default function Compare() {
   return (
     <>
       <SEO
-        title="QECTOR vs PyMatching, ldpc and fusion-blossom · Feature Comparison"
-        description="An honest feature comparison of QECTOR Decoder v3 with PyMatching, ldpc and fusion-blossom: decoder families, qLDPC support, GPU, Stim and Sinter, licences and support. No speed claims."
+        title={`Compare QECTOR Mega v${MEGA_VERSION} vs PyMatching, ldpc & fusion-blossom`}
+        description="Honest feature and r6 measured comparison of QECTOR Mega v5.0.0 against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom—including both verified speedups/accuracy wins and documented limitations."
       />
 
-      <section className="relative py-24 md:py-28 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-surface/50 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-surface border border-gridline rounded-full text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-6">
-            Features, not speed claims · Checked November 2026
-          </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">
-            <NeuralReveal text="How QECTOR Compares" className="text-4xl md:text-6xl font-extrabold" />
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-6xl mx-auto">
+          <span className="eyebrow-pill mb-5">r6 Measured Comparison · Strengths &amp; Tradeoffs</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text={`How QECTOR Mega v${MEGA_VERSION} Compares`} triggerOnView={false} />
           </h1>
-          <p className="text-secondary text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-            PyMatching, ldpc and fusion-blossom are excellent open-source decoders. QECTOR&apos;s case is breadth: many decoder families,
-            qLDPC and GPU batch decoding behind one API, with every correction checked.
+          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
+            PyMatching, <code className="font-mono text-cyan-200">ldpc</code>, and{' '}
+            <code className="font-mono text-cyan-200">fusion-blossom</code> are outstanding open-source decoders. Below
+            is a candid comparison grounded in our{' '}
+            <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent">
+              78-page Release Test Results Report (DOI {MEGA_ZENODO_RECORDS[1].doi})
+            </a>
+            —including where PyMatching is still faster.
           </p>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
+      <section className="section-padding pb-20">
         <div className="max-w-6xl mx-auto space-y-8">
-          <div className="card-surface overflow-x-auto" tabIndex={0} role="region" aria-label="Feature comparison">
-            <table className="w-full min-w-[760px] text-sm text-left">
+          <div className="card-surface overflow-x-auto" tabIndex={0} role="region" aria-label="Decoder comparison matrix">
+            <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-gridline">
-                  <th scope="col" className="py-3 pr-4 text-muted-foreground font-semibold w-[20%]">Feature</th>
-                  <th scope="col" className="py-3 pr-4 text-cyan-300 font-bold">QECTOR Decoder v3</th>
-                  <th scope="col" className="py-3 pr-4 text-primary font-semibold">PyMatching</th>
-                  <th scope="col" className="py-3 pr-4 text-primary font-semibold">ldpc</th>
-                  <th scope="col" className="py-3 text-primary font-semibold">fusion-blossom</th>
+                <tr className="border-b border-slate-800 font-mono uppercase tracking-wider text-cyan-300">
+                  <th className="py-3 pr-4">Dimension</th>
+                  <th className="py-3 pr-4 text-cyan-200">QECTOR Mega v{MEGA_VERSION}</th>
+                  <th className="py-3 pr-4">PyMatching 2.4.0</th>
+                  <th className="py-3 pr-4">ldpc 2.4.1</th>
+                  <th className="py-3">fusion-blossom</th>
                 </tr>
               </thead>
-              <tbody>
-                {ROWS.map((r) => (
-                  <tr key={r.label} className="border-b border-gridline/50 align-top">
-                    <th scope="row" className="py-3 pr-4 text-primary font-medium">{r.label}</th>
-                    <td className="py-3 pr-4 text-primary bg-cyan-300/[0.04]">{r.qector}</td>
-                    <td className="py-3 pr-4 text-secondary">{r.pymatching}</td>
-                    <td className="py-3 pr-4 text-secondary">{r.ldpc}</td>
-                    <td className="py-3 text-secondary">{r.fusion}</td>
+              <tbody className="divide-y divide-slate-800/70 text-slate-300">
+                {COMPARISON_ROWS.map((row) => (
+                  <tr key={row.feature} className="align-top">
+                    <td className="py-3.5 pr-4 font-semibold text-slate-100">{row.feature}</td>
+                    <td className="py-3.5 pr-4 text-slate-100 leading-relaxed">{row.qector}</td>
+                    <td className="py-3.5 pr-4 leading-relaxed">{row.pymatching}</td>
+                    <td className="py-3.5 pr-4 leading-relaxed">{row.ldpc}</td>
+                    <td className="py-3.5 leading-relaxed">{row.fusion}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="card-surface">
-              <h2 className="text-xl font-bold mb-3">Choose another tool when</h2>
-              <ul className="text-secondary text-sm space-y-2 list-disc pl-5">
-                <li>You only decode surface or repetition codes with matching and want the most established tool: PyMatching is the reference.</li>
-                <li>You need a permissive open-source licence to redistribute the decoder inside your own product for free.</li>
-                <li>You only need BP-based qLDPC decoding and are happy on CPU: ldpc is mature and MIT-licensed.</li>
-              </ul>
+          <div className="card-surface border-gold-400/25 flex items-start gap-3 text-sm text-slate-300">
+            <AlertTriangle size={18} className="text-gold-300 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-2">
+              <div className="font-bold text-slate-100">When to Choose an Open-Source Alternative</div>
+              <p className="leading-relaxed">
+                Choose <strong className="text-slate-100">PyMatching 2.4.0</strong> if you need Apache-2.0 source code,
+                rapid repeated DEM construction at very large distances (<code className="text-cyan-200">d &gt;= 59</code>,
+                where QECTOR Mega’s DEM build is 5.5–8.4× slower), or lowest build-time peak memory. Choose{' '}
+                <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> when you want one verified Rust
+                engine combining 1.58× median MWPM decode latency, 1/6–1/3 multithreaded RSS, overflow-free qLDPC
+                BP-OSD/LSD, Tesla T4 f64 GPU parity, streaming, and commercial support/C ABI OEM licensing.
+              </p>
+              <div className="flex flex-wrap gap-4 pt-1 text-xs">
+                <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1">
+                  Full r6 benchmark tables (DOI {MEGA_ZENODO_RECORDS[1].doi}) <ExternalLink size={12} aria-hidden="true" />
+                </a>
+                <Link to="/pricing" className="link-accent">
+                  Request evaluation / commercial licensing →
+                </Link>
+              </div>
             </div>
-            <div className="card-surface border-cyan-300/25">
-              <h2 className="text-xl font-bold mb-3">Choose QECTOR when</h2>
-              <ul className="text-secondary text-sm space-y-2 list-disc pl-5">
-                <li>You compare several decoder families on the same codes and want one API and one output format.</li>
-                <li>You work on qLDPC codes and want GPU batch decoding.</li>
-                <li>You need every correction checked against its syndrome, and commercial support with licences that work air-gapped.</li>
-                <li>You use Claude: the <Link to="/claude-plugin" className="text-cyan-300 hover:underline">QECTOR Claude plugin</Link> brings verified decoding into Claude Code and Claude Desktop.</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="card-surface">
-            <h2 className="text-xl font-bold mb-3">About this comparison</h2>
-            <p className="text-secondary text-sm leading-relaxed mb-3">
-              Features and licences come from each project&apos;s own PyPI page, checked on 6 November 2026. We publish no speed comparison:
-              decoder speed depends on code, noise model, hardware and settings, so measure on your own workload. QECTOR ships a PyMatching
-              compatibility shim (<code className="font-mono text-cyan-200">from qector_decoder_v3.pymatching import Matching</code>) so you can switch
-              and compare in place. Spotted something out of date? Write to{' '}
-              <a href="mailto:admin@qector.store" className="text-cyan-300 hover:underline">admin@qector.store</a> and we will correct it.
-            </p>
-            <p className="text-secondary text-sm">
-              Sources:{' '}
-              {SOURCES.map(([name, url], i) => (
-                <span key={url}>
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:underline">{name}</a>
-                  {i < SOURCES.length - 1 ? ' · ' : ''}
-                </span>
-              ))}
-            </p>
           </div>
         </div>
       </section>

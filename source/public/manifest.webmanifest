@@ -1,14 +1,14 @@
 {
-  "name": "QECTOR Decoder v3",
+  "name": "QECTOR Mega v5.0.0",
   "short_name": "QECTOR",
   "id": "/",
   "scope": "/",
   "lang": "en",
   "dir": "ltr",
-  "description": "Quantum error correction decoder and research platform",
+  "description": "Verified Rust/Python quantum error correction decoding engine",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#030712",
+  "background_color": "#020617",
   "theme_color": "#24e7ff",
   "categories": ["developer", "utilities", "science"],
   "icons": [
@@ -19,18 +19,18 @@
   ],
   "shortcuts": [
     {
-      "name": "Decoder",
+      "name": "QECTOR Mega v5.0.0",
       "url": "/decoder/",
       "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Evidence",
+      "name": "Evidence & DOIs",
       "url": "/evidence/",
       "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Docs",
-      "url": "/docs/",
+      "name": "Licensing & Contact",
+      "url": "/pricing/",
       "icons": [{ "src": "/images/icon-192.png", "sizes": "192x192" }]
     }
   ]

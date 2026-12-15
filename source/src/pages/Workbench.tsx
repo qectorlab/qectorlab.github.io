@@ -1,403 +1,111 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
-import AlgorithmCard from '../components/AlgorithmCard';
-import EvidenceBlock from '../components/EvidenceBlock';
-import QECSimulator from '../components/QECSimulator';
-import { useScrollReveal } from '../hooks/useScrollReveal';
-import { WORKBENCH_RELEASES } from '../lib/releases';
+import { MEGA_LINKS, MEGA_VERSION, WORKBENCH_RELEASES } from '../lib/releases';
+import { Download, ExternalLink, Info, Monitor } from 'lucide-react';
 
-const [WIN, LINUX] = WORKBENCH_RELEASES;
+const CODE_FAMILIES = [
+  'repetition',
+  'ring',
+  'rotated_surface',
+  'unrotated_surface',
+  'toric',
+  'heavy_hex',
+  'hypergraph_product',
+  'bicycle',
+  'bivariate_bicycle',
+  'color_code',
+];
 
 export default function Workbench() {
-  const addRef = useScrollReveal();
-
-  // Decoder coverage against the qector_decoder_v3 backend.
-  // The v1.0.7 apps ship 19 named decoder kinds: 17 concrete configurations
-  // plus AutoDecoder and Auto Router orchestration entries.
-  const decodersList = [
-    { kind: 'union_find', type: 'Graphlike', desc: 'Fast approximate Union-Find decoding; higher LER than exact MWPM.' },
-    { kind: 'fast_union_find', type: 'Graphlike', desc: 'Optimized Union-Find hot path; approximate.' },
-    { kind: 'blossom', type: 'Graphlike', desc: "Weight-optimal exact minimum-weight perfect matching (Edmonds' Blossom)." },
-    { kind: 'sparse_blossom', type: 'Graphlike', desc: 'Event-driven Sparse Blossom with radix-heap region growth; near-optimal in its tested scope.' },
-    { kind: 'bp_osd', type: 'Universal / qLDPC', desc: 'Belief propagation + ordered-statistics decoding for LDPC / qLDPC codes.' },
-    { kind: 'auto', type: 'Graphlike', desc: 'Self-selecting AutoDecoder: picks the best available decoder for the code.' },
-    { kind: 'hybrid', type: 'Graphlike', desc: 'Combines a fast heuristic pass with exact matching.' },
-    { kind: 'lookup_table', type: 'Small (<20 checks)', desc: 'Precomputed syndrome-to-correction table with O(1) lookup.' },
-    { kind: 'predecoded', type: 'Graphlike', desc: 'Fast pre-decoding pass that resolves easy/low-weight syndromes.' },
-    { kind: 'auto_router', type: 'Universal', desc: 'Policy decoder: inspects the code and dispatches the best concrete decoder.' },
-    { kind: 'hybrid_cascade', type: 'Graphlike', desc: 'Union-Find pre-filter escalating to Blossom/BP-OSD.' },
-    { kind: 'gnn_belief_matching', type: 'Graphlike', desc: 'GNN-predicted per-qubit weights guide edge-weighted matching with fallback.' },
-    { kind: 'belief_matching', type: 'Universal', desc: 'Sum-product BP posteriors reweight an exact Blossom matching.' },
-    { kind: 'two_stage', type: 'Graphlike', desc: 'Decoupled X/Z sector decoders for CSS / colour codes.' },
-    { kind: 'ambiguity_cluster', type: 'qLDPC', desc: 'Cluster-growth decoder for high noise or non-graphlike codes.' },
-    { kind: 'colour_code', type: 'Universal / qLDPC', desc: 'BP-OSD hypergraph decoder over undecomposed detector error models.' },
-    { kind: 'space_time', type: 'Lifted graphlike', desc: 'Space-time decoder for multi-round decoding (experimental).' },
-    { kind: 'spacetime_mwpm', type: 'Multi-round', desc: 'Space-time MWPM for phenomenological & circuit-level decoding.' },
-    { kind: 'soft_llr', type: 'Soft-decision', desc: 'Log-likelihood-ratio-weighted decoding.' },
-  ];
-
-  const codeFamilies = [
-    { name: 'repetition', params: 'distance (int)', desc: '1D chain parity-check code.' },
-    { name: 'ring', params: 'distance (int)', desc: 'Periodic 1D chain.' },
-    { name: 'rotated_surface', params: 'distance (int)', desc: 'Standard rotated surface code.' },
-    { name: 'unrotated_surface', params: 'distance (int)', desc: 'Square lattice surface code.' },
-    { name: 'toric', params: 'distance (int)', desc: 'Toric code with periodic boundaries.' },
-    { name: 'heavy_hex', params: 'distance (int)', desc: 'Heavy-hex lattice.' },
-    { name: 'hypergraph_product', params: 'distance (int)', desc: 'CSS code from repetition seed.' },
-    { name: 'bicycle', params: 'circulant size (int)', desc: 'qLDPC bicycle code.' },
-    { name: 'bivariate_bicycle', params: 'preset index (int)', desc: 'Bivariate bicycle presets (qLDPC).' },
-    { name: 'color_code', params: 'triangular size (int)', desc: 'Triangular & 2D 4.8.8 colour codes.' },
-  ];
-
-  // The workspaces ship in v1.0.7 (Windows/Linux) as described by the shipped user manuals:
-  // eight GUI tabs plus a live Console on Windows, nine tabs plus Console on Linux.
-  const modules = [
-    'Code Explorer',
-    'Decoder Lab',
-    'Benchmark',
-    'Batch & Streaming',
-    'Hardware',
-    'Diagnostics',
-    'Documentation',
-    'Lab & Personal Info',
-    'Console',
-  ];
-
   return (
     <>
       <SEO
-        title={`QECTOR Workbench - ${WIN.label} ${WIN.version} and ${LINUX.label} ${LINUX.version}`}
-        description={`QECTOR Workbench desktop GUI and MCP releases: ${WIN.label} ${WIN.version} (${WIN.arch}) with ${WIN.mcpTools} tools and a ${WIN.backendVersion} backend, ${LINUX.label} ${LINUX.version} with ${LINUX.mcpTools} tools.`}
+        title="QECTOR Workbench GUI (v1.0.7 · Targets Legacy v3) · QECTOR"
+        description="QECTOR Workbench v1.0.7 portable desktop GUI for Windows x64 and Linux x64 with an 85-tool MCP server and bundled qector-decoder-v3 1.0.0 backend."
       />
 
-      {/* Top Notice */}
-      <div className="bg-emerald-950/50 border-b border-emerald-500/30 py-2.5 text-center text-sm px-4">
-        <span className="text-emerald-400 font-semibold">Free Desktop Application:</span>{' '}
-        {WORKBENCH_RELEASES.map((r, i) => (
-          <span key={r.id}>
-            <a href={r.releaseUrl} className="underline hover:text-emerald-300 transition-colors" target="_blank" rel="noopener noreferrer">
-              {r.label} {r.version} · published {r.releaseDate} · {r.mcpTools} MCP tools
-            </a>
-            {i < WORKBENCH_RELEASES.length - 1 ? ' · ' : ''}
-          </span>
-        ))}
-      </div>
-
-      {/* Hero */}
-      <section className="relative py-24 md:py-32 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-300/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding">
-          <div className="eyebrow-pill-gold mb-6">
-            Windows {WIN.version} · Linux {LINUX.version} · backend qector_decoder_v3 {WIN.backendVersion} · {WIN.mcpTools} MCP tools
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-wrap items-center gap-2.5 mb-5">
+            <span className="badge-legacy">Targets Legacy v3 (qector-decoder-v3 1.0.0)</span>
+            <span className="eyebrow-pill">Workbench v{WORKBENCH_RELEASES.windows.version} · Portable GUI + 85-Tool MCP</span>
           </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">
-            <NeuralReveal text="QECTOR Workbench" className="text-4xl md:text-6xl font-extrabold" />
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text="QECTOR Workbench" triggerOnView={false} />
           </h1>
-          <p className="text-secondary text-lg md:text-xl max-w-3xl mx-auto leading-relaxed mb-8">
-            The free desktop application and Model Context Protocol server for{' '}
-            <span className="text-cyan-300 font-semibold">QECTOR Decoder v3</span>.{' '}
-            Each {WIN.version} release (Windows/Linux) names {WIN.decoderKinds} kinds: 17 concrete decoder configurations plus the AutoDecoder and Auto Router orchestration entries. It also covers {WIN.codeFamilies} quantum code families, a visual circuit builder, and an {WIN.mcpTools}-tool MCP server, with a bundled qector_decoder_v3 {WIN.backendVersion} backend. Available for Windows x64 and Linux x64.
-            Ships as a portable executable: each one is
-            self-contained, bundling its own Python runtime,
-            scientific stack, and decoder wheel. No system Python, no pip, and no online update checks.
+          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-6">
+            Free portable desktop application and headless <code className="font-mono text-cyan-200">--mcp</code>{' '}
+            server (85 tools, 19 named decoder kinds, 10 quantum code families) for Windows x64 and Linux x64.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <a href={WIN.artifactUrl} target="_blank" rel="noopener noreferrer" className="btn-cyan">
-              Download Windows Portable (.exe)
-            </a>
-            <a href={LINUX.artifactUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">
-              Download Linux Portable
-            </a>
-            <a href="https://github.com/qectorlab/qector-decoder-workbench-linux/releases/download/v1.0.7/qector-workbench_1.0.7_amd64.deb" target="_blank" rel="noopener noreferrer" className="btn-outline">
-              Download Linux Debian (.deb)
-            </a>
-            <Link to="/technical-reference" className="btn-outline">
-              Technical Reference
-            </Link>
+
+          <div className="p-4 rounded-2xl bg-cyan-300/10 border border-cyan-300/30 flex items-start gap-3 text-xs text-slate-200 mb-6">
+            <Info size={16} className="text-cyan-300 shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="leading-relaxed">
+              <strong>Version Note:</strong> Workbench v{WORKBENCH_RELEASES.windows.version} bundles the legacy{' '}
+              <code className="text-cyan-200">qector-decoder-v3 1.0.0</code> backend. For the flagship{' '}
+              <strong>QECTOR Mega v{MEGA_VERSION}</strong> Python/Rust engine (65 classes, f64 GPU parity, native
+              13-tool MCP &amp; gRPC), see <Link to="/decoder" className="link-accent">/decoder/</Link> and{' '}
+              <Link to="/mcp-server" className="link-accent">/mcp-server/</Link>.
+            </p>
           </div>
-          <p className="text-muted-foreground text-xs mt-4">
-             {WIN.label} {WIN.version} ({WIN.arch}) and {LINUX.label} {LINUX.version} ({LINUX.arch}) releases are published with direct artifacts and SHA-256 checksums verified against each live release.
-          </p>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
-        <div className="max-w-6xl mx-auto space-y-14">
-
-          {/* Stats Grid */}
-          <div ref={(el) => addRef(el, 0)} className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="section-padding pb-20">
+        <div className="max-w-5xl mx-auto space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
-              { value: `${WIN.version} ×2`, label: 'Live releases (Win / Linux)' },
-              { value: `${WIN.mcpTools}`, label: `MCP tools per ${WIN.label} release` },
-              { value: `${WIN.decoderKinds}`, label: 'Named kinds (17 + 2 routing)' },
-              { value: `${WIN.codeFamilies}`, label: 'Quantum Code Families' },
-            ].map((s) => (
-              <div key={s.label} className="card-surface text-center">
-                <div className="text-cyan-300 font-bold text-3xl mb-1">{s.value}</div>
-                <div className="text-secondary text-sm">{s.label}</div>
+              { label: 'Windows x64 Portable', rel: WORKBENCH_RELEASES.windows },
+              { label: 'Linux x64 Portable', rel: WORKBENCH_RELEASES.linux },
+            ].map(({ label, rel }) => (
+              <div key={label} className="card-surface space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
+                    <Monitor size={18} className="text-cyan-300" aria-hidden="true" />
+                    {label}
+                  </h2>
+                  <span className="font-mono text-xs text-cyan-300">v{rel.version}</span>
+                </div>
+                <p className="text-xs text-slate-400">
+                  Released {rel.releaseDate} · Backend: {rel.backend}
+                </p>
+                <div className="text-xs font-mono text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl p-3 break-all">
+                  <div>{rel.artifact}</div>
+                  <div className="text-[11px] text-cyan-300/90 mt-1">SHA-256: {rel.sha256}</div>
+                </div>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <a href={rel.downloadUrl} target="_blank" rel="noopener noreferrer" className="btn-cyan !py-2 !px-4 text-xs">
+                    <Download size={14} aria-hidden="true" />
+                    Download
+                  </a>
+                  <a href={rel.url} target="_blank" rel="noopener noreferrer" className="btn-outline !py-2 !px-4 text-xs">
+                    Release Notes <ExternalLink size={12} aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             ))}
           </div>
 
-          {/* Workspaces */}
-          <div ref={(el) => addRef(el, 1)}>
-            <h2 className="text-2xl md:text-3xl font-bold mb-2">Inside the Workbench</h2>
-            <p className="text-secondary text-sm mb-6">
-              Nine workspaces are documented for the live {WIN.version} (Windows/Linux) releases:{' '}
-              {modules.map((m, i) => (
-                <span key={m}>
-                  <span className="text-primary font-medium">{m}</span>
-                  {i < modules.length - 1 ? ' · ' : ''}
+          <div className="card-surface space-y-3">
+            <h2 className="text-xl font-bold text-slate-100">Workspaces &amp; 10 Code Families</h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Includes Code Explorer, Decoder Lab, Benchmark, Batch &amp; Streaming, Hardware, Diagnostics,
+              Documentation, Lab &amp; Personal Info, and Console (Linux adds History). Launch headless MCP mode via{' '}
+              <code className="text-cyan-200">--mcp</code> (stdio JSON-RPC 2.0, protocol 2024-11-05).
+            </p>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {CODE_FAMILIES.map((f) => (
+                <span key={f} className="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-900 border border-slate-800 text-cyan-200">
+                  {f}
                 </span>
               ))}
-              .
+            </div>
+            <p className="text-xs text-slate-400 pt-2">
+              Commercial inquiries for QECTOR Mega v{MEGA_VERSION}:{' '}
+              <a href={MEGA_LINKS.licensingMailto} className="link-accent">admin@qector.store</a>.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {modules.slice(0, 6).map((module) => (
-                <div key={module} className="bg-void border border-gridline rounded-xl p-5">
-                  <span className="text-cyan-300 font-semibold text-sm block mb-2">{module}</span>
-                  <p className="text-secondary text-xs leading-relaxed">
-                    Explore this workspace with the release documentation and inspect results on your own machine. No
-                    hardware-specific run data is published here.
-                  </p>
-                </div>
-              ))}
-            </div>
           </div>
-
-          {/* Downloads */}
-          <div ref={(el) => addRef(el, 2)} className="card-surface space-y-5">
-            <h2 className="text-2xl font-bold">Downloads</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="p-5 bg-void border border-gridline rounded-xl space-y-3">
-                <h3 className="text-cyan-300 font-semibold text-base">Windows x64 · {WIN.version}</h3>
-                <p className="text-secondary text-xs leading-relaxed">
-                  Portable single executable and release ZIP. No installer required, no admin rights. The app makes no online update checks.
-                </p>
-                <ul className="text-xs space-y-1 text-secondary list-disc pl-4">
-                  <li>Published {WIN.releaseDate} in the verified GitHub release.</li>
-                  <li>Download <code className="text-cyan-300">{WIN.artifact}</code>, then launch directly.</li>
-                  <li>Headless MCP server: <code className="text-cyan-300">QectorWorkbench-Portable.exe --mcp</code></li>
-                  <li>Runtime data: <code className="text-cyan-300">%LOCALAPPDATA%\QectorWorkbench</code></li>
-                  <li>Exe SHA-256: <code className="text-cyan-300 break-all">{WIN.artifactSha256}</code></li>
-                </ul>
-                <div className="flex flex-col gap-2 pt-2">
-                  <a href={WIN.artifactUrl} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm text-center">
-                    Download Windows Portable (.exe)
-                  </a>
-                  <a href="https://github.com/qectorlab/qector-decoder-workbench-windows/releases/download/v1.0.7/QectorWorkbench-v1.0.7-Windows-x64-Public.zip" target="_blank" rel="noopener noreferrer" className="btn-outline text-xs text-center">
-                    Download Full ZIP Archive
-                  </a>
-                  <a href={WIN.releaseUrl} target="_blank" rel="noopener noreferrer" className="text-cyan-300 text-xs hover:underline text-center">
-                    Release notes &amp; signatures
-                  </a>
-                </div>
-              </div>
-
-              <div className="p-5 bg-void border border-gridline rounded-xl space-y-3">
-                <h3 className="text-cyan-300 font-semibold text-base">Linux x64 · {LINUX.version}</h3>
-                <p className="text-secondary text-xs leading-relaxed">
-                  Published {LINUX.version} portable ELF executable and Debian (.deb) package with bundled qector-decoder-v3 {LINUX.backendVersion} backend and {LINUX.mcpTools}-tool MCP server.
-                </p>
-                <ul className="text-xs space-y-1 text-secondary list-disc pl-4">
-                  <li>Published {LINUX.releaseDate} in the verified GitHub release.</li>
-                  <li>Download <code className="text-cyan-300">{LINUX.artifact}</code> or the Debian package.</li>
-                  <li>Headless MCP server: append <code className="text-cyan-300">--mcp</code></li>
-                  <li>Runtime data: <code className="text-cyan-300">~/.local/share/QectorWorkbench</code></li>
-                  <li>Portable SHA-256: <code className="text-cyan-300 break-all">{LINUX.artifactSha256}</code></li>
-                  <li>Debian SHA-256: <code className="text-cyan-300 break-all">5221dc9557319f2c55e6048ab30eb4a080d603abc9bab3d2b4cde01ef5b8aa45</code></li>
-                </ul>
-                <div className="flex flex-col gap-2 pt-2">
-                  <a href={LINUX.artifactUrl} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm text-center">
-                    Download Linux Portable
-                  </a>
-                  <a href="https://github.com/qectorlab/qector-decoder-workbench-linux/releases/download/v1.0.7/qector-workbench_1.0.7_amd64.deb" target="_blank" rel="noopener noreferrer" className="btn-outline text-xs text-center">
-                    Download Debian Package (.deb)
-                  </a>
-                  <a href={LINUX.releaseUrl} target="_blank" rel="noopener noreferrer" className="text-cyan-300 text-xs hover:underline text-center">
-                    Release notes &amp; signatures
-                  </a>
-                </div>
-              </div>
-
-              <div className="p-5 bg-void border border-gridline rounded-xl space-y-3 opacity-60">
-                <h3 className="text-cyan-300 font-semibold text-base">macOS arm64 - not ready yet</h3>
-                <p className="text-secondary text-xs leading-relaxed">
-                  Apple silicon build requires a build on Apple hardware and is not included until that build is produced and signed.
-                </p>
-                <ul className="text-xs space-y-1 text-secondary list-disc pl-4">
-                  <li>Requires Apple hardware build - coming soon</li>
-                  <li>No artifact yet - check back for macOS release</li>
-                  <li>Windows and Linux {WIN.version} are live with {WIN.decoderKinds} decoders</li>
-                </ul>
-                <span className="text-muted-foreground text-xs">Not available yet</span>
-              </div>
-            </div>
-
-            <div className="p-4 bg-cyan-300/5 border border-cyan-300/20 rounded-xl text-xs text-secondary leading-relaxed">
-              <strong className="text-primary">Verify your download:</strong> SHA-256 checksums and GPG signature files (.asc) for every file are published in
-              the release notes. Override the runtime data directory with <code className="text-cyan-300">QECTOR_DATA_DIR</code>.
-            </div>
-          </div>
-
-          {/* Decoders Table */}
-          <div ref={(el) => addRef(el, 3)} className="card-surface space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-bold">Integrated Decoders</h2>
-                <p className="text-secondary text-sm mt-1">
-                  All {WIN.decoderKinds} named kinds (17 concrete configurations plus AutoDecoder and Auto Router) are exposed through the Workbench MCP server. No benchmark figures are published on the site: run the included harness to measure your own hardware.
-                </p>
-              </div>
-              <span className="text-xs px-3 py-1 bg-cyan-300/10 border border-cyan-300/20 text-cyan-300 rounded-full font-mono">
-                Windows &amp; Linux backend qector_decoder_v3 {WIN.backendVersion}
-              </span>
-            </div>
-
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Each {WIN.version} release (Windows/Linux) declares <strong className="text-secondary">{WIN.decoderKinds} named kinds: 17 concrete configurations plus 2 orchestration entries</strong> against
-              its bundled qector_decoder_v3 {WIN.backendVersion} backend. Consult each release's
-              included manuals for platform-specific coverage.
-            </p>
-
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Decoder kinds">
-              <table className="w-full min-w-[640px] text-left text-sm border-collapse">
-                <thead>
-                  <tr className="border-b border-gridline text-cyan-300 text-xs uppercase tracking-wider font-semibold">
-                    <th className="py-3 px-3">Decoder Kind</th>
-                    <th className="py-3 px-3">Compatibility</th>
-                    <th className="py-3 px-3">Description</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gridline/50">
-                  {decodersList.map((d) => (
-                    <tr key={d.kind} className="hover:bg-surface/30 transition-colors">
-                      <td className="py-3 px-3 font-mono font-semibold text-primary">{d.kind}</td>
-                      <td className="py-3 px-3 text-muted-foreground text-xs">{d.type}</td>
-                      <td className="py-3 px-3 text-secondary text-xs">{d.desc}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Code Families */}
-          <div ref={(el) => addRef(el, 4)}>
-            <h2 className="text-2xl font-bold mb-2">{WIN.codeFamilies} Supported Code Families</h2>
-            <p className="text-secondary text-sm mb-6">
-              The published releases cover <strong className="text-primary">{WIN.codeFamilies} code families</strong>, including qLDPC
-              and colour codes.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {codeFamilies.map((c) => (
-                <div key={c.name} className="p-4 bg-void border border-gridline rounded-xl space-y-2">
-                  <span className="font-mono text-cyan-300 font-bold">{c.name}</span>
-                  <div className="text-xs text-muted-foreground font-mono">Param: {c.params}</div>
-                  <p className="text-xs text-secondary">{c.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Application Features */}
-          <div ref={(el) => addRef(el, 5)}>
-            <h2 className="text-2xl md:text-3xl font-bold mb-6">Workbench Components</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[
-                {
-                  name: 'Desktop GUI',
-                  desc: 'CustomTkinter desktop UI for Windows and Linux. Visual circuit builder, syndrome viewer, decoder performance dashboard, and a distance slider covering d3-d63 on supported families.',
-                },
-                {
-                  name: 'MCP Tools',
-                  desc: 'Native Model Context Protocol server over stdio JSON-RPC 2.0, launched with --mcp and usable headlessly with no display. Connects AI agents directly to decoder execution and diagnostics.',
-                },
-                {
-                  name: 'Self-Contained',
-                  desc: `Bundles its own Python runtime, the scientific stack, and the qector_decoder_v3 ${WIN.backendVersion} wheel. No system Python or pip required; the app makes no online update checks.`,
-                },
-                {
-                  name: 'Self / Auto-Debug Layer',
-                  desc: 'Verifies H·c == s on every decode with a full attempt trace, and falls back across decoders automatically when a decoder fails to produce a faithful correction.',
-                },
-                {
-                  name: 'Hardware Dashboard',
-                  desc: 'Auto-detects CUDA, OpenCL, and CPU backends, and reports OpenCL absence honestly: it names why a backend is unavailable rather than printing a bare N/A.',
-                },
-                {
-                  name: 'Lab & Personal Info',
-                  desc: 'Deposit profile (author, ORCID, affiliation, DOI, funding, keywords) for generated reports, plus decoder license-key installation with a live tier readout.',
-                },
-                {
-                  name: 'Documentation Export',
-                  desc: 'Export documentation and evidence in the formats supported by the selected release, with optional .zenodo.json and CITATION.cff deposit sidecars.',
-                },
-                {
-                  name: 'Bundled Manuals & EULA',
-                  desc: 'Each release ships an API Reference, MCP Integration Guide, Quick Start Guide, a per-OS User Manual, a machine-readable LLM manual, and EULA.txt, with SHA-256 checksums for every file.',
-                },
-              ].map((f) => (
-                <AlgorithmCard key={f.name} title={f.name} desc={f.desc} />
-              ))}
-            </div>
-          </div>
-
-          {/* Interactive Sandbox */}
-          <div ref={(el) => addRef(el, 6)} className="space-y-6">
-            <h2 className="text-2xl md:text-3xl font-bold">Decoder Sandbox</h2>
-            <p className="text-secondary text-sm">
-              Below is an interactive sandbox replicating the basic topological planar code matching module inside QECTOR Workbench. Click to inject errors and inspect Blossom correction paths in real time.
-            </p>
-            <QECSimulator />
-          </div>
-
-          {/* Documentation & Reference */}
-          <div ref={(el) => addRef(el, 7)}>
-            <EvidenceBlock
-              title="Documentation & Reference"
-              statement={`QECTOR Workbench documentation is published alongside each app release. The ${WIN.label} ${WIN.version} and ${LINUX.label} ${LINUX.version} builds ship per-OS manuals and SHA-256 checksums; use the release-specific manuals for your platform.`}
-            />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-              <a
-                href={WIN.releaseUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-4 bg-void border border-gridline rounded-xl hover:border-cyan-300/40 transition-colors"
-              >
-                <div className="text-xs text-muted-foreground uppercase mb-1">Manuals & EULA</div>
-                <div className="text-cyan-300 font-mono text-sm font-semibold">GitHub Releases</div>
-                <div className="text-xs text-secondary mt-1">API Reference, MCP guide, Quick Start, per-OS manual</div>
-              </a>
-
-              <Link
-                to="/evidence"
-                className="p-4 bg-void border border-gridline rounded-xl hover:border-cyan-300/40 transition-colors"
-              >
-                <div className="text-xs text-muted-foreground uppercase mb-1">Validation & Evidence</div>
-                <div className="text-cyan-300 font-mono text-sm font-semibold">qector.store/evidence</div>
-                <div className="text-xs text-secondary mt-1">Validation reports and SHA-256 sealed artifact manifests</div>
-              </Link>
-
-              <Link
-                to="/technical-reference"
-                className="p-4 bg-void border border-gridline rounded-xl hover:border-cyan-300/40 transition-colors"
-              >
-                <div className="text-xs text-muted-foreground uppercase mb-1">Architecture Whitepaper</div>
-                <div className="text-cyan-300 font-mono text-sm font-semibold">qector.store/technical-reference</div>
-                <div className="text-xs text-secondary mt-1">Technical specification & design</div>
-              </Link>
-            </div>
-          </div>
-
-          {/* CTA */}
-          <div className="text-center pt-4">
-            <Link to="/contact" className="btn-cyan">
-              Contact for Technical Support
-            </Link>
-          </div>
-
         </div>
       </section>
     </>

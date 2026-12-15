@@ -1,3 +1,4 @@
-import qector_decoder_v3 as q
-print(q.__version__)
-print(q.get_license_info()["tier"])   # "Community" until you activate a licence
+import qector_mega as qm
+
+print("qector_mega:", qm.__version__)
+print("license_info:", qm.license_info())  # Community core (35 classes) works with no key

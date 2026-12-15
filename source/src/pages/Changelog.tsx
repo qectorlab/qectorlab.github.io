@@ -1,108 +1,119 @@
+import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
 import ChangelogEntry from '../components/ChangelogEntry';
-import { PYPI_CURRENT_RELEASE, PYPI_RELEASES } from '../lib/releases';
+import { MEGA_LINKS, MEGA_RELEASE_DATE, MEGA_VERSION, MEGA_ZENODO_RECORDS, PYPI_RELEASES } from '../lib/releases';
+import { ExternalLink } from 'lucide-react';
+
+const V5_ITEMS = [
+  'Flagship QECTOR Mega v5.0.0 release (~272,000 lines of Rust, PyO3 Python bindings, 32-symbol frozen C ABI).',
+  '7 prebuilt proprietary closed-source wheels (SPDX: LicenseRef-Qector-Proprietary) published on PyPI and GitHub Releases with SHA256SUMS: 5 Linux manylinux_2_35_x86_64 wheels (cp39–cp313, --features full, 301-crate CycloneDX SBOM) + macOS 11+ arm64 and Windows x64 cp39-abi3 wheels (203-crate SBOM).',
+  'Type-enforced residual faithfulness in Rust (UnverifiedCorrection -> Correction): 0 unfaithful corrections across 6.5M decoded shots (658 decoder-matrix rows, 37 typed refusals).',
+  'SparseBlossomDecoder achieves 98/98 shot-for-shot LER parity with PyMatching 2.4.0 (d=3..99, up to 970,200 detectors) with 1.58× median single-shot latency speedup (1.08–8.94×) and 1/6–1/3 multithreaded PSS memory.',
+  'BPOSDDecoder and BpLsdDecoder beat ldpc 2.4.1 in 12/12 paired [[144,12,12]] Gross-code comparisons (reproduced 12/12) via tabulated φ(x) = -ln tanh(x/2), eliminating binary64 tanh overflow (filed as quantumgizmos/ldpc#126).',
+  'CUDABpOsdDecoder rewritten in r6 to f64 with uploaded CPU φ tables and no FMA contraction: 0/3.4M discordant shots vs CPU f64 on Tesla T4; 14/14 GPU checks pass; 110/110 licensed smoke tests.',
+  '65 classes (35 in keyless Community core, 30 gated across 12 capabilities), 11 typed NativeError exceptions, 83 functions, 8 Sinter plugin decoders, Qiskit adapter, 13-tool native MCP server, and gRPC server.',
+  'Offline Ed25519 QM4.. capability tokens (~/.config/qector/license.key) replacing legacy v3 distance-capped Stripe tiers; direct commercial licensing via admin@qector.store.',
+  'Five permanent Zenodo deposits: White Paper (25178874), 78-page Test Results Report (25176184), 52-page User Manual (25175013), Signed Provenance & SBOM (25180612), and Supplemental Archive (25227313).',
+];
+
+const V101_ITEMS = [
+  'Legacy v3 maintenance release (qector-decoder-v3==1.0.1): code-family distance fixes, Union-Find peeling and GPU parity fixes.',
+  '18 binary wheels (CPython 3.9–3.14 on Windows x64, Linux manylinux_2_17 x86_64, macOS arm64) with Sigstore provenance.',
+  'QECTOR_OFFLINE=1 keeps the native core offline; optional dependency advisories patched.',
+];
+
+const V100_ITEMS = [
+  'Legacy v3 first stable release: API stability tiers, Sinter/qiskit entry points, AmbiguityClusterDecoder, TwoStageDecoder, ColourCodeDecoder, Relay-BP, CS-OSD, qector CLI, and 6-record Aug 2026 Zenodo corpus.',
+];
 
 export default function Changelog() {
   return (
     <>
-      <SEO title="Changelog · QECTOR" description="Version history for QECTOR Decoder v3. PyPI release train, feature additions, and validation milestones." />
+      <SEO
+        title={`Changelog · QECTOR Mega v${MEGA_VERSION}`}
+        description="Complete release history for QECTOR Mega v5.0.0 (2026-12-15) and archived legacy QECTOR Decoder v3 releases."
+      />
 
-      <section className="relative py-24 md:py-32 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-300/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding">
-          <div className="eyebrow-pill mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse-dot" />
-            Latest: v{PYPI_CURRENT_RELEASE.version} Decoder ({PYPI_CURRENT_RELEASE.releaseDate}) · Claude Plugin v2.0.1 · Workbench v1.0.7
-          </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6"><NeuralReveal text="Changelog" className="text-4xl md:text-6xl font-extrabold" /></h1>
-          <p className="text-secondary text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-            Version history for QECTOR Decoder v3. Exact release dates on{' '}
-            <a href="https://pypi.org/project/qector-decoder-v3/#history" target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:underline">PyPI</a>. All artifacts and validation on GitHub.
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-4xl mx-auto">
+          <span className="eyebrow-pill mb-5">Release History · Current v{MEGA_VERSION}</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text="Changelog" triggerOnView={false} />
+          </h1>
+          <p className="text-lg text-slate-300 leading-relaxed">
+            Release milestones for <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> (
+            {MEGA_RELEASE_DATE}) and the archived legacy <code className="text-cyan-200">qector-decoder-v3</code> train.
           </p>
-          <div className="max-w-2xl mx-auto mt-8 p-5 rounded-2xl border border-cyan-300/20 bg-surface/60 text-left">
-            <h2 className="text-primary font-semibold mb-2">Get release alerts</h2>
-            <p className="text-secondary text-sm mb-3">No mailing list to join: subscribe with the tools you already use.</p>
-            <ul className="text-sm space-y-1.5">
-              <li><a href="https://github.com/GuillaumeLessard/qector-decoder/releases.atom" className="text-cyan-300 hover:underline">Decoder releases (Atom feed)</a> <span className="text-muted-foreground">or GitHub: Watch → Custom → Releases</span></li>
-              <li><a href="https://pypi.org/rss/project/qector-decoder-v3/releases.xml" className="text-cyan-300 hover:underline">PyPI releases (RSS)</a></li>
-              <li><a href="https://github.com/GuillaumeLessard/qector-claude-plugin/releases.atom" className="text-cyan-300 hover:underline">Claude plugin releases (Atom feed)</a></li>
-              <li><a href="/feed.xml" className="text-cyan-300 hover:underline">Blog (Atom feed)</a></li>
-            </ul>
-          </div>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
-        <div className="max-w-3xl mx-auto pl-8 ml-2 sm:ml-6 md:ml-8 relative space-y-12 border-l border-gridline/60">
-          {/* Vertical neon timeline line */}
-          <div className="absolute left-[-1px] top-0 bottom-0 w-[1px] bg-gradient-to-b from-cyan-300 via-gold-400/30 to-transparent shadow-[0_0_8px_rgba(103,232,249,0.5)]" />
+      <section className="section-padding pb-20">
+        <div className="max-w-4xl mx-auto space-y-6">
+          <ChangelogEntry
+            version={`QECTOR Mega v${MEGA_VERSION} — ${MEGA_RELEASE_DATE}`}
+            latest
+            note={
+              <span className="inline-flex flex-wrap gap-3">
+                <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="link-accent">
+                  GitHub Release v5.0.0 <ExternalLink size={11} className="inline" aria-hidden="true" />
+                </a>
+                <a href={MEGA_LINKS.pypiRelease} target="_blank" rel="noopener noreferrer" className="link-accent">
+                  PyPI qector-mega 5.0.0
+                </a>
+                <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent">
+                  78-page Test Report (DOI 25176184)
+                </a>
+              </span>
+            }
+            items={V5_ITEMS}
+          />
 
-          {/* Latest Decoder v1.0.1 */}
-          <div className="relative">
-            <div className="absolute -left-[40px] top-6 w-4 h-4 rounded-full bg-cyan-300 border-4 border-void shadow-[0_0_8px_rgba(103,232,249,0.8)]" />
-            <ChangelogEntry
-              latest
-              version="v1.0.1 · 2026-11-06 (current)"
-              note={
-                <>
-                  Full notes in{' '}
-                  <a href="https://github.com/GuillaumeLessard/qector-decoder/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:underline">the GitHub release</a>.
-                </>
-              }
-              items={[
-                'Code families corrected: rotated and unrotated surface, heavy-hex and colour codes now build at their labelled distance; Union-Find peeling and GPU kernel parity fixed',
-                '18 binary wheels: CPython 3.9-3.14 on Windows x64, Linux x86_64 (manylinux_2_17) and macOS 11+ arm64',
-                'Every wheel is installed and decoded on its own OS (H·c = s checks) before publishing; per-platform receipts ship as platform-proof.json in the release',
-                'Signed build provenance (Sigstore) for every wheel, plus PyPI attestations; published through Trusted Publishing with no API token',
-                'Licensing: every paid token (Pro or Enterprise) unlocks GPU batch decoding; licence metadata is now a standard SPDX expression (PolyForm Noncommercial 1.0.0)',
-                'QECTOR_OFFLINE=1 keeps the native core fully offline; nine security advisories in optional network dependencies fixed (rustls, webpki, h2)',
-                'Sinter: pass custom_decoders=qector_sinter_decoders() to sinter.collect()',
-              ]}
-            />
+          <div className="pt-4">
+            <div className="flex items-center gap-2 mb-4">
+              <h2 className="text-xl font-bold text-slate-200">Legacy QECTOR Decoder v3 History</h2>
+              <span className="badge-legacy">Archived v3</span>
+            </div>
+            <div className="space-y-5">
+              <ChangelogEntry
+                version="qector-decoder-v3 v1.0.1 — 2026-11-06"
+                note={
+                  <a href={MEGA_LINKS.legacyPypi} target="_blank" rel="noopener noreferrer" className="link-accent">
+                    Archived on PyPI (qector-decoder-v3)
+                  </a>
+                }
+                items={V101_ITEMS}
+              />
+              <ChangelogEntry
+                version="qector-decoder-v3 v1.0.0 — 2026-08-06"
+                note={
+                  <a href="https://doi.org/10.5281/zenodo.21941046" target="_blank" rel="noopener noreferrer" className="link-accent">
+                    Legacy Reference Manual DOI 10.5281/zenodo.21941046
+                  </a>
+                }
+                items={V100_ITEMS}
+              />
+            </div>
           </div>
 
-          {/* Decoder v1.0.0 */}
-          <div className="relative">
-            <div className="absolute -left-[40px] top-6 w-4 h-4 rounded-full bg-gridline border-4 border-void" />
-            <ChangelogEntry
-              version="v1.0.0 · 2026-08-06 (first stable release)"
-              note={
-                <>
-                  Exact release dates on{' '}
-                  <a href="https://pypi.org/project/qector-decoder-v3/#history" target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:underline">PyPI</a>.
-                </>
-              }
-              items={[
-                'First stable (v1) release: semantic-versioning frozen; the public API is governed by documented stability tiers (Stable / Workload-sensitive / Experimental / Internal detail)',
-                'Ecosystem entry points: five Sinter decoders (qector_blossom, qector_belief, qector_unionfind, and more) and a qiskit-qec plugin',
-                'New decoder families: AmbiguityClusterDecoder, TwoStageDecoder, ColourCodeDecoder (opt-in method="cluster_bposd")',
-                'Relay-BP layered serial BP schedule (bp_method="relay"), CS-OSD(lambda, w) with configurable osd_lambda, and LLR message damping in BP-OSD',
-                'Weighted Union-Find on GPU: CUDABatchDecoder / OpenCLBatchDecoder accept edge_weights, plus precision="f64" double-precision growth',
-                'qector decode / qector bench / qector serve CLI and qector-doctor (environment diagnostic)',
-                'pymatching submodule shim (from qector_decoder_v3.pymatching import Matching); DemModel.make_decoder covers all native families',
-                'SparseBlossomDecoder hot path zero-allocation (thread-local SbScratch); six Rust panic-to-abort paths removed; license hardening (v2 tokens with tier + expiry)',
-                'Binary wheels (cp39-cp313, Windows amd64 / Linux x86_64 / macOS 11.0+ arm64); no sdist',
-                 'Official QECTOR Decoder v3 reference manual v1.0.0 (DOI 10.5281/zenodo.21941046)',
-                'Free QECTOR Workbench (current): Comprehensive MCP tools, 19 named kinds (17 concrete decoder configurations plus AutoDecoder and Auto Router), 10 code families including qLDPC and colour codes, visual circuit builder, and a self/auto-debug layer verifying H·c = s on every decode',
-                'No universal benchmark figures are published on the site; qector bench ships with the package for measuring on your own hardware',
-              ]}
-            />
+          <div className="card-surface">
+            <h2 className="text-lg font-bold text-slate-100 mb-3">Complete Release Timeline (UTC)</h2>
+            <ul className="space-y-1.5 text-xs font-mono text-slate-400">
+              {PYPI_RELEASES.map((r) => (
+                <li key={r.version} className="flex flex-wrap justify-between gap-2 py-1 border-b border-slate-800/60 last:border-0">
+                  <span className={r.version === MEGA_VERSION ? 'text-cyan-300 font-bold' : 'text-slate-200'}>
+                    v{r.version}
+                  </span>
+                  <span>{r.releaseDate}</span>
+                  <span className="text-slate-400">{r.label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-slate-400 mt-4">
+              Looking for migration guidance? Visit <Link to="/installer" className="link-accent">/installer/</Link> or{' '}
+              <Link to="/pricing" className="link-accent">/pricing/</Link>.
+            </p>
           </div>
-
-          {/* Verified PyPI history */}
-          <div className="relative">
-            <div className="absolute -left-[40px] top-6 w-4 h-4 rounded-full bg-gridline border-4 border-void" />
-            <ChangelogEntry
-              version="Verified PyPI release dates · UTC"
-              items={[
-                'No v0.7.1 release appears in the public PyPI history; it is intentionally omitted.',
-                'Dates below are PyPI upload dates, not inferred development or local file dates.',
-                ...PYPI_RELEASES.slice(2).map(({ version, releaseDate, label }) => `v${version} · ${releaseDate} · ${label}`),
-              ]}
-            />
-          </div>
-
         </div>
       </section>
     </>

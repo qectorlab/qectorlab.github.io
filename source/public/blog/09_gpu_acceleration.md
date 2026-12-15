@@ -80,7 +80,7 @@ The same distinction applies to `CUDABpOsdDecoder`. It is a batched qLDPC path; 
 
 `is_available()` answers whether the local runtime can see the relevant hardware. It does not answer whether the caller is licensed to construct the decoder. The v1.0.0 tier table documents GPU-enabled paths under the Enterprise tier, while distance caps are enforced in the Rust core.
 
-> **Update (1.0.1), November 2026:** every paid licence, Pro or Enterprise, unlocks GPU batch decoding.
+> **Update (QECTOR Mega v5.0.0), December 2026:** The 5 Linux `manylinux_2_35_x86_64` wheels of `qector-mega==5.0.0` ship precompiled with `--features full` (CUDA + OpenCL + MCP + gRPC + FPGA host). In build `r6`, `CUDABpOsdDecoder` was rewritten to `f64` with uploaded CPU $\phi(x)$ tables and no FMA contraction, achieving `0 / 3,400,000` discordant shots vs CPU `f64` on Tesla T4. GPU decoders unlock offline via the `gpu` capability (`admin@qector.store`).
 
 The published v1.0.0 wheels are CPU-only: 15 wheels on PyPI (CPython 3.9 through 3.13; Windows x86_64, manylinux x86_64, macOS arm64) with no CUDA binary inside (verified: each wheel carries a single native module of about 4 MB). CUDA and OpenCL are build-time feature gates, not published wheels; OpenCL remains a documented source-build path. Whether the local runtime can actually use a GPU is answered at runtime by `cuda_is_available()`, which the CPU fallback and the `AutoDecoder` controller consult before selecting a path.
 

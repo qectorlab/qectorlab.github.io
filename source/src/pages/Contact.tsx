@@ -1,227 +1,178 @@
-import { Zap } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { SEO, JsonLd } from '../lib/seo';
-import { APP_CONFIG, CALENDLY_URL } from '../lib/config';
+import { SEO } from '../lib/seo';
+import NeuralReveal from '../components/NeuralReveal';
 import CalendlyWidget from '../components/CalendlyWidget';
-import { useScrollReveal } from '../hooks/useScrollReveal';
+import CopyTextButton from '../components/CopyEmailButton';
+import { APP_CONFIG } from '../lib/config';
+import { INQUIRY_CHECKLIST } from '../lib/pricing';
+import { MEGA_LINKS, MEGA_VERSION } from '../lib/releases';
+import { CheckCircle2, ExternalLink, Mail, MessageSquare } from 'lucide-react';
 
 export default function Contact() {
-  const addRef = useScrollReveal();
-  const [submitted, setSubmitted] = useState<'sent' | 'draft' | false>(false);
-  const [error, setError] = useState('');
+  const [name, setName] = useState('');
+  const [org, setOrg] = useState('');
+  const [topic, setTopic] = useState(`QECTOR Mega v${MEGA_VERSION} Licensing & Evaluation`);
+  const [message, setMessage] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    // Honeypot filled: pretend success, send nothing.
-    if (String(data.get('website') || '').trim() !== '') {
-      setSubmitted('sent');
-      return;
-    }
-
-    if (APP_CONFIG.contactEndpoint) {
-      try {
-        const res = await fetch(APP_CONFIG.contactEndpoint, {
-          method: 'POST',
-          body: data,
-          headers: { 'Accept': 'application/json' },
-        });
-        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
-      } catch {
-        setError('Failed to send. Please email us directly at admin@qector.store');
-        return;
-      }
-      setSubmitted('sent');
-    } else {
-      const subject = `QECTOR inquiry from ${data.get('name') || 'anonymous'}`;
-      const body = [
-        `Name: ${data.get('name') || ''}`,
-        `Email: ${data.get('email') || ''}`,
-        `Organization: ${data.get('organization') || ''}`,
-        `Referral: ${data.get('referral') || ''}`,
-        `Timeline: ${data.get('timeline') || ''}`,
-        '',
-        String(data.get('message') || ''),
-      ].join('\n');
-      // encodeURIComponent, not URLSearchParams: mail clients do not read "+" as a space.
-      window.location.href = `mailto:admin@qector.store?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      setSubmitted('draft');
-    }
+    const subject = encodeURIComponent(topic);
+    const body = encodeURIComponent(
+      `Name: ${name || '(not provided)'}\nOrganization: ${org || '(not provided)'}\n\n${message}`,
+    );
+    window.location.href = `mailto:${MEGA_LINKS.email}?subject=${subject}&body=${body}`;
   };
 
   return (
     <>
       <SEO
-        title="Contact · QECTOR"
-        description="Contact QECTOR · commercial inquiries, technical support questions, and evaluation requests."
-      />
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'ContactPage',
-          name: 'Contact QECTOR',
-          description: 'Commercial inquiries, technical support, and evaluation requests for QECTOR.',
-          url: 'https://qector.store/contact',
-          mainEntity: {
-            '@type': 'Organization',
-            name: 'QECTOR',
-            url: 'https://qector.store',
-            email: 'admin@qector.store',
-            sameAs: [
-              'https://github.com/GuillaumeLessard/qector-decoder',
-              'https://pypi.org/project/qector-decoder-v3/',
-            ],
-          },
-        }}
+        title={`Contact Engineering · QECTOR Mega v${MEGA_VERSION}`}
+        description="Contact QECTOR directly at admin@qector.store for QECTOR Mega v5.0.0 commercial licensing, academic evaluation tokens, C ABI OEM agreements, or technical inquiries."
       />
 
-      <section className="relative py-24 md:py-32 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-300/5 via-surface/30 to-void" />
-        <div className="relative z-10 section-padding">
-          <div className="eyebrow-pill mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse-dot" />
-            admin@qector.store - Mon-Fri EST/EDT
-          </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">Contact Us</h1>
-          <p className="text-secondary text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-            Commercial evaluation requests, technical inquiries, partnership discussions,
-            and support - all handled directly by Guillaume Lessard / iD01t Productions.
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-5xl mx-auto">
+          <span className="eyebrow-pill mb-5">Direct Engineering Contact · 1 Business Day Typical Response</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
+            <NeuralReveal text="Contact QECTOR" triggerOnView={false} />
+          </h1>
+          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-6">
+            Licensing, academic evaluations, C ABI OEM inquiries, and technical questions for{' '}
+            <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> go straight to lead engineer
+            Guillaume Lessard at <code className="font-mono text-cyan-200">{MEGA_LINKS.email}</code>.
           </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <a href={MEGA_LINKS.licensingMailto} className="btn-cyan text-sm">
+              <Mail size={16} aria-hidden="true" />
+              Email {MEGA_LINKS.email}
+            </a>
+            <CopyTextButton text={MEGA_LINKS.email} />
+            <a href={MEGA_LINKS.githubDiscussion} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              <MessageSquare size={15} aria-hidden="true" />
+              GitHub Discussion #1
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
 
-      <section className="section-padding pb-24">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+      <section className="section-padding pb-20">
+        <div className="max-w-5xl mx-auto space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onSubmit={handleSubmit} className="lg:col-span-7 card-surface space-y-4">
+              <h2 className="text-xl font-bold text-slate-100">Compose Licensing or Technical Email</h2>
+              <p className="text-xs text-slate-400">
+                Submitting opens your local mail client addressed to <code className="text-cyan-200">{MEGA_LINKS.email}</code>{' '}
+                — nothing is stored on third-party form servers.
+              </p>
 
-            {/* Left Info */}
-            <div ref={(el) => addRef(el, 0)} className="lg:col-span-2 space-y-4">
-              <div className="card-surface">
-                <h2 className="text-primary font-semibold mb-2">Mailing address</h2>
-                <p className="text-secondary text-sm leading-relaxed">
-                  QECTOR is developed by iD01t Productions.<br />
-                  Primary contact: Guillaume Lessard.<br />
-                  288 boul. des Ormeaux, Longueuil, Québec, Canada J4L 1J4<br />
-                  Email: <a href="mailto:admin@qector.store" className="text-cyan-300 hover:underline">admin@qector.store</a>
-                </p>
-              </div>
-              <div className="card-surface">
-                <h2 className="text-primary font-semibold mb-2">Working Hours</h2>
-                <p className="text-secondary text-sm leading-relaxed">
-                  Monday - Friday: 09:00-17:00 EST/EDT<br />
-                  Saturday - Sunday: Closed
-                </p>
-              </div>
-              <div className="card-surface">
-                <h2 className="text-primary font-semibold mb-2">Links</h2>
-                <div className="flex flex-col gap-2">
-                  <Link to="/guillaume-lessard" className="text-cyan-300 text-sm hover:underline">About Guillaume Lessard</Link>
-                  <a href="https://orcid.org/0009-0000-3465-3753" target="_blank" rel="noopener noreferrer" className="text-cyan-300 text-sm hover:underline">ORCID<span className="sr-only">(opens in new tab)</span></a>
-                  <a href="https://www.linkedin.com/in/qector/" target="_blank" rel="noopener noreferrer" className="text-cyan-300 text-sm hover:underline">LinkedIn<span className="sr-only">(opens in new tab)</span></a>
-                  <a href="https://play.google.com/store/books/details?id=dGXuEQAAQBAJ" target="_blank" rel="noopener noreferrer" className="text-cyan-300 text-sm hover:underline">QEC Book<span className="sr-only">(opens in new tab)</span></a>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="c-name" className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Your name
+                  </label>
+                  <input
+                    id="c-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Dr. Ada Lovelace"
+                    className="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-300/60"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="c-org" className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Organization / Hardware team
+                  </label>
+                  <input
+                    id="c-org"
+                    type="text"
+                    value={org}
+                    onChange={(e) => setOrg(e.target.value)}
+                    placeholder="Quantum Systems Lab"
+                    className="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-300/60"
+                  />
                 </div>
               </div>
-              <div className="p-4 bg-green-400/5 border border-green-400/20 rounded-xl">
-                <p className="text-green-400 text-sm font-semibold flex items-center gap-2"><Zap size={14} className="shrink-0" aria-hidden="true" /> Response time: 1 business day for commercial inquiries.</p>
-              </div>
-            </div>
 
-            {/* Right Form */}
-            <div ref={(el) => addRef(el, 1)} className="lg:col-span-3">
-              <div className="card-surface">
-                {submitted ? (
-                  <div className="text-center py-12" role="status" aria-live="polite">
-                    <div className="w-16 h-16 rounded-full bg-green-400/10 border border-green-400/20 flex items-center justify-center mx-auto mb-4">
-                      <span className="text-green-400 text-2xl" aria-hidden="true">✓</span>
-                    </div>
-                    <h2 className="text-primary font-bold text-xl mb-2">
-                      {submitted === 'sent' ? 'Message Sent' : 'Email Draft Opened'}
-                    </h2>
-                    <p className="text-secondary">
-                      {submitted === 'sent'
-                        ? 'We will get back to you within one business day.'
-                        : 'Your email client should contain the completed inquiry. If it did not open, email admin@qector.store directly.'}
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} method="POST" className="space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <label htmlFor="contact-name" className="block text-secondary text-sm mb-2">Full Name <span className="text-cyan-300">*</span></label>
-                        <input id="contact-name" name="name" type="text" required autoComplete="name" className="w-full px-4 py-3 bg-void border border-gridline rounded-xl text-primary text-sm focus:border-cyan-300/50 focus-visible:ring-2 focus-visible:ring-cyan-300 transition-colors" placeholder="Your name" />
-                      </div>
-                      <div>
-                        <label htmlFor="contact-email" className="block text-secondary text-sm mb-2">Email Address <span className="text-cyan-300">*</span></label>
-                        <input id="contact-email" name="email" type="email" required autoComplete="email" className="w-full px-4 py-3 bg-void border border-gridline rounded-xl text-primary text-sm focus:border-cyan-300/50 focus-visible:ring-2 focus-visible:ring-cyan-300 transition-colors" placeholder="you@company.com" />
-                      </div>
-                    </div>
-                    <div>
-                      <label htmlFor="contact-org" className="block text-secondary text-sm mb-2">Organization / Affiliation</label>
-                      <input id="contact-org" name="organization" type="text" autoComplete="organization" className="w-full px-4 py-3 bg-void border border-gridline rounded-xl text-primary text-sm focus:border-cyan-300/50 focus-visible:ring-2 focus-visible:ring-cyan-300 transition-colors" placeholder="Company or Institution" />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <label htmlFor="contact-referral" className="block text-secondary text-sm mb-2">Referral Source</label>
-                        <select id="contact-referral" name="referral" className="w-full px-4 py-3 bg-void border border-gridline rounded-xl text-primary text-sm focus:border-cyan-300/50 focus-visible:ring-2 focus-visible:ring-cyan-300 transition-colors">
-                          <option value="">- Select -</option>
-                          <option>Web search</option>
-                          <option>Social media</option>
-                          <option>Conference / event</option>
-                          <option>Publication / DOI</option>
-                          <option>Recommendation</option>
-                          <option>Other</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label htmlFor="contact-timeline" className="block text-secondary text-sm mb-2">Evaluation Timeline</label>
-                        <select id="contact-timeline" name="timeline" className="w-full px-4 py-3 bg-void border border-gridline rounded-xl text-primary text-sm focus:border-cyan-300/50 focus-visible:ring-2 focus-visible:ring-cyan-300 transition-colors">
-                          <option value="">- Select -</option>
-                          <option>0-30 days</option>
-                          <option>30-90 days</option>
-                          <option>90+ days</option>
-                          <option>Undecided</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div>
-                      <label htmlFor="contact-message" className="block text-secondary text-sm mb-2">Message <span className="text-cyan-300">*</span></label>
-                      <textarea id="contact-message" name="message" required rows={6} className="w-full px-4 py-3 bg-void border border-gridline rounded-xl text-primary text-sm focus:border-cyan-300/50 focus-visible:ring-2 focus-visible:ring-cyan-300 transition-colors resize-y" placeholder="Tell us about your interest in QECTOR and evaluation needs..." />
-                    </div>
-                    {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
-                    <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
-                      <label htmlFor="contact-website">Leave this field empty</label>
-                      <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
-                    </div>
-                    {error && <p className="text-red-400 text-sm" role="alert">{error}</p>}
-                    <button type="submit" className="btn-gold w-full py-3">
-                      Send Message
-                    </button>
-                    <p className="text-muted-foreground text-xs">
-                      We use what you send only to answer your inquiry and keep it for 3 years after our last exchange. It is never sold or shared for marketing. See the{' '}
-                      <Link to="/privacy" className="text-cyan-300 hover:underline">Privacy Policy</Link> (<Link to="/fr/privacy" className="text-cyan-300 hover:underline">français</Link>) for your rights under Québec law.
-                    </p>
-                  </form>
-                )}
+              <div>
+                <label htmlFor="c-topic" className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Subject
+                </label>
+                <select
+                  id="c-topic"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-300/60"
+                >
+                  <option value={`QECTOR Mega v${MEGA_VERSION} Licensing & Evaluation`}>
+                    QECTOR Mega v{MEGA_VERSION} Licensing &amp; Evaluation
+                  </option>
+                  <option value={`QECTOR Mega v${MEGA_VERSION} Enterprise / C ABI OEM`}>
+                    Enterprise, SaaS, or 32-Symbol C ABI OEM
+                  </option>
+                  <option value={`QECTOR Mega v${MEGA_VERSION} Academic Evaluation Token`}>
+                    Academic / University Evaluation Token
+                  </option>
+                  <option value="Legacy QECTOR Decoder v3 Support / Migration">
+                    Legacy v3 Support, Renewal, or Migration
+                  </option>
+                  <option value="[SECURITY] QECTOR disclosure">Security Disclosure</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="c-msg" className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Deployment &amp; platform details
+                </label>
+                <textarea
+                  id="c-msg"
+                  rows={5}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share target OS (Linux/Windows/macOS), hardware (CPU/CUDA/FPGA), code families, and intended deployment..."
+                  className="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-300/60"
+                />
+              </div>
+
+              <button type="submit" className="btn-cyan text-sm">
+                <Mail size={15} aria-hidden="true" />
+                Open in Mail Client
+              </button>
+            </form>
+
+            <div className="lg:col-span-5 card-surface space-y-5">
+              <div>
+                <h2 className="text-lg font-bold text-slate-100 mb-2">Helpful Details to Include</h2>
+                <ul className="space-y-2.5">
+                  {INQUIRY_CHECKLIST.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
+                      <CheckCircle2 size={14} className="text-cyan-300 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="pt-4 border-t border-slate-800 space-y-2 text-xs text-slate-400">
+                <div className="font-semibold text-slate-200">Official Channels</div>
+                <div>Email: <a href={MEGA_LINKS.mailto} className="link-accent font-mono">{MEGA_LINKS.email}</a></div>
+                <div>GitHub: <a href={MEGA_LINKS.githubRepo} target="_blank" rel="noopener noreferrer" className="link-accent">GuillaumeLessard/qector-mega</a></div>
+                <div>Bluesky: <a href={MEGA_LINKS.bluesky} target="_blank" rel="noopener noreferrer" className="link-accent">@id01t.bsky.social</a></div>
+                <div>Location: Longueuil, Québec, Canada (ET / UTC-5)</div>
               </div>
             </div>
           </div>
 
-          {/* BOOKING: an alternative to the form for people who would rather
-              just talk. Placed after the form so the form stays the primary
-              path for procurement and written enquiries. */}
-          <div className="max-w-4xl mx-auto mt-16">
-            <h2 className="text-2xl md:text-3xl font-bold mb-2 text-center">Book a 30-minute call</h2>
-            <p className="text-secondary text-sm mb-6 text-center">
-              Decoder audit, licensing questions, or an integration walkthrough, booked directly with Guillaume Lessard.
+          {/* Calendly */}
+          <div className="card-surface">
+            <h2 className="text-xl font-bold text-slate-100 mb-2">Schedule a 30-Minute Technical Call</h2>
+            <p className="text-sm text-slate-400 mb-5">
+              Book a direct call for commercial scoping, C ABI architecture review, or hardware integration.
             </p>
-            <CalendlyWidget url={CALENDLY_URL} />
+            <CalendlyWidget url={APP_CONFIG.calendlyUrl} />
           </div>
         </div>
       </section>
     </>
   );
 }
-
