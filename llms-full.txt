@@ -1,110 +1,54 @@
-# QECTOR Decoder v3 Full Context
+# QECTOR Mega v5.0.0 — Full Context
 
-QECTOR Decoder v3 is a Rust-core Python quantum error correction decoder. Version 1.0.1 (current; 18 wheels for CPython 3.9-3.14, signed build provenance) is documented by the reference manual deposited at https://doi.org/10.5281/zenodo.21941046.
+QECTOR Mega v5.0.0 (`qector-mega==5.0.0`, released 2026-12-15, `SPDX: LicenseRef-Qector-Proprietary`) is a ~272,000-line Rust quantum error correction decoding engine with PyO3 Python bindings (`import qector_mega`), 65 classes, 11 typed exceptions, 83 functions, 8 Sinter plugin decoders, a Qiskit adapter, a 13-tool native MCP stdio server, a native gRPC server, and a 32-symbol frozen C ABI.
 
-## Core contract
+## Distribution & SHA256SUMS (7 Prebuilt Wheels)
 
-For a reachable syndrome `s = H e (mod 2)`, every supported backend is evaluated against:
+1. `qector_mega-5.0.0-cp39-cp39-manylinux_2_35_x86_64.whl` — `e97ec900eac76f6f6bd31ddc319973ba3112a9d1a7631da12c005832a73d08cd` (`--features full`, 301-crate SBOM)
+2. `qector_mega-5.0.0-cp310-cp310-manylinux_2_35_x86_64.whl` — `319192f8655665eee4b32ba4ea65b1fde1cb3fd2c5b4d86bec985d85d3eac77c` (`--features full`, 301-crate SBOM)
+3. `qector_mega-5.0.0-cp311-cp311-manylinux_2_35_x86_64.whl` — `f08f1e99232cf17ddce5419b4a01211463613ba6084e0453ebc18b2f7252313e` (`--features full`, 301-crate SBOM)
+4. `qector_mega-5.0.0-cp312-cp312-manylinux_2_35_x86_64.whl` — `cfab54f0556e2805ad60223daa76aed13b8e852c04303980600aeaef090197af` (`--features full`, 301-crate SBOM)
+5. `qector_mega-5.0.0-cp313-cp313-manylinux_2_35_x86_64.whl` — `a1d7da7bdc1d9c91a78de619581a59f4393150757de3703c07450a18e2c2d3e8` (`--features full`, 301-crate SBOM)
+6. `qector_mega-5.0.0-cp39-abi3-macosx_11_0_arm64.whl` — `5dd8048a1625be6eee4244924acb6104fff8f93985b66f06381bd074d86b5a06` (`wheel_macos`, 203-crate SBOM)
+7. `qector_mega-5.0.0-cp39-abi3-win_amd64.whl` — `45ac70872bfd67fbe5a70a24bfe7e3d15b53638821617ef636a37ba9714d5ca0` (`wheel_windows`, 203-crate SBOM)
 
-```text
-H c = s (mod 2)
-```
+Requires Python 3.9–3.13 and NumPy >= 1.24 (`uint8` arrays only; lists raise `TypeError`). Closed-source wheels only; no sdist.
 
-This puts `c + e` in `ker(H)`. Logical success requires the residual to be in `im(H^T)` or, for a full CSS workflow, in the correct logical-observable coset. Degenerate corrections must not be scored by raw vector equality alone.
+## Core Correctness & Error Contract
 
-## Backend map
+- Every decoder transitions `UnverifiedCorrection` through a Rust GF(2) residual check (`H c = s mod 2`) before returning `Correction`.
+- Zero unfaithful corrections across 6.5M decoded shots (658 decoder-matrix rows); 37 typed refusals counted as failures.
+- Typed errors inherit from `NativeError(ValueError)`: `LengthMismatchError`, `ConfigError`, `TimeoutError`, `ResourceExhaustedError`, `DecodeError`, `SearchExhaustedError(DecodeError)`, `UnreachableError`, `HardwareError`, `CancelledError`, `IonQError`.
+- Three flag-reporting exceptions: `UltraBeamDecoder.decode -> (correction, faithful)`, `DenseCudaPredecoder -> (corrections, solved)`, `MultiBlockTick.tick -> None`.
 
-- Graphlike: Union-Find, Fast Union-Find, Blossom, Sparse Blossom, hybrid cascade, lookup tables, and CPU/GPU batch paths.
-- Non-graphlike: BP-OSD for arbitrary GF(2) matrices, with exact sum-product, min-sum, relay schedules, OSD-0, and OSD-W options.
-- Ambiguity: reliability partitioning, exact enumeration on bounded components, restricted OSD fallback, and research-grade learned predecoders.
-- Temporal: lifted space-time detector decoding plus Rust streaming and sliding-window primitives.
-- Routing: structural eligibility guard, backend recommendation, fallback verification, two-stage CSS feedforward, and native routing.
+## Twelve Offline Capabilities (Ed25519 QM4 Tokens)
 
-## Structural guard
+- `core` (no key, 35 classes): `SparseBlossomDecoder`, `BlossomDecoder`, `UnionFindDecoder`, `FastUnionFindDecoder`, `BatchDecoder`, `CPUBatchDecoder`, `DemDecoder`, `CssMatchingDecoder`, `SoftOutputDecoder`, `BPOSDDecoder` & `BpLsdDecoder` (orders 0–4), `LookupTableDecoder`, `HybridCascadeDecoder`, `TwoStageDecoder`, `AmbiguityClusterDecoder`, `ErasureBpOsdDecoder`, code generators, Sinter (`qector_mega.sinter_plugin.qector_decoders()`), Qiskit (`qector_mega.qiskit_adapter.decode_syndrome_register`).
+- `qldpc_advanced`: orders 5–8, `RelayBpDecoder`, `TensorNetworkDecoder`, `BeamSearchDecoder`, `UltraBeamDecoder`.
+- `accuracy_plus`: `DemBeliefMatchingDecoder`.
+- `streaming_realtime`: `StreamingDecoder`, `SlidingWindowDecoder`, `SpaceTimeDecoder`, `MultiBlockTick`.
+- `gpu`: `CUDABatchDecoder`, `CUDABpOsdDecoder`, `DenseCudaPredecoder`, `OpenCLBatchDecoder` (Linux full wheel).
+- `vendor_ionq`: `IonQSuperionDecoder`, `IonQBeamDecoder`, `AutoDecoder`.
+- `vendor_pasqal`: `PasqalDecoder`, `ErasureBeamSearchDecoder`, `RydbergDemBuilder`, `RydbergDem`, `NeutralAtomNoiseModel`, `ZonedSchedule`, `ErrorBudget`.
+- `ml`: `NeuralPredecoder`, `GNNPredecoder`, `HybridDecoder`, `RLDecoder` (experimental, no pretrained weights).
+- `servers`: `run_mcp_server()` (13 tools), `start_grpc_server` / `run_grpc_server`.
+- `fpga`: `FpgaHost`.
+- Contractual grants: `commercial_use`, `c_abi_oem`.
 
-If any fault mechanism or qubit touches more than two detectors/checks, the problem is non-graphlike. Matching and Union-Find must not be forced onto it; BP-OSD is the documented general path.
+Resolution order: `activate_license(key)` -> `QECTOR_LICENSE_KEY` -> `QECTOR_LICENSE_FILE` -> `~/.config/qector/license.key`. Zero network calls, zero telemetry. Direct licensing contact: `admin@qector.store`.
 
-## DEM and noise model
+## Explicit Limits (Build r6 `e409dda`, Intel Xeon 2.00 GHz + Tesla T4)
 
-The DEM pipeline parses error, detector, observable, shift, and repeat statements. Graphlike columns of weight at most two become edges; hyperedges route to BP-OSD. Parallel graph mechanisms can be collapsed with `p = p1(1-p2) + p2(1-p1)`. Edge weights use `log((1-p)/p)`. Space-time data and measurement mechanisms use separate weights.
+- Single CPU/GPU test models; no independent third-party reproduction yet; no finite-size-scaling threshold claimed.
+- DEM build time 5.5–8.4× slower (`d>=59`) and build peak memory 4.1–4.4× higher (`d=21..51`) vs PyMatching 2.4.0.
+- Union-Find slow on circuit DEMs (0.01–0.27×); HybridCascade prefilter accepts ~0% at `d>=7`.
+- SoftOutputDecoder overstates probability above ~3 nats (1.4–7.6× observed vs predicted from 4–14 nats).
+- IonQ/Pasqal ship uncalibrated presets; Beam searches perform poorly on qLDPC; ML decoders ship no pretrained weights.
 
-## Evidence policy
+## Five Zenodo DOIs (v5.0.0)
 
-The manual excludes universal hardware-bound figures. Reports must identify code family, distance/size, rounds, noise model, DEM settings, decoder configuration, shots, seed, metric, environment, commit, raw JSON/CSV, and SHA-256. Logical error rates are scored in observable space and reported with Wilson confidence intervals. Code-capacity and circuit-level results are not directly comparable.
-
-Hot-path and cold-path timing are reported separately. Python allocation, process RSS, native heap, and VRAM are separate metrics. A skipped hardware-gated GPU test is not GPU evidence.
-
-## Public reading path
-
-- Blog index: https://qector.store/blog
-- Foundations: `/blog/01QecFoundations`, `/blog/11SteaneWorkedDecode`, `/blog/12RotatedSurfaceD3`
-- Decoder algorithms: `/blog/02BlossomMwpmExact`, `/blog/03SparseBlossomEventDriven`, `/blog/04FastUnionFind`, `/blog/05BpOsdQldpc`, `/blog/06AmbiguityGnnNeural`
-- Multi-round and routing: `/blog/07SpaceTimeDecoder`, `/blog/08AutoDecoderCascade`, `/blog/16DecoderSelection`
-- Models and evidence: `/blog/13DemPipeline`, `/blog/14WeightedDecoding`, `/blog/15LogicalErrorRates`, `/blog/17ReproducibleBenchmarks`
-- Systems and delivery: `/blog/09GpuAcceleration`, `/blog/10BenchmarksArchitecture`, `/blog/18RustPyo3Architecture`, `/blog/19ReleaseLicensing`, `/blog/20EcosystemIntegration`
-
-## QECTOR Workbench (desktop GUI + MCP server)
-
-- Windows v1.0.7 (x64, 2026-09-04): 85-tool MCP server, bundled qector-decoder-v3 1.0.0 backend, 19 named decoder kinds (17 concrete configurations plus AutoDecoder and Auto Router), 10 code families. Artifact `QectorWorkbench-Portable.exe`, SHA-256 `c53ca5f4fc49152f242a847d0ca11f147164dda426ae29ec170c451871b8ab13`.
-- Linux v1.0.7 (x64, 2026-09-04): 85-tool MCP server, bundled qector-decoder-v3 1.0.0 backend, 19 named decoder kinds, 10 code families. Artifact `QectorWorkbench-Portable`, SHA-256 `aa3949d25082165dc3b89115486e1ea4e210cd5254659da32185fe6a8e71a1c8`.
-- macOS: not released yet.
-- Windows workspaces: Code Explorer, Decoder Lab, Benchmark, Batch & Streaming, Hardware, Diagnostics, Documentation, Lab & Personal Info, plus Console. Linux adds History.
-- Data directory: `~/.local/share/QectorWorkbench` (`QECTOR_DATA_DIR` overrides). Headless: `--mcp` (stdio JSON-RPC 2.0).
-- Releases: https://github.com/qectorlab/qector-decoder-workbench-windows/releases  and https://github.com/qectorlab/qector-decoder-workbench-linux/releases
-
-## QECTOR Claude Plugin (v2.0.1)
-
-- Claude Code / Claude Desktop plugin v2.0.1 (2026-11-06), running on qector-decoder-v3 1.0.1: 28 domain skills, 5 specialized agents (qec-developer, qec-researcher, qec-validator, qec-sysadmin, qec-hardware-engineer), 11 slash commands.
-- Default MCP server qector-secure: 12 tools (the 8 stable library tools plus airgap_status, integrity_check, schema_catalog, audit_log_status), air-gapped, integrity-checked, every request and response validated against JSON Schema 2020-12. Opt-in: qector-research (29 provisional tools) and qector-admin (3 privileged tools, QECTOR_ADMIN_ENABLED=1 plus confirm=true).
-- Every dependency pinned by SHA-256 (Python 3.10-3.13, Linux/Windows/macOS); release archives signed, with SBOM and provenance.
-- Zero-egress stdio architecture: circuits, parity matrices, and syndromes never leave the machine.
-- Install: `claude plugin marketplace add GuillaumeLessard/qector-claude-plugin` then `claude plugin install qector@qector-tools`. Releases: https://github.com/GuillaumeLessard/qector-claude-plugin/releases
-
-## Official pages
-
-- https://qector.store/decoder
-- https://qector.store/workbench
-- https://qector.store/claude-plugin
-- https://qector.store/mcp-server
-- https://qector.store/evidence
-- https://qector.store/manual
-- https://qector.store/technical-reference
-- https://qector.store/installer
-- https://qector.store/pricing
-- https://qector.store/commercial
-- https://qector.store/license
-- https://qector.store/about
-- https://qector.store/guillaume-lessard
-- https://qector.store/changelog
-- https://qector.store/contact
-
-## Machine-readable
-
-- https://qector.store/llms.txt
-- https://qector.store/ai.txt
-- https://qector.store/feed.xml
-- https://qector.store/sitemap.xml
-- https://qector.store/.well-known/skills/index.json
-- https://qector.store/.well-known/mcp/server-card.json
-
-## External records
-
-- DOI: https://doi.org/10.5281/zenodo.21941046
-- v1.0.0 user manual DOI: https://doi.org/10.5281/zenodo.21611214
-- Certification and proof bundle DOI: https://doi.org/10.5281/zenodo.22046403
-- PyPI: https://pypi.org/project/qector-decoder-v3/
-- GitHub: https://github.com/GuillaumeLessard/qector-decoder
-- Workbench Windows: https://github.com/qectorlab/qector-decoder-workbench-windows/releases
-- Workbench Linux: https://github.com/qectorlab/qector-decoder-workbench-linux/releases
-- Claude plugin: https://github.com/GuillaumeLessard/qector-claude-plugin
-- ORCID: https://orcid.org/0009-0000-3465-3753
-
-## Install
-
-```text
-pip install --upgrade "qector-decoder-v3>=1.0.1,<2"
-```
-
-## Deployment posture
-
-The local Rust/Python CPU library is the preferred public path. GPU paths require controlled runtime and license configuration. REST, gRPC, MCP, and metrics surfaces are provisional and require authentication, authorization, TLS, rate limits, timeouts, audit logs, request limits, and resource quotas before production use. License verification is offline and the decoder makes no blocking network call during decoding.
+- White Paper: https://doi.org/10.5281/zenodo.25178874
+- Release Test Results Report (78 pp., v3): https://doi.org/10.5281/zenodo.25176184
+- User Manual (52 pp.): https://doi.org/10.5281/zenodo.25175013
+- Signed Provenance & SBOM: https://doi.org/10.5281/zenodo.25180612
+- Supplemental Archive: https://doi.org/10.5281/zenodo.25227313

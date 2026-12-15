@@ -118,7 +118,7 @@ This record makes a routing decision explainable. It also prevents an accidental
 
 The manual documents Community, Pro, and Enterprise distance caps of 7, 19, and 63, with GPU batch paths gated by Enterprise. Token verification is offline, performed in the Rust core, using Ed25519. `is_available()` reports hardware; it does not grant a license tier. These are separate decisions and should stay separate in diagnostics and documentation.
 
-> **Update (1.0.1), November 2026:** every paid licence, Pro or Enterprise, unlocks GPU batch decoding.
+> **Update (QECTOR Mega v5.0.0), December 2026:** Distance caps have been replaced by 12 offline Ed25519 capability gates (`QM4..` tokens stored in `~/.config/qector/license.key`). The 35-class `core` capability runs with no key; commercial and GPU capabilities are licensed directly via `admin@qector.store`.
 
 License input is explicit: keys arrive through `set_license_key()` (read back with `get_license_info()`), through the `QECTOR_LICENSE_KEY` or `QECTOR_LICENSE_FILE` environment variables, or through `~/.qector/license.key`. `QECTOR_ENFORCE=1` and `QECTOR_SILENT=1` control strictness and banner output.
 

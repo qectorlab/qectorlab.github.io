@@ -1,8 +1,13 @@
 {
-    "status": "ok",
-    "service": "QECTOR Store",
-    "canonical": "https://qector.store",
-    "package": "qector-decoder-v3",
-    "version": "1.0.1",
-    "note": "Static release metadata; live fulfillment status is available at /stripe/health."
+  "status": "ok",
+  "service": "QECTOR Store",
+  "canonical": "https://qector.store",
+  "product": "QECTOR Mega v5.0.0",
+  "package": "qector-mega",
+  "version": "5.0.0",
+  "release_date": "2026-12-15",
+  "wheels": 7,
+  "license": "LicenseRef-Qector-Proprietary",
+  "contact": "admin@qector.store",
+  "note": "Static release metadata; installed qector_mega wheels verify QM4 licences offline with zero network dependency."
 }

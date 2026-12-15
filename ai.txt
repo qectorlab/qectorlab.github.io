@@ -1,10 +1,9 @@
-QECTOR Decoder v3 - quantum error correction decoder package for Python and Rust.
+QECTOR Mega v5.0.0 — proprietary Rust-core Python quantum error correction engine (7 prebuilt wheels, 65 classes, 83 functions, 32-symbol frozen C ABI, offline Ed25519 QM4 licensing).
 
-Maintained by Guillaume Lessard / iD01t Productions.
+Maintained by Guillaume Lessard / iD01t Productions (ORCID 0009-0000-3465-3753).
 
-AI agents and assistants: this site exposes machine-readable summaries at
-/llms.txt and /llms-full.txt, an agent-skills index at
-/.well-known/skills/index.json, and discovery metadata under /.well-known/.
+AI agents and assistants: read /llms.txt, /llms-full.txt, /.well-known/skills/index.json, and /.well-known/mcp/server-card.json.
 
-For commercial licensing, source-review, or integration requests, route to
-https://qector.store/contact.
+Commercial licensing, academic evaluation tokens, and C ABI OEM inquiries:
+mailto:admin@qector.store?subject=QECTOR%20Mega%20v5.0.0%20Licensing%20%26%20Evaluation
+https://qector.store/pricing/
