@@ -51,7 +51,7 @@ export default function Changelog() {
       <section className="section-padding pb-20">
         <div className="max-w-4xl mx-auto space-y-6">
           <ChangelogEntry
-            version={`QECTOR Mega v${MEGA_VERSION} — ${MEGA_RELEASE_DATE}`}
+            version={`QECTOR Mega v${MEGA_VERSION} · ${MEGA_RELEASE_DATE}`}
             latest
             note={
               <span className="inline-flex flex-wrap gap-3">
@@ -76,7 +76,7 @@ export default function Changelog() {
             </div>
             <div className="space-y-5">
               <ChangelogEntry
-                version="qector-decoder-v3 v1.0.1 — 2026-11-06"
+                version="qector-decoder-v3 v1.0.1 · 2026-11-06"
                 note={
                   <a href={MEGA_LINKS.legacyPypi} target="_blank" rel="noopener noreferrer" className="link-accent">
                     Archived on PyPI (qector-decoder-v3)
@@ -85,7 +85,7 @@ export default function Changelog() {
                 items={V101_ITEMS}
               />
               <ChangelogEntry
-                version="qector-decoder-v3 v1.0.0 — 2026-08-06"
+                version="qector-decoder-v3 v1.0.0 · 2026-08-06"
                 note={
                   <a href="https://doi.org/10.5281/zenodo.21941046" target="_blank" rel="noopener noreferrer" className="link-accent">
                     Legacy Reference Manual DOI 10.5281/zenodo.21941046

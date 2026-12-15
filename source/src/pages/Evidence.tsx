@@ -34,7 +34,7 @@ const VERIFICATION_TABLE = [
   {
     suite: 'qLDPC Gross Code [[144,12,12]] vs ldpc 2.4.1',
     hardware: 'Intel Xeon 2.00 GHz, 20,000 paired shots per point (p=5,6,7%)',
-    result: '12/12 paired wins (McNemar z = -3.30 to -8.00, p <= 0.0013), independently reproduced 12/12 (z = -4.13 to -8.43); 2.0–2.5× faster OSD-0 & 2.5–5.3× faster OSD-CS4 on d<=9',
+    result: '12/12 paired wins (McNemar z = -3.30 to -8.00, p <= 0.0013), repeated in a second run 12/12 (z = -4.13 to -8.43); 2.0–2.5× faster OSD-0 & 2.5–5.3× faster OSD-CS4 on d<=9',
     scope: 'Root cause proved: ldpc tanh(x/2) rounds to 1.0 in binary64 for x > 38.12 -> +inf/NaN (filed upstream as quantumgizmos/ldpc#126)',
   },
   {
@@ -64,9 +64,9 @@ const BIBTEX_V5 = `@software{lessard2026qectormega,
   month        = dec,
   version      = {5.0.0},
   publisher    = {iD01t Productions / Zenodo},
-  doi          = {10.5281/zenodo.25178874},
-  url          = {https://doi.org/10.5281/zenodo.25178874},
-  note         = {White Paper (10.5281/zenodo.25178874), 78-page Release Test Results Report (10.5281/zenodo.25176184), User Manual (10.5281/zenodo.25175013), Provenance \\& SBOM (10.5281/zenodo.25180612), Supplemental Deposit (10.5281/zenodo.25227313)}
+  doi          = {10.5281/zenodo.25227313},
+  url          = {https://doi.org/10.5281/zenodo.25227313},
+  note         = {White Paper (10.5281/zenodo.25178874), 78-page Release Test Results Report (10.5281/zenodo.25176184), User Manual (10.5281/zenodo.25175013), Provenance \\& SBOM (10.5281/zenodo.25180612), Wheel Archive (10.5281/zenodo.25227313)}
 }`;
 
 export default function Evidence() {
@@ -95,6 +95,7 @@ export default function Evidence() {
               <FileText size={16} aria-hidden="true" />
               78-Page Test Results Report (DOI)
             </a>
+            <a href={MEGA_LINKS.zenodoCommunity} className="btn-outline text-sm">QECTOR Research Archive <ExternalLink size={14} /></a>
             <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
               GitHub Release v{MEGA_VERSION} &amp; SHA256SUMS
               <ExternalLink size={14} aria-hidden="true" />
@@ -206,7 +207,7 @@ export default function Evidence() {
           <div className="card-surface">
             <h2 className="text-2xl font-bold text-slate-100 mb-3">Cite QECTOR Mega v{MEGA_VERSION}</h2>
             <p className="text-sm text-slate-300 mb-4">
-              Cite the permanent Zenodo DOI for the Technical White Paper and accompanying verification suite:
+              Cite the software archive for the exact wheels. Cite the test report separately for performance measurements.
             </p>
             <CodeBlock code={BIBTEX_V5} language="bibtex" filename="qector_mega_5_0_0.bib" />
             <div className="flex flex-wrap gap-4 mt-4 text-xs">

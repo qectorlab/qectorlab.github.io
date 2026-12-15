@@ -8,7 +8,7 @@ Tags: qLDPC, Gross code, BP-OSD, BP-LSD, floating-point stability, ldpc
 
 ## Abstract
 
-When benchmarking `BPOSDDecoder` and `BpLsdDecoder` in **QECTOR Mega v5.0.0** against `ldpc 2.4.1` on the `[[144,12,12]]` bivariate bicycle (Gross) code, QECTOR Mega won all **12 out of 12** paired 20,000-shot comparisons at $p \in \{5\%, 6\%, 7\%\}$ (McNemar $z \in [-8.00, -3.30]$, $p \le 0.0013$) and reproduced **12/12** independently ($z \in [-8.43, -4.13]$). Investigating why two implementations of the same sum-product BP algorithm diverged exposed a clean floating-point failure mode in `tanh(x/2)` products—now filed upstream as `quantumgizmos/ldpc#126`.
+When benchmarking `BPOSDDecoder` and `BpLsdDecoder` in **QECTOR Mega v5.0.0** against `ldpc 2.4.1` on the `[[144,12,12]]` bivariate bicycle (Gross) code, QECTOR Mega won all **12 out of 12** paired 20,000-shot comparisons at $p \in \{5\%, 6\%, 7\%\}$ (McNemar $z \in [-8.00, -3.30]$, $p \le 0.0013$) and reproduced **12/12** independently ($z \in [-8.43, -4.13]$). Investigating why two implementations of the same sum-product BP algorithm diverged exposed a clean floating-point failure mode in `tanh(x/2)` products, now filed upstream as `quantumgizmos/ldpc#126`.
 
 ## 1. The IEEE-754 Binary64 Overflow Threshold
 
@@ -24,7 +24,7 @@ $$
 x > \ln(2^{55} - 1) \approx 38.12.
 $$
 
-On high-degree qLDPC Tanner graphs such as the Gross code, confident variable-to-check log-likelihood ratios routinely exceed $38.12$ within a handful of iterations. When every neighbor's $\tanh(m/2)$ rounds to `1.0`, the product is `1.0`, `atanh(1.0)` returns $+\infty$, and subsequent subtraction produces `NaN`—corrupting posterior rankings fed into OSD/LSD.
+On high-degree qLDPC Tanner graphs such as the Gross code, confident variable-to-check log-likelihood ratios routinely exceed $38.12$ within a handful of iterations. When every neighbor's $\tanh(m/2)$ rounds to `1.0`, the product is `1.0`, `atanh(1.0)` returns $+\infty$, and subsequent subtraction produces `NaN`, corrupting posterior rankings fed into OSD/LSD.
 
 ## 2. The Tabulated $\phi(x)$ Log-Domain Fold
 
@@ -34,7 +34,7 @@ $$
 \phi(x) = -\ln\tanh\!\left(\frac{x}{2}\right) = \ln\coth\!\left(\frac{x}{2}\right), \qquad \phi(\phi(x)) = x.
 $$
 
-Instead of multiplying values near `1.0`, check updates sum positive $\phi(|m|)$ values using a calibrated lookup table and apply $\phi$ once at the end. For large $|m|$, $\phi(|m|) \approx 2 e^{-|m|}$ decays smoothly toward zero without ever colliding with a pole at `1.0`—so messages remain strictly finite across every iteration.
+Instead of multiplying values near `1.0`, check updates sum positive $\phi(|m|)$ values using a calibrated lookup table and apply $\phi$ once at the end. For large $|m|$, $\phi(|m|) \approx 2 e^{-|m|}$ decays smoothly toward zero without ever colliding with a pole at `1.0`, so messages remain strictly finite across every iteration.
 
 ## 3. Paired Gross-Code Verification (`r6`)
 

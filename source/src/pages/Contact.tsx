@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
-import CalendlyWidget from '../components/CalendlyWidget';
 import CopyTextButton from '../components/CopyEmailButton';
 import { APP_CONFIG } from '../lib/config';
 import { INQUIRY_CHECKLIST } from '../lib/pricing';
@@ -62,8 +61,8 @@ export default function Contact() {
             <form onSubmit={handleSubmit} className="lg:col-span-7 card-surface space-y-4">
               <h2 className="text-xl font-bold text-slate-100">Compose Licensing or Technical Email</h2>
               <p className="text-xs text-slate-400">
-                Submitting opens your local mail client addressed to <code className="text-cyan-200">{MEGA_LINKS.email}</code>{' '}
-                — nothing is stored on third-party form servers.
+                Submitting opens your local mail client addressed to <code className="text-cyan-200">{MEGA_LINKS.email}</code>.
+                Review the draft there before sending.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -169,7 +168,7 @@ export default function Contact() {
             <p className="text-sm text-slate-400 mb-5">
               Book a direct call for commercial scoping, C ABI architecture review, or hardware integration.
             </p>
-            <CalendlyWidget url={APP_CONFIG.calendlyUrl} />
+            <a href={APP_CONFIG.calendlyUrl} className="btn-outline" rel="noreferrer">Open Calendly ↗</a>
           </div>
         </div>
       </section>

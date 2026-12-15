@@ -8,11 +8,11 @@ Tags: QECTOR Mega v5.0.0, Rust, syndrome faithfulness, QEC architecture, C ABI
 
 ## Abstract
 
-A quantum error correction decoder can be fast, parallel, and well-benchmarked—and still silently corrupt a logical experiment if a corner-case shot returns a correction that does not satisfy the syndrome. In **QECTOR Mega v5.0.0** (~272,000 lines of Rust, 65 Python classes, 83 functions, 32-symbol frozen C ABI), residual faithfulness is not a convention checked in tests: it is enforced in the Rust type system. Across 6,500,000 decoded shots spanning 658 decoder-matrix rows in the r6 release gate, zero unfaithful corrections escaped; 37 unresolvable or budget-limited shots raised typed exceptions and were counted as failures.
+A quantum error correction decoder can be fast, parallel, and well-benchmarked, and still silently corrupt a logical experiment if a corner-case shot returns a correction that does not satisfy the syndrome. In **QECTOR Mega v5.0.0** (~272,000 lines of Rust, 65 Python classes, 83 functions, 32-symbol frozen C ABI), residual faithfulness is not a convention checked in tests: it is enforced in the Rust type system. Across 6,500,000 decoded shots spanning 658 decoder-matrix rows in the r6 release gate, zero unfaithful corrections escaped; 37 unresolvable or budget-limited shots raised typed exceptions and were counted as failures.
 
-## 1. Enforcing $H c = s \pmod 2$ at Compile Time
+## 1. Enforcing $H c = s \pmod 2$ at the Rust API boundary
 
-Every decoder backend produces an internal `UnverifiedCorrection` value that cannot be converted into a Python-visible `Correction` without passing through a single GF(2) residual gate:
+The type system restricts construction of a checked correction. The parity calculation itself runs at decode time, when the syndrome is known. Each checked backend produces an internal `UnverifiedCorrection` value that cannot be converted into a Python-visible `Correction` without passing through a single GF(2) residual gate:
 
 $$
 H c \equiv s \pmod 2.

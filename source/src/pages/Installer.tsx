@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
 import CodeBlock from '../components/CodeBlock';
-import TerminalEmulator from '../components/TerminalEmulator';
+import WheelCheck from '../components/WheelCheck';
 import {
   LEGACY_V3_INSTALL_SPEC,
   LEGACY_V3_VERSION,
@@ -20,16 +20,17 @@ const INSTALL_CODE = `# Install prebuilt QECTOR Mega v${MEGA_VERSION} wheel from
 pip install ${MEGA_INSTALL_SPEC}
 
 # Optional ecosystem tools for circuits, Sinter sweeps, and Qiskit
-pip install stim sinter`;
+pip install stim sinter qiskit`;
 
 const VERIFY_WHEELS_CODE = `# Download release wheels + SHA256SUMS from GitHub Releases:
 # ${MEGA_LINKS.githubRelease}
 
-sha256sum -c SHA256SUMS
-pip install --no-index --find-links . qector-mega==${MEGA_VERSION}`;
+# Linux. On macOS use shasum -a 256 -c SHA256SUMS instead.
+# Use a clean directory with all seven wheels and the manifest.
+# Install NumPy >= 1.24 in your environment before going offline.
+sha256sum -c SHA256SUMS && python -m pip install --no-index --find-links . qector-mega==${MEGA_VERSION}`;
 
-const SMOKE_CODE = `python - <<'PY'
-import numpy as np
+const SMOKE_CODE = `import numpy as np
 import qector_mega as qm
 
 print("Version:", qm.__version__)
@@ -43,10 +44,9 @@ for row, qs in enumerate(checks):
 syndrome = np.array([0, 1, 0, 0], dtype=np.uint8)
 corr = qm.SparseBlossomDecoder(checks, n_qubits=5).decode(syndrome)
 assert np.array_equal((H @ corr) % 2, syndrome)
-print("Faithful correction verified:", corr)
-PY`;
+print("Faithful correction verified:", corr)`;
 
-const LEGACY_V3_CODE = `# Legacy QECTOR Decoder v3 (${LEGACY_V3_VERSION}, archived — 18 wheels, Python 3.9–3.14)
+const LEGACY_V3_CODE = `# Legacy QECTOR Decoder v3 (${LEGACY_V3_VERSION}, archived · 18 wheels, Python 3.9–3.14)
 pip install ${LEGACY_V3_INSTALL_SPEC}`;
 
 export default function Installer() {
@@ -67,8 +67,10 @@ export default function Installer() {
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
             QECTOR Mega v{MEGA_VERSION} ships exclusively as {MEGA_WHEELS_COUNT} prebuilt Rust/Python binary wheels
-            (Python {MEGA_PYTHON_RANGE}, NumPy &gt;= 1.24) on PyPI and GitHub Releases—no source tarball or local Rust
-            compilation required.
+            (NumPy &gt;= 1.24) on PyPI and GitHub Releases, no source tarball or local Rust
+            compilation required. Linux x86_64 needs glibc 2.35+ and CPython {MEGA_PYTHON_RANGE}.
+            Windows x64 and macOS 11+ on Apple silicon use CPython 3.9+ via abi3. These portable builds
+            omit CUDA, OpenCL, FPGA and MLIR. The December 13 manual predates both builds and the PyPI release.
           </p>
           <div className="flex flex-wrap gap-3">
             <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
@@ -91,7 +93,7 @@ export default function Installer() {
         <div className="max-w-5xl mx-auto space-y-10">
           {/* Step 1 */}
           <div className="card-surface">
-            <h2 className="text-2xl font-bold text-slate-100 mb-3">1. Install via PyPI</h2>
+            <h2 className="text-2xl font-bold text-slate-100 mb-3">Install via PyPI</h2>
             <p className="text-sm text-slate-300 mb-4">
               Install directly into a standard CPython ({MEGA_PYTHON_RANGE}) virtual environment. Note that there is no
               CLI console script in <code className="text-cyan-200">qector_mega</code>; all decoders, Sinter plugins,
@@ -103,7 +105,7 @@ export default function Installer() {
           {/* Step 2: SHA256SUMS & 7 Wheels */}
           <div className="card-surface">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h2 className="text-2xl font-bold text-slate-100">2. Verify Release Wheels &amp; SHA256SUMS</h2>
+              <h2 className="text-2xl font-bold text-slate-100">Alternative · Verify GitHub wheels first</h2>
               <span className="badge-v5">7 / 7 SHA-256 Verified</span>
             </div>
             <p className="text-sm text-slate-300 mb-4">
@@ -114,8 +116,11 @@ export default function Installer() {
               </a>{' '}
               and check every digest before installing:
             </p>
+            <WheelCheck />
             <CodeBlock code={VERIFY_WHEELS_CODE} language="bash" filename="verify_sha256.sh" />
 
+            <p className="mt-4 text-sm text-slate-300">On Windows, compare the PowerShell output with the Windows row below before installing.</p>
+            <CodeBlock code="Get-FileHash .\qector_mega-5.0.0-cp39-abi3-win_amd64.whl -Algorithm SHA256" language="powershell" filename="verify.ps1" />
             <div className="overflow-x-auto mt-6" tabIndex={0} role="region" aria-label="QECTOR Mega v5.0.0 wheel SHA256SUMS table">
               <table className="w-full text-xs text-left">
                 <thead>
@@ -145,12 +150,12 @@ export default function Installer() {
 
           {/* Step 3: Smoke test */}
           <div className="card-surface">
-            <h2 className="text-2xl font-bold text-slate-100 mb-3">3. Run Local Faithfulness Smoke Check</h2>
+            <h2 className="text-2xl font-bold text-slate-100 mb-3">Check your installation</h2>
             <p className="text-sm text-slate-300 mb-4">
               Confirm the native Rust extension loads, inspect offline licence state, and verify{' '}
               <code className="text-cyan-200">H·c = s (mod 2)</code> on a local check matrix:
             </p>
-            <CodeBlock code={SMOKE_CODE} language="bash" filename="smoke_check.sh" />
+            <CodeBlock code={SMOKE_CODE} language="python" filename="smoke_check.py" />
             <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-300">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-emerald-400" aria-hidden="true" />
@@ -161,12 +166,6 @@ export default function Installer() {
                 Offline QM4 activation via ~/.config/qector/license.key
               </span>
             </div>
-          </div>
-
-          {/* Interactive preview */}
-          <div>
-            <h2 className="text-xl font-bold text-slate-100 mb-3">Interactive Command Preview</h2>
-            <TerminalEmulator />
           </div>
 
           {/* Legacy v3 Collapsible Section */}
@@ -180,7 +179,7 @@ export default function Installer() {
             </summary>
             <div className="mt-4 pt-4 border-t border-slate-800 space-y-3 text-sm text-slate-300">
               <p>
-                Only needed if maintaining an existing legacy v3 pipeline, Workbench v1.0.7, or Claude Plugin v2.0.1.
+                Only needed if maintaining an existing legacy v3 pipeline, Workbench v1.0.7, or Claude Plugin v2.0.2.
                 New projects should install <code className="text-cyan-200">{MEGA_INSTALL_SPEC}</code>.
               </p>
               <CodeBlock code={LEGACY_V3_CODE} language="bash" filename="legacy_v3.sh" />

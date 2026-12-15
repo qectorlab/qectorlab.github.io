@@ -19,7 +19,8 @@ export default function Status() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((data: { info?: { version?: string } }) => {
         if (!active) return;
-        const ver = data?.info?.version ?? MEGA_VERSION;
+        const ver = data?.info?.version;
+        if (!ver) throw new Error('Missing version');
         setPypi({ status: 'ok', detail: `Published on PyPI (latest: v${ver})` });
       })
       .catch(() => {
@@ -31,6 +32,10 @@ export default function Status() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((data: { version?: string; package?: string }) => {
         if (!active) return;
+        if (data.package !== 'qector-mega' || data.version !== MEGA_VERSION) {
+          setHealth({ status: 'degraded', detail: 'Release metadata does not match this site build.' });
+          return;
+        }
         setHealth({ status: 'ok', detail: `${data.package ?? 'qector-mega'} v${data.version ?? MEGA_VERSION} metadata OK` });
       })
       .catch(() => {
@@ -64,7 +69,7 @@ export default function Status() {
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed">
             Installed <code className="font-mono text-cyan-200">qector_mega v{MEGA_VERSION}</code> wheels never depend
-            on any external service—decoding and Ed25519 <code className="font-mono text-gold-300">QM4..</code>{' '}
+            on any external service, decoding and Ed25519 <code className="font-mono text-gold-300">QM4..</code>{' '}
             verification run 100% offline.
           </p>
         </div>

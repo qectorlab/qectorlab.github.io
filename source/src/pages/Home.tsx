@@ -1,26 +1,21 @@
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
+import ReleaseHero from '../components/ReleaseHero';
 import SectionHeader from '../components/SectionHeader';
 import CodeBlock from '../components/CodeBlock';
 import CopyTextButton from '../components/CopyEmailButton';
 import {
   MEGA_EVIDENCE_METRICS,
-  MEGA_INSTALL_SPEC,
   MEGA_LINKS,
-  MEGA_RELEASE_DATE,
   MEGA_VERSION,
-  MEGA_WHEELS_COUNT,
   MEGA_ZENODO_RECORDS,
 } from '../lib/releases';
 import {
   ArrowRight,
   CheckCircle2,
   Cpu,
-  Download,
   ExternalLink,
-  FileText,
   Layers,
   Lock,
   Mail,
@@ -31,20 +26,7 @@ import {
 
 const QECSimulator = lazy(() => import('../components/QECSimulator'));
 
-const QUICKSTART_CODE = `pip install ${MEGA_INSTALL_SPEC}
-
-python - <<'PY'
-import numpy as np
-import qector_mega as qm
-
-# Rotated surface code d=5 via Stim DEM or parity-check matrix
-checks = [[0, 1], [1, 2], [2, 3], [3, 4]]
-syndrome = np.array([0, 1, 0, 0], dtype=np.uint8)
-
-dec = qm.SparseBlossomDecoder(checks, n_qubits=5)
-correction = dec.decode(syndrome)  # type-enforced H·c = s (mod 2)
-print("v" + qm.__version__, "correction:", correction, "info:", qm.license_info())
-PY`;
+import QUICKSTART_CODE from '../content/tutorial/step2.py?raw';
 
 const CAPABILITY_HIGHLIGHTS = [
   {
@@ -65,7 +47,7 @@ const CAPABILITY_HIGHLIGHTS = [
     icon: Layers,
     tag: 'qLDPC & Hypergraphs',
     title: 'Overflow-Free BP-OSD & BP-LSD',
-    desc: 'Beats ldpc 2.4.1 in 12/12 paired comparisons on the [[144,12,12]] Gross code (independently reproduced 12/12) via tabulated φ(x) = -ln tanh(x/2) that eliminates binary64 tanh overflow.',
+    desc: 'Beats ldpc 2.4.1 in 12/12 paired comparisons on the [[144,12,12]] Gross code (repeated in a second run 12/12) via tabulated φ(x) = -ln tanh(x/2) that eliminates binary64 tanh overflow.',
     proof: '12/12 paired wins · z = -3.30 to -8.00',
   },
   {
@@ -82,7 +64,7 @@ export default function Home() {
     <>
       <SEO
         title={`QECTOR Mega v${MEGA_VERSION} · Verified Quantum Error Correction for Python`}
-        description="QECTOR Mega v5.0.0 — Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing."
+        description="QECTOR Mega v5.0.0 · Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing."
         alternates={[
           { lang: 'en', href: 'https://qector.store/' },
           { lang: 'fr', href: 'https://qector.store/fr/' },
@@ -91,119 +73,10 @@ export default function Home() {
       />
 
       {/* Hero */}
-      <section className="relative min-h-[88vh] flex items-center overflow-hidden pt-10 pb-20 md:py-24">
-        <picture className="absolute inset-0 w-full h-full pointer-events-none select-none">
-          <source
-            type="image/avif"
-            srcSet="/images/hero-bg-640.avif 640w, /images/hero-bg-1200.avif 1200w"
-            sizes="100vw"
-          />
-          <source
-            type="image/webp"
-            srcSet="/images/hero-bg-640.webp 640w, /images/hero-bg.webp 1200w"
-            sizes="100vw"
-          />
-          <img
-            src="/images/hero-bg.png"
-            alt=""
-            aria-hidden="true"
-            width={1200}
-            height={675}
-            fetchPriority="high"
-            className="w-full h-full object-cover object-right opacity-85"
-          />
-        </picture>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#020617] via-[#020617]/88 to-[#020617]/35 pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-void to-transparent pointer-events-none" />
-
-        <div className="relative z-10 max-w-7xl mx-auto w-full section-padding">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2.5 mb-6">
-              <span className="eyebrow-pill">
-                <span className="w-2 h-2 rounded-full bg-cyan-300 animate-pulse-dot" aria-hidden="true" />
-                QECTOR Mega v{MEGA_VERSION} · Released {MEGA_RELEASE_DATE}
-              </span>
-              <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-mono text-slate-300 bg-slate-900/80 border border-slate-700/80">
-                7 Prebuilt Wheels · Linux · Windows · macOS
-              </span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] mb-6 text-slate-50">
-              <NeuralReveal
-                text="Quantum Error Correction."
-                triggerOnView={false}
-                className="block text-slate-50"
-              />
-              <span className="text-gradient-cyan block mt-1">
-                Verified in Rust. Ready for Scale.
-              </span>
-            </h1>
-
-            <p className="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl mb-8">
-              <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> is a ~272,000-line Rust QEC
-              decoding engine for Python ({MEGA_WHEELS_COUNT} closed-source binary wheels, 65 classes, 83 functions,
-              32-symbol frozen C ABI). Every returned correction is checked against{' '}
-              <code className="font-mono text-cyan-200 text-[0.95em]">H·c = s (mod 2)</code> inside the Rust type
-              system, backed by a 78-page verification report and five Zenodo DOI deposits.
-            </p>
-
-            {/* Primary CTAs */}
-            <div className="flex flex-wrap items-center gap-3.5 mb-8">
-              <a
-                href={MEGA_LINKS.githubRelease}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-cyan text-sm sm:text-base"
-              >
-                <Download size={17} aria-hidden="true" />
-                Get v{MEGA_VERSION} Wheels
-              </a>
-              <a href={MEGA_LINKS.licensingMailto} className="btn-gold text-sm sm:text-base">
-                <Mail size={17} aria-hidden="true" />
-                Commercial Licensing
-              </a>
-              <a
-                href={MEGA_ZENODO_RECORDS[0].url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-outline text-sm sm:text-base"
-              >
-                <FileText size={17} aria-hidden="true" />
-                Zenodo White Paper
-              </a>
-            </div>
-
-            {/* Quick install + PyPI link bar */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <CopyTextButton
-                text={`pip install ${MEGA_INSTALL_SPEC}`}
-                className="bg-[#060e22]/90 border-cyan-300/30 text-cyan-200"
-              />
-              <a
-                href={MEGA_LINKS.pypiRelease}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-300 hover:text-cyan-200 px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800 transition-colors"
-              >
-                PyPI · qector-mega {MEGA_VERSION}
-                <ExternalLink size={12} aria-hidden="true" />
-              </a>
-              <a
-                href={MEGA_LINKS.githubDiscussion}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-300 hover:text-cyan-200 px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800 transition-colors"
-              >
-                Launch Discussion #1
-                <ExternalLink size={12} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ReleaseHero />
 
       {/* Verified Metrics Band */}
-      <section className="relative z-10 -mt-6 pb-16 section-padding" aria-labelledby="verified-metrics">
+      <section className="release-stats relative z-10 pb-16 section-padding" aria-labelledby="verified-metrics">
         <h2 id="verified-metrics" className="sr-only">
           Verified r6 Release Test Results
         </h2>
@@ -233,7 +106,7 @@ export default function Home() {
           <SectionHeader
             eyebrow="Architecture & Proof"
             heading="One Compiled Rust Core. Twelve Capabilities."
-            description="Built for quantum hardware teams, qLDPC researchers, and high-throughput fault-tolerance pipelines—with every claim bounded by our 78-page Release Test Results Report."
+            description="Built for quantum hardware teams, qLDPC researchers, and high-throughput fault-tolerance pipelines, with every claim bounded by our 78-page Release Test Results Report."
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-12">
@@ -276,7 +149,7 @@ export default function Home() {
                 (SparseBlossom, Blossom, Union-Find, BP-OSD &amp; BP-LSD orders 0–4, SoftOutput, DEM, Sinter, Qiskit).
                 Commercial <code className="font-mono text-gold-300">QM4..</code> tokens unlock higher-order qLDPC,
                 Belief-Matching, real-time streaming, CUDA/OpenCL GPU, vendor presets, native MCP/gRPC, FPGA host, and
-                the 32-symbol frozen C ABI—verified offline with zero network calls.
+                the 32-symbol frozen C ABI, verified offline with zero network calls.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link to="/decoder" className="btn-cyan text-sm">
@@ -354,7 +227,7 @@ export default function Home() {
                   Requires NumPy <code className="text-cyan-200">&gt;=1.24</code> with explicit{' '}
                   <code className="text-cyan-200">uint8</code> syndrome arrays (Python lists raise{' '}
                   <code className="text-cyan-200">TypeError</code>). All native failures raise typed subclasses of{' '}
-                  <code className="text-gold-300">NativeError(ValueError)</code> — never silent bad corrections.
+                  <code className="text-gold-300">NativeError(ValueError)</code> · never silent bad corrections.
                 </p>
               </div>
             </div>

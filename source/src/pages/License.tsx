@@ -73,8 +73,8 @@ export default function License() {
               </li>
               <li>
                 <strong className="text-slate-100">Community <code className="text-cyan-200">core</code> tier (no key):</strong>{' '}
-                35 classes and all 83 functions run locally without a licence key under the wheel{' '}
-                <code className="text-cyan-200">LICENSE</code> terms.
+                35 classes and all 83 functions run locally without a licence key. The bundled copyright notice grants no usage rights.
+                Contact the author for the terms that cover your intended use.
               </li>
               <li>
                 <strong className="text-slate-100">12 capability gates:</strong> Commercial use, higher-order qLDPC

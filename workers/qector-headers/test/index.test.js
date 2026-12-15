@@ -55,9 +55,9 @@ test("caches images for a day and keeps Stripe and Google hosts out of the page 
     assert.equal(og.headers.get("cache-control"), "public, max-age=86400, stale-while-revalidate=604800");
     const csp = response.headers.get("content-security-policy");
     assert.doesNotMatch(csp, /js\.stripe\.com|fonts\.googleapis\.com|fonts\.gstatic\.com/);
-    // Checkout and the billing portal are plain links and form targets.
-    assert.match(csp, /form-action 'self' https:\/\/buy\.stripe\.com https:\/\/checkout\.stripe\.com https:\/\/billing\.stripe\.com/);
-    assert.match(csp, /frame-src https:\/\/calendly\.com;/);
+    assert.doesNotMatch(csp, /stripe|calendly/);
+    assert.match(csp, /form-action 'none';/);
+    assert.match(csp, /frame-src 'none';/);
   } finally {
     globalThis.fetch = originalFetch;
   }

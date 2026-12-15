@@ -36,7 +36,7 @@ export const termsEn: LegalDoc = {
       id: 'licences',
       heading: '2. Software licences',
       bullets: [
-        '**QECTOR Mega v5.0.0 (`qector-mega`):** proprietary, closed-source compiled wheels (`SPDX: LicenseRef-Qector-Proprietary`). The `core` capability set (35 classes) runs without a key under the `LICENSE` bundled in each wheel. Commercial rights and gated capabilities require a direct licence via [admin@qector.store](mailto:admin@qector.store).',
+        '**QECTOR Mega v5.0.0 (`qector-mega`):** proprietary, closed-source compiled wheels (`SPDX: LicenseRef-Qector-Proprietary`). The `core` capability set (35 classes) runs without a key. The bundled `LICENSE` is a copyright notice. Contact the author for permission to use the software. Commercial rights and gated capabilities require a direct licence via [admin@qector.store](mailto:admin@qector.store).',
         '**Legacy QECTOR Decoder v3 (`qector-decoder-v3`):** archived v3 releases remain governed by PolyForm Noncommercial 1.0.0 (non-commercial) or their original Version 2026-11 commercial agreement.',
         'Third-party open-source crates listed in each wheel’s `THIRD_PARTY_NOTICES.txt` and CycloneDX SBOM remain governed by their respective licences.',
       ],
@@ -104,7 +104,7 @@ export const termsFr: LegalDoc = {
       id: 'licences',
       heading: '2. Licences du logiciel',
       bullets: [
-        '**QECTOR Mega v5.0.0 (`qector-mega`) :** roues binaires propriétaires à code fermé (`SPDX : LicenseRef-Qector-Proprietary`). Le socle `core` (35 classes) fonctionne sans clé selon le fichier `LICENSE` inclus. Les droits commerciaux et capacités avancées exigent une licence directe via [admin@qector.store](mailto:admin@qector.store).',
+        '**QECTOR Mega v5.0.0 (`qector-mega`) :** roues binaires propriétaires à code fermé (`SPDX : LicenseRef-Qector-Proprietary`). Le socle `core` (35 classes) fonctionne sans clé. Le fichier `LICENSE` contient un avis de droit d’auteur. Demandez les conditions d’utilisation à l’auteur. Les droits commerciaux et capacités avancées exigent une licence directe via [admin@qector.store](mailto:admin@qector.store).',
         '**Archive QECTOR Decoder v3 (`qector-decoder-v3`) :** les versions v3 archivées restent régies par PolyForm Noncommercial 1.0.0 ou leur contrat commercial d’origine (2026-11).',
         'Les bibliothèques open source listées dans `THIRD_PARTY_NOTICES.txt` et le SBOM CycloneDX de chaque roue restent régies par leurs licences respectives.',
       ],

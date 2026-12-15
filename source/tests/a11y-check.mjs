@@ -40,6 +40,7 @@ const routes = ['/', ...routeDirs(dist), '/__missing__'];
 const browser = await chromium.launch();
 const byRule = new Map();
 let pagesWithIssues = 0;
+let errors = 0;
 for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
   const context = await browser.newContext({ viewport });
   await context.route((url) => !url.href.startsWith(origin), (route) => route.abort());
@@ -47,14 +48,14 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
     const page = await context.newPage();
     try {
       await page.goto(`${origin}${route === '/' ? '/' : `${route}/`}`, { waitUntil: 'load', timeout: 30000 });
-      await page.waitForFunction(() => document.querySelector('#root footer') && !document.querySelector('[data-page-loader]'), null, { timeout: 8000 }).catch(() => {});
-      await page.waitForTimeout(600);
+      await page.waitForFunction(() => document.documentElement.dataset.appReady && document.querySelector('#root footer') && !document.querySelector('[data-page-loader]'), null, { timeout: 8000 }).catch(() => {});
+      await page.evaluate(() => document.fonts.ready);
       await page.evaluate(async () => {
         document.documentElement.style.scrollBehavior = 'auto';
-        for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+        for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise(requestAnimationFrame); }
         window.scrollTo(0, 0);
       });
-      await page.waitForTimeout(900);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
       await page.evaluate(axeSource);
       const violations = await page.evaluate(async () => {
         const result = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } });
@@ -69,6 +70,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         byRule.set(v.id, entry);
       }
     } catch (error) {
+      errors += 1;
       console.log(`  could not check ${route}: ${error.message.split('\n')[0]}`);
     }
     await page.close();
@@ -85,4 +87,4 @@ for (const [id, r] of rules) {
   console.log(`\n[${r.impact}] ${id}: ${r.help} — ${r.count} element(s) on ${r.pages.size} page view(s)`);
   for (const e of r.examples) console.log(`    ${e.page}: ${e.html}\n      ${e.summary}`);
 }
-process.exitCode = rules.some(([, r]) => r.impact === 'critical' || r.impact === 'serious') ? 1 : 0;
+process.exitCode = errors || rules.some(([, r]) => r.impact === 'critical' || r.impact === 'serious') ? 1 : 0;

@@ -46,7 +46,7 @@ export default function Commercial() {
           <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
             For quantum hardware vendors, national labs, and commercial platforms integrating{' '}
             <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> across production clusters, hosted
-            APIs, or embedded C ABI control stacks—licensed directly with offline <code className="text-gold-300">QM4..</code>{' '}
+            APIs, or embedded C ABI control stacks, licensed directly with offline <code className="text-gold-300">QM4..</code>{' '}
             Ed25519 verification and zero telemetry.
           </p>
           <div className="flex flex-wrap items-center gap-3">

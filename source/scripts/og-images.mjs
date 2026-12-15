@@ -15,7 +15,7 @@ const dist = join(root, 'dist');
 const out = join(root, 'public', 'og');
 mkdirSync(out, { recursive: true });
 const logo = `data:image/png;base64,${readFileSync(join(root, 'public/images/logo.png')).toString('base64')}`;
-const heroBg = `data:image/webp;base64,${readFileSync(join(root, 'public/images/hero-bg.webp')).toString('base64')}`;
+const heroBg = `data:image/webp;base64,${readFileSync(join(root, 'public/images/lattice.webp')).toString('base64')}`;
 const inter = `data:font/woff2;base64,${readFileSync(join(root, 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).toString('base64')}`;
 
 export function slugFor(route) {
@@ -48,15 +48,15 @@ function card(title, description, label) {
   @font-face{font-family:"Inter Variable";font-weight:100 900;src:url(${inter}) format("woff2-variations")}
   *{box-sizing:border-box;margin:0}
   body{width:1200px;height:630px;font-family:"Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;color:#f1f5f9;
-    background:linear-gradient(95deg,rgba(2,6,23,.97) 0%,rgba(2,6,23,.86) 58%,rgba(2,6,23,.42) 100%),url(${heroBg}) right center/cover no-repeat,#020617;
+    background:url(${heroBg}) right 12px center/448px no-repeat,#050a12;background-blend-mode:screen;
     padding:60px 72px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
-  .top{display:flex;align-items:center;gap:18px;font-size:24px;font-weight:700;color:#67e8f9;letter-spacing:.02em}
+  .top{display:flex;align-items:center;gap:18px;font-size:24px;font-weight:700;color:#62f2d0;letter-spacing:.02em}
   .top img{width:62px;height:62px;border-radius:14px;border:1px solid rgba(103,232,249,.35)}
-  h1{font-size:${title.length > 56 ? 50 : 60}px;line-height:1.08;font-weight:800;letter-spacing:-.025em;max-width:960px;color:#f8fafc}
-  p{margin-top:20px;font-size:25px;line-height:1.42;color:#cbd5e1;max-width:920px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  h1{font-size:${title.length > 75 ? 38 : title.length > 48 ? 44 : 56}px;line-height:1.08;font-weight:800;letter-spacing:-.025em;max-width:675px;text-wrap:balance;color:#f8fafc}
+  p{margin-top:20px;font-size:22px;line-height:1.42;color:#cbd5e1;max-width:660px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .foot{display:flex;justify-content:space-between;align-items:center;font-size:22px;color:#94a3b8;border-top:1px solid rgba(148,163,184,.18);padding-top:22px}
-  .foot strong{color:#67e8f9;font-weight:700}
-  .bar{height:6px;width:190px;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#34d399,#fbbf24)}
+  .foot strong{color:#62f2d0;font-weight:700}
+  .bar{height:6px;width:190px;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#34d399,#60a5fa)}
   </style></head><body>
   <div class="top"><img src="${logo}" alt="">${esc(label)}</div>
   <div><h1>${esc(title)}</h1><p>${esc(description)}</p></div>

@@ -22,7 +22,7 @@ export default function CopyTextButton({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback ignored in restricted contexts
+      window.prompt(copiedLabel === 'Copié' ? 'Copier le texte' : 'Copy this text', text);
     }
   };
 

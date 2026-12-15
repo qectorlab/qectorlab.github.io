@@ -62,7 +62,7 @@ export const privacyEn: LegalDoc = {
           ['[Cloudflare](https://www.cloudflare.com/privacypolicy/)', 'Edge security headers, cookieless Web Analytics, and legacy v3 licence records; global network / United States.'],
           ['[GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)', 'Static website hosting (GitHub Pages) and release distribution; United States.'],
           ['[Google](https://policies.google.com/privacy)', 'Direct licensing and support e-mail; United States.'],
-          ['[Calendly](https://calendly.com/privacy)', 'Optional call scheduling on the Contact and Founder pages (loaded lazily on scroll); United States.'],
+          ['[Calendly](https://calendly.com/privacy)', 'Optional call scheduling on the Contact and Founder pages (external link); United States.'],
           ['[Stripe](https://stripe.com/privacy)', 'Historical billing records and invoicing where applicable; United States and Ireland.'],
         ],
       },
@@ -71,7 +71,7 @@ export const privacyEn: LegalDoc = {
       id: 'cookies',
       heading: '5. Cookies and external requests',
       paras: [
-        'qector.store sets no first-party cookies and loads no third-party ad or payment scripts. Fonts are self-hosted on qector.store. The Calendly widget is loaded only when scrolled into view on the Contact and Founder pages. The footer and Status page query `pypi.org` for the latest `qector-mega` release metadata.',
+        'qector.store sets no first-party cookies and loads no third-party ad or payment scripts. Fonts are self-hosted on qector.store. Calendly opens only when you follow a booking link. The Status page queries `pypi.org` for the latest `qector-mega` release metadata.',
       ],
     },
     {
@@ -149,7 +149,7 @@ export const privacyFr: LegalDoc = {
           ['[Cloudflare](https://www.cloudflare.com/fr-fr/privacypolicy/)', 'En-têtes de sécurité, Web Analytics sans témoin et dossiers archivés v3; réseau mondial / États-Unis.'],
           ['[GitHub](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement)', 'Hébergement statique (GitHub Pages) et distribution des versions; États-Unis.'],
           ['[Google](https://policies.google.com/privacy?hl=fr)', 'Courriels de licence directe et de support; États-Unis.'],
-          ['[Calendly](https://calendly.com/privacy)', 'Prise de rendez-vous optionnelle sur Contact et Fondateur (chargée au défilement); États-Unis.'],
+          ['[Calendly](https://calendly.com/privacy)', 'Prise de rendez-vous optionnelle sur Contact et Fondateur (lien externe); États-Unis.'],
           ['[Stripe](https://stripe.com/fr-ca/privacy)', 'Archives de facturation et factures émises le cas échéant; États-Unis et Irlande.'],
         ],
       },
@@ -158,7 +158,7 @@ export const privacyFr: LegalDoc = {
       id: 'cookies',
       heading: '5. Témoins et requêtes externes',
       paras: [
-        'qector.store ne dépose aucun témoin propriétaire et ne charge aucun script publicitaire ni script de paiement. Les polices sont auto-hébergées. Calendly n’est chargé qu’à l’approche du module sur Contact et Fondateur. Le pied de page et la page Statut interrogent `pypi.org` pour la dernière version de `qector-mega`.',
+        'qector.store ne dépose aucun témoin propriétaire et ne charge aucun script publicitaire ni script de paiement. Les polices sont auto-hébergées. Calendly s’ouvre uniquement si vous suivez le lien de réservation. La page Statut interroge `pypi.org` pour la dernière version de `qector-mega`.',
       ],
     },
     {

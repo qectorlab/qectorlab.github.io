@@ -23,7 +23,7 @@ const OG_LOCALE: Record<string, string> = { en: 'en_US', fr: 'fr_FR' };
 
 export function SEO({
   title = 'QECTOR Mega v5.0.0 · Verified Quantum Error Correction for Python',
-  description = 'QECTOR Mega v5.0.0 — Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing.',
+  description = 'QECTOR Mega v5.0.0 · Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing.',
   ogImage,
   noindex = false,
   lang = 'en',

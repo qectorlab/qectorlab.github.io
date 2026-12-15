@@ -1,18 +1,18 @@
-# QECTOR Mega v5.0.0 — Full Context
+# QECTOR Mega v5.0.0 · Full Context
 
 QECTOR Mega v5.0.0 (`qector-mega==5.0.0`, released 2026-12-15, `SPDX: LicenseRef-Qector-Proprietary`) is a ~272,000-line Rust quantum error correction decoding engine with PyO3 Python bindings (`import qector_mega`), 65 classes, 11 typed exceptions, 83 functions, 8 Sinter plugin decoders, a Qiskit adapter, a 13-tool native MCP stdio server, a native gRPC server, and a 32-symbol frozen C ABI.
 
 ## Distribution & SHA256SUMS (7 Prebuilt Wheels)
 
-1. `qector_mega-5.0.0-cp39-cp39-manylinux_2_35_x86_64.whl` — `e97ec900eac76f6f6bd31ddc319973ba3112a9d1a7631da12c005832a73d08cd` (`--features full`, 301-crate SBOM)
-2. `qector_mega-5.0.0-cp310-cp310-manylinux_2_35_x86_64.whl` — `319192f8655665eee4b32ba4ea65b1fde1cb3fd2c5b4d86bec985d85d3eac77c` (`--features full`, 301-crate SBOM)
-3. `qector_mega-5.0.0-cp311-cp311-manylinux_2_35_x86_64.whl` — `f08f1e99232cf17ddce5419b4a01211463613ba6084e0453ebc18b2f7252313e` (`--features full`, 301-crate SBOM)
-4. `qector_mega-5.0.0-cp312-cp312-manylinux_2_35_x86_64.whl` — `cfab54f0556e2805ad60223daa76aed13b8e852c04303980600aeaef090197af` (`--features full`, 301-crate SBOM)
-5. `qector_mega-5.0.0-cp313-cp313-manylinux_2_35_x86_64.whl` — `a1d7da7bdc1d9c91a78de619581a59f4393150757de3703c07450a18e2c2d3e8` (`--features full`, 301-crate SBOM)
-6. `qector_mega-5.0.0-cp39-abi3-macosx_11_0_arm64.whl` — `5dd8048a1625be6eee4244924acb6104fff8f93985b66f06381bd074d86b5a06` (`wheel_macos`, 203-crate SBOM)
-7. `qector_mega-5.0.0-cp39-abi3-win_amd64.whl` — `45ac70872bfd67fbe5a70a24bfe7e3d15b53638821617ef636a37ba9714d5ca0` (`wheel_windows`, 203-crate SBOM)
+1. `qector_mega-5.0.0-cp39-cp39-manylinux_2_35_x86_64.whl` · `e97ec900eac76f6f6bd31ddc319973ba3112a9d1a7631da12c005832a73d08cd` (`--features full`, 301-crate SBOM)
+2. `qector_mega-5.0.0-cp310-cp310-manylinux_2_35_x86_64.whl` · `319192f8655665eee4b32ba4ea65b1fde1cb3fd2c5b4d86bec985d85d3eac77c` (`--features full`, 301-crate SBOM)
+3. `qector_mega-5.0.0-cp311-cp311-manylinux_2_35_x86_64.whl` · `f08f1e99232cf17ddce5419b4a01211463613ba6084e0453ebc18b2f7252313e` (`--features full`, 301-crate SBOM)
+4. `qector_mega-5.0.0-cp312-cp312-manylinux_2_35_x86_64.whl` · `cfab54f0556e2805ad60223daa76aed13b8e852c04303980600aeaef090197af` (`--features full`, 301-crate SBOM)
+5. `qector_mega-5.0.0-cp313-cp313-manylinux_2_35_x86_64.whl` · `a1d7da7bdc1d9c91a78de619581a59f4393150757de3703c07450a18e2c2d3e8` (`--features full`, 301-crate SBOM)
+6. `qector_mega-5.0.0-cp39-abi3-macosx_11_0_arm64.whl` · `5dd8048a1625be6eee4244924acb6104fff8f93985b66f06381bd074d86b5a06` (`wheel_macos`, 203-crate SBOM)
+7. `qector_mega-5.0.0-cp39-abi3-win_amd64.whl` · `45ac70872bfd67fbe5a70a24bfe7e3d15b53638821617ef636a37ba9714d5ca0` (`wheel_windows`, 203-crate SBOM)
 
-Requires Python 3.9–3.13 and NumPy >= 1.24 (`uint8` arrays only; lists raise `TypeError`). Closed-source wheels only; no sdist.
+Linux requires CPython 3.9 to 3.13. Windows x64 and macOS arm64 require CPython 3.9+. All builds require NumPy >= 1.24 (`uint8` arrays only; lists raise `TypeError`). Closed-source wheels only; no sdist.
 
 ## Core Correctness & Error Contract
 

@@ -8,7 +8,7 @@ Tags: Sparse Blossom, PyMatching, correlated matching, soft output, streaming QE
 
 ## Abstract
 
-For graphlike surface codes under circuit-level noise, `PyMatching 2.4.0` is the community gold standard. In **QECTOR Mega v5.0.0**, `SparseBlossomDecoder`, `DemDecoder` (with correlated matching), `SoftOutputDecoder`, and `StreamingDecoder` were tested head-to-head against PyMatching 2.4.0 across distances $d=3$ through $d=99$ (up to 970,200 detectors). Here are the exact r6 results—both where QECTOR Mega leads and where PyMatching remains faster.
+For graphlike surface codes under circuit-level noise, `PyMatching 2.4.0` is the community gold standard. In **QECTOR Mega v5.0.0**, `SparseBlossomDecoder`, `DemDecoder` (with correlated matching), `SoftOutputDecoder`, and `StreamingDecoder` were tested head-to-head against PyMatching 2.4.0 across distances $d=3$ through $d=99$ (up to 970,200 detectors). Here are the exact r6 results, both where QECTOR Mega leads and where PyMatching remains faster.
 
 ## 1. Exact Matching Parity & Latency (`d=3..99`)
 

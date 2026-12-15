@@ -1,4 +1,4 @@
-QECTOR Mega v5.0.0 — proprietary Rust-core Python quantum error correction engine (7 prebuilt wheels, 65 classes, 83 functions, 32-symbol frozen C ABI, offline Ed25519 QM4 licensing).
+QECTOR Mega v5.0.0 · proprietary Rust-core Python quantum error correction engine (7 prebuilt wheels, 65 classes, 83 functions, 32-symbol frozen C ABI, offline Ed25519 QM4 licensing).
 
 Maintained by Guillaume Lessard / iD01t Productions (ORCID 0009-0000-3465-3753).
 

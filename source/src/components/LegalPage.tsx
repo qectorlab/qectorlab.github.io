@@ -11,7 +11,7 @@ function Inline({ text }: { text: string }) {
         if (t.kind === 'code') return <code key={i} className="font-mono text-[0.9em] text-cyan-200">{t.text}</code>;
         if (t.kind === 'link') {
           const href = t.href ?? '#';
-          if (href.startsWith('/')) return <Link key={i} to={href} className="text-cyan-300 hover:underline">{t.text}</Link>;
+          if (href.startsWith('/') && !href.endsWith('.txt')) return <Link key={i} to={href} className="text-cyan-300 hover:underline">{t.text}</Link>;
           const external = href.startsWith('http');
           return (
             <a key={i} href={href} className="text-cyan-300 hover:underline [overflow-wrap:anywhere]" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>

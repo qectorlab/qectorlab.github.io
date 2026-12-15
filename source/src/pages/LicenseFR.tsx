@@ -54,7 +54,7 @@ export default function LicenseFR() {
           <div className="card-surface space-y-3 text-sm text-slate-300">
             <h2 className="text-xl font-bold text-slate-100">Modèle QECTOR Mega v{MEGA_VERSION}</h2>
             <ul className="list-disc pl-5 space-y-2">
-              <li>Le socle <code className="text-cyan-200">core</code> (35 classes, 83 fonctions) fonctionne localement sans clé.</li>
+              <li>Le socle <code className="text-cyan-200">core</code> (35 classes, 83 fonctions) fonctionne localement sans clé. L’avis de droit d’auteur ne confère aucun droit d’utilisation. Demandez les conditions à l’auteur.</li>
               <li>Les 12 capacités commerciales et droits OEM/ABI C se déverrouillent hors ligne par jeton Ed25519 <code className="text-gold-300">QM4..</code> (<code className="text-cyan-200">~/.config/qector/license.key</code>).</li>
               <li>Aucune télémétrie, aucun serveur de licence, fonctionnement natif hors réseau (air-gapped).</li>
             </ul>

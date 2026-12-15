@@ -26,7 +26,7 @@ export default function ClaudePlugin() {
     <>
       <SEO
         title={`QECTOR Claude Plugin (v${CLAUDE_PLUGIN_RELEASE.version} · Targets Legacy v3) · QECTOR`}
-        description="Official QECTOR Claude Code and Claude Desktop plugin v2.0.1: air-gapped qector-secure MCP server (12 schema-validated tools), 28 skills, and 5 agents targeting qector-decoder-v3 1.0.1."
+        description="Official QECTOR Claude Code and Claude Desktop plugin v2.0.2: air-gapped qector-secure MCP server (12 schema-validated tools), 28 skills, and 5 agents targeting qector-decoder-v3 1.0.1."
       />
 
       <section className="pt-14 pb-12 md:py-20 section-padding">
@@ -94,7 +94,7 @@ export default function ClaudePlugin() {
               <ul className="space-y-2 text-xs text-slate-300">
                 {AGENTS.map(([file, desc]) => (
                   <li key={file} className="pb-2 border-b border-slate-800/70 last:border-0">
-                    <span className="font-mono text-cyan-200 font-semibold">{file}</span> — {desc}
+                    <span className="font-mono text-cyan-200 font-semibold">{file}</span> · {desc}
                   </li>
                 ))}
               </ul>

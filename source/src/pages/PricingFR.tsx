@@ -11,7 +11,7 @@ export default function PricingFR() {
   return (
     <>
       <SEO
-        title={`QECTOR Mega v${MEGA_VERSION} — Licences commerciales et accès`}
+        title={`QECTOR Mega v${MEGA_VERSION} · Licences commerciales et accès`}
         description="Licences commerciales et accès à QECTOR Mega v5.0.0 : roues binaires Rust/Python propriétaires pour Linux, Windows et macOS, jetons Ed25519 QM4 hors ligne. Contactez admin@qector.store."
         lang="fr"
         alternates={[
@@ -26,7 +26,7 @@ export default function PricingFR() {
           <span className="eyebrow-pill mb-6">Roues compilées propriétaires · Licences Ed25519 QM4 hors ligne</span>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] mb-6 text-slate-50">
             <NeuralReveal
-              text={`QECTOR Mega v${MEGA_VERSION} — Licences commerciales & Accès`}
+              text={`QECTOR Mega v${MEGA_VERSION} · Licences commerciales & Accès`}
               triggerOnView={false}
               className="text-slate-50"
             />
@@ -47,7 +47,7 @@ export default function PricingFR() {
           </div>
           <p className="text-xs text-slate-400">
             Adresse en texte clair : <code className="font-mono text-cyan-200 select-all">{MEGA_LINKS.email}</code> ·{' '}
-            <Link to="/pricing" hrefLang="en" className="text-cyan-300 hover:underline">
+            <Link to="/pricing" hrefLang="en" className="text-cyan-300 underline underline-offset-4">
               English version
             </Link>
           </p>
@@ -156,9 +156,9 @@ export default function PricingFR() {
           <strong className="text-slate-200">Avis d’archive (QECTOR Decoder v3) :</strong> Les licences payantes
           existantes de <code className="font-mono text-slate-300">qector-decoder-v3</code> demeurent régies par leurs
           conditions d’origine (archivées sur{' '}
-          <Link to="/fr/license" className="text-cyan-300 hover:underline">/fr/license/</Link> et{' '}
-          <Link to="/fr/license-agreement" className="text-cyan-300 hover:underline">/fr/license-agreement/</Link>).
-          Écrivez à <a href={MEGA_LINKS.mailto} className="text-cyan-300 hover:underline">admin@qector.store</a> pour
+          <Link to="/fr/license" className="text-cyan-300 underline underline-offset-4">/fr/license/</Link> et{' '}
+          <Link to="/fr/license-agreement" className="text-cyan-300 underline underline-offset-4">/fr/license-agreement/</Link>).
+          Écrivez à <a href={MEGA_LINKS.mailto} className="text-cyan-300 underline underline-offset-4">admin@qector.store</a> pour
           tout renouvellement, réémission ou migration vers QECTOR Mega v{MEGA_VERSION}.
         </div>
       </section>

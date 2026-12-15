@@ -33,13 +33,13 @@ export const licenseAgreementEn: LegalDoc = {
       id: 'tiers',
       heading: '2. Capability-based licensing & QM4 offline tokens',
       paras: [
-        'QECTOR Mega v5.0.0 uses capability-scoped offline Ed25519 tokens (`QM4..`) verified inside the compiled Rust core with zero network calls or telemetry. The `core` capability set (35 classes) operates without a key under the Community / evaluation terms bundled in the wheel `LICENSE` file.',
+        'QECTOR Mega v5.0.0 uses capability-scoped offline Ed25519 tokens (`QM4..`) verified inside the compiled Rust core with zero network calls or telemetry. The `core` capability set (35 classes) operates without a key. The bundled `LICENSE` is a copyright notice. Contact the author for permission to use the software.',
         'Unlocking commercial rights or additional capabilities (`qldpc_advanced`, `accuracy_plus`, `streaming_realtime`, `gpu`, `vendor_ionq`, `vendor_pasqal`, `ml`, `servers`, `fpga`, `commercial_use`, `c_abi_oem`) requires a written licence order or agreement issued directly through [admin@qector.store](mailto:admin@qector.store).',
       ],
       table: {
         head: ['Tier', 'Scope'],
         rows: [
-          ['Community', 'Local access to the `core` capability set (35 classes, 83 functions) under the wheel `LICENSE` terms; no licence key required.'],
+          ['Community', 'Local access to the `core` capability set (35 classes, 83 functions) without a key. Usage rights depend on your agreement.'],
           ['Evaluation / Academic', 'Time-bounded `QM4..` capability tokens for university labs, public research institutes, and hardware team evaluations.'],
           ['Pro / Team', 'Internal commercial R&D and production deployment with scoped capability grants and direct engineering support.'],
           ['Enterprise / OEM', 'Custom written agreement covering SaaS/hosted APIs, redistribution, hardware bundling, 32-symbol frozen C ABI linking, and SLAs.'],
@@ -86,6 +86,7 @@ export const licenseAgreementEn: LegalDoc = {
       id: 'legacy-v3',
       heading: '7. Legacy QECTOR Decoder v3 Archive (Version 2026-11)',
       paras: [
+        '[Read the original November 2026 agreement](/docs/v3-2026-11-en.txt) · [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)',
         '**Archived reference for existing v3 licensees only.** Self-serve Stripe checkout and fixed v3 tier pricing have been retired with the release of QECTOR Mega v5.0.0.',
         'Existing paid `qector-decoder-v3` (1.0.x) licences purchased under Version 2026-11 (effective 6 November 2026) remain valid for their paid term (or perpetual for 1.x releases in the case of legacy Pro Perpetual licences) under the original agreement in force on the date of purchase. Non-commercial use of archived `qector-decoder-v3` remains governed by PolyForm Noncommercial 1.0.0.',
         'For legacy v3 renewals, subscription cancellations, token reissues, or migration credit toward QECTOR Mega v5.0.0, email [admin@qector.store](mailto:admin@qector.store) with your receipt reference.',
@@ -120,13 +121,13 @@ export const licenseAgreementFr: LegalDoc = {
       id: 'tiers',
       heading: '2. Licences par capacités et jetons QM4 hors ligne',
       paras: [
-        'QECTOR Mega v5.0.0 utilise des jetons Ed25519 hors ligne (`QM4..`) vérifiés dans le noyau Rust sans appel réseau ni télémétrie. Le socle `core` (35 classes) fonctionne sans clé selon le fichier `LICENSE` inclus dans chaque roue.',
+        'QECTOR Mega v5.0.0 utilise des jetons Ed25519 hors ligne (`QM4..`) vérifiés dans le noyau Rust sans appel réseau ni télémétrie. Le socle `core` (35 classes) fonctionne sans clé. Le fichier `LICENSE` contient un avis de droit d’auteur. Demandez les conditions d’utilisation à l’auteur.',
         'L’accès aux droits commerciaux ou aux capacités avancées (`qldpc_advanced`, `accuracy_plus`, `streaming_realtime`, `gpu`, `vendor_ionq`, `vendor_pasqal`, `ml`, `servers`, `fpga`, `commercial_use`, `c_abi_oem`) fait l’objet d’une licence directe via [admin@qector.store](mailto:admin@qector.store).',
       ],
       table: {
         head: ['Palier', 'Portée'],
         rows: [
-          ['Community', 'Accès local au socle `core` (35 classes, 83 fonctions) sans clé, selon les conditions `LICENSE` de la roue.'],
+          ['Community', 'Accès local au socle `core` (35 classes, 83 fonctions) sans clé. Les droits dépendent de votre contrat.'],
           ['Évaluation / Académique', 'Jetons `QM4..` temporaires pour laboratoires universitaires, centres publics et évaluations matérielles.'],
           ['Pro / Team', 'R&D commerciale interne et déploiement en production avec capacités ciblées et support direct.'],
           ['Entreprise / OEM', 'Contrat écrit sur mesure couvrant SaaS/API hébergée, redistribution, intégration matérielle, ABI C figée (32 symboles) et SLA.'],
@@ -173,6 +174,7 @@ export const licenseAgreementFr: LegalDoc = {
       id: 'legacy-v3',
       heading: '7. Archive QECTOR Decoder v3 (Version 2026-11)',
       paras: [
+        '[Lire le contrat original de novembre 2026](/docs/v3-2026-11-fr.txt) · [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)',
         '**Archive réservée aux licenciés v3 existants.** Le paiement libre-service Stripe et la grille tarifaire v3 ont été retirés avec QECTOR Mega v5.0.0.',
         'Les licences payantes `qector-decoder-v3` (1.0.x) achetées sous la version 2026-11 (6 novembre 2026) demeurent régies par les conditions en vigueur à la date d’achat. L’usage non commercial archivé de `qector-decoder-v3` reste régi par PolyForm Noncommercial 1.0.0.',
         'Pour tout renouvellement v3, réémission de jeton ou migration vers QECTOR Mega v5.0.0, écrivez à [admin@qector.store](mailto:admin@qector.store) avec votre référence.',

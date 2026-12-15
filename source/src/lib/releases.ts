@@ -34,6 +34,7 @@ export const MEGA_PYTHON_RANGE_FR = '3.9 à 3.13';
 export const MEGA_LICENSE_SPDX = 'LicenseRef-Qector-Proprietary';
 
 export const MEGA_LINKS = {
+  zenodoCommunity: 'https://zenodo.org/communities/id01t/',
   githubRepo: 'https://github.com/GuillaumeLessard/qector-mega',
   githubRelease: 'https://github.com/GuillaumeLessard/qector-mega/releases/tag/v5.0.0',
   githubDiscussion: 'https://github.com/GuillaumeLessard/qector-mega/discussions/1',
@@ -70,7 +71,7 @@ export const MEGA_ZENODO_RECORDS: ZenodoRecord[] = [
   {
     doi: '10.5281/zenodo.25176184',
     url: 'https://doi.org/10.5281/zenodo.25176184',
-    title: 'Release Test Results Report (v3)',
+    title: 'Release Test Results (revision 3)',
     scope: '78-page r6 verification report: 6.5M shots, 98 matching points, qLDPC Gross code, Tesla T4 f64 GPU parity',
     date: '2026-12-13',
     access: 'open',
@@ -88,16 +89,16 @@ export const MEGA_ZENODO_RECORDS: ZenodoRecord[] = [
   {
     doi: '10.5281/zenodo.25180612',
     url: 'https://doi.org/10.5281/zenodo.25180612',
-    title: 'Signed Provenance & SBOM Archive',
-    scope: 'Release provenance, CycloneDX SBOMs, SHA-256 manifests, and cryptographic build signatures',
+    title: 'Signed Linux Provenance & SBOM',
+    scope: 'Signed manifests, CycloneDX SBOMs and raw results for the five Linux r6 wheels only.',
     date: '2026-12-15',
     access: 'open',
   },
   {
     doi: '10.5281/zenodo.25227313',
     url: 'https://doi.org/10.5281/zenodo.25227313',
-    title: 'Supplemental Archive Deposit',
-    scope: 'Supplemental QECTOR Mega v5.0.0 verification and release archive deposit',
+    title: 'Python wheels for Linux, Windows and macOS',
+    scope: 'All seven release wheels and SHA256SUMS. The two portable CPU builds postdate the Linux signature.',
     date: '2026-12-15',
     access: 'open',
   },
@@ -157,7 +158,7 @@ export const MEGA_WHEELS: WheelArtifact[] = [
   {
     filename: 'qector_mega-5.0.0-cp39-abi3-macosx_11_0_arm64.whl',
     platform: 'macOS 11+ ARM64 (Apple Silicon)',
-    python: 'CPython 3.9–3.13+ (abi3)',
+    python: 'CPython 3.9+ (abi3)',
     abi: 'cp39-abi3',
     features: 'wheel_macos (CPU decoders, Sinter/Qiskit, MCP)',
     sha256: '5dd8048a1625be6eee4244924acb6104fff8f93985b66f06381bd074d86b5a06',
@@ -167,7 +168,7 @@ export const MEGA_WHEELS: WheelArtifact[] = [
   {
     filename: 'qector_mega-5.0.0-cp39-abi3-win_amd64.whl',
     platform: 'Windows x64 (amd64)',
-    python: 'CPython 3.9–3.13+ (abi3)',
+    python: 'CPython 3.9+ (abi3)',
     abi: 'cp39-abi3',
     features: 'wheel_windows (CPU decoders, Sinter/Qiskit, MCP)',
     sha256: '45ac70872bfd67fbe5a70a24bfe7e3d15b53638821617ef636a37ba9714d5ca0',
@@ -176,31 +177,31 @@ export const MEGA_WHEELS: WheelArtifact[] = [
   },
 ];
 
-// Measured verification highlights from r6 (e409dda) — Release Test Results v3 (DOI 10.5281/zenodo.25176184)
+// Measured verification highlights from r6 (e409dda) · Release Test Results v3 (DOI 10.5281/zenodo.25176184)
 export const MEGA_EVIDENCE_METRICS = [
   {
     label: 'Residual Faithfulness',
     value: '0 / 6.5M',
     sublabel: 'Unfaithful corrections across 658 decoder-matrix rows',
-    detail: 'Type-enforced in Rust (UnverifiedCorrection -> Correction); 37 typed refusals counted as failures.',
+    detail: 'The tests counted 37 typed refusals as failures.',
   },
   {
     label: 'Sparse Blossom vs PyMatching',
     value: '1.58×',
-    sublabel: 'Median single-shot latency reduction (1.08–8.94×)',
-    detail: '98/98 circuit-noise points (d=3..99, up to 970,200 detectors); 100% shot-for-shot LER parity.',
+    sublabel: 'Median single-shot speedup over PyMatching 2.4.0',
+    detail: 'Both decoders failed on the same shots at 98 test points, from distance 3 to 99.',
   },
   {
     label: 'qLDPC Gross Code [[144,12,12]]',
     value: '12 / 12',
     sublabel: 'Paired wins vs ldpc 2.4.1 (z = -3.30 to -8.00)',
-    detail: 'Tabulated φ(x) = -ln tanh(x/2) avoids binary64 tanh overflow (filed upstream as ldpc#126); independently reproduced 12/12.',
+    detail: 'A second run with fresh samples repeated all 12 wins.',
   },
   {
-    label: 'GPU f64 Bit-Parity (Tesla T4)',
+    label: 'Tesla T4 · f64 parity',
     value: '0 / 3.4M',
     sublabel: 'Discordant shots vs CPU f64 BP-OSD (r6)',
-    detail: '14/14 GPU checks pass; 110/110 licensed smoke tests; 3,027 Rust unit/proptest + 101 integration tests.',
+    detail: 'All 14 GPU checks passed on the Tesla T4. Other GPU models were outside the test scope.',
   },
 ] as const;
 
@@ -323,8 +324,8 @@ export const WORKBENCH_RELEASES = {
 } as const;
 
 export const CLAUDE_PLUGIN_RELEASE = {
-  version: '2.0.1',
-  releaseDate: '2026-11-06',
+  version: '2.0.2',
+  releaseDate: '2026-11-28',
   backend: 'qector-decoder-v3 1.0.1 (Legacy v3)',
   repoUrl: 'https://github.com/GuillaumeLessard/qector-claude-plugin',
   releasesUrl: 'https://github.com/GuillaumeLessard/qector-claude-plugin/releases',

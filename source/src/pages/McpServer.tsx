@@ -42,7 +42,7 @@ export default function McpServer() {
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
             <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> ships a native 13-tool Model Context
-            Protocol (MCP) stdio server across Linux, macOS, and Windows wheels—plus a native gRPC decode service in the
+            Protocol (MCP) stdio server across Linux, macOS, and Windows wheels, plus a native gRPC decode service in the
             Linux <code className="font-mono text-cyan-200">--features full</code> wheels.
           </p>
         </div>
@@ -56,7 +56,7 @@ export default function McpServer() {
               <h2 className="text-lg font-bold text-slate-100 mb-2">13 Native MCP Tools</h2>
               <p className="text-sm text-slate-300 leading-relaxed">
                 Compiled directly inside <code className="text-cyan-200">qector_mega</code> and launched with{' '}
-                <code className="text-cyan-200">run_mcp_server()</code> over local stdio JSON-RPC—zero data egress.
+                <code className="text-cyan-200">run_mcp_server()</code> over local stdio JSON-RPC, zero data egress.
               </p>
             </div>
             <div className="card-surface">
@@ -103,7 +103,7 @@ export default function McpServer() {
               <span className="badge-legacy">Targets Legacy v3</span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              The standalone <Link to="/claude-plugin" className="link-accent">Claude Plugin v2.0.1</Link> (12-tool
+              The standalone <Link to="/claude-plugin" className="link-accent">Claude Plugin v2.0.2</Link> (12-tool
               air-gapped <code className="text-slate-300">qector-secure</code> server) and{' '}
               <Link to="/workbench" className="link-accent">Workbench v1.0.7</Link> (85-tool desktop MCP server) target
               the archived <code className="text-slate-300">qector-decoder-v3</code> runtime.

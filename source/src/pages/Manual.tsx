@@ -13,7 +13,7 @@ const TYPED_ERRORS = [
   ['TimeoutError', 'Decode call exceeded its declared latency budget (omitted from __all__ to avoid shadowing builtins).'],
   ['ResourceExhaustedError', 'Workspace, memory, or iteration resource limit exceeded.'],
   ['DecodeError / SearchExhaustedError', 'Decoder refused the shot cleanly instead of emitting an unfaithful correction (37 typed refusals in 6.5M r6 shots).'],
-  ['UnreachableError', 'Syndrome lies outside the column space im(H) over GF(2) — algebraically impossible to satisfy.'],
+  ['UnreachableError', 'Syndrome lies outside the column space im(H) over GF(2) · algebraically impossible to satisfy.'],
   ['HardwareError', 'CUDA/OpenCL/FPGA device initialization or runtime fault.'],
   ['CancelledError / IonQError', 'Cancelled streaming/server job or IonQ preset-specific error.'],
 ];

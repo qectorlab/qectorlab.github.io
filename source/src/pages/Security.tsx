@@ -69,7 +69,7 @@ export default function Security() {
                 or inspect the full digest table on <Link to="/installer" className="link-accent">/installer/</Link>.
               </li>
               <li>
-                Inspect signed build provenance, CycloneDX SBOMs, and release signatures in{' '}
+                For the five Linux r6 wheels, inspect signed build provenance, CycloneDX SBOMs, and release signatures in{' '}
                 <a href={MEGA_ZENODO_RECORDS[3].url} target="_blank" rel="noopener noreferrer" className="link-accent font-mono text-xs">
                   doi:{MEGA_ZENODO_RECORDS[3].doi}
                 </a>
@@ -80,7 +80,7 @@ export default function Security() {
                 copyright and licence texts of all statically linked open-source Rust crates (301 Linux / 203 macOS &amp; Windows).
               </li>
               <li>
-                <code className="text-cyan-200">qector.store</code> enforces strict CSP (SHA-256 script hashes, zero
+                <code className="text-cyan-200">qector.store</code> uses a Content Security Policy (SHA-256 script hashes, zero
                 third-party ad/payment scripts, self-hosted fonts), HSTS preload, <code className="text-cyan-200">X-Frame-Options: DENY</code>,
                 and automated daily production header audits.
               </li>

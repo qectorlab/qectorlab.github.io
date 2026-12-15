@@ -60,7 +60,7 @@ const COMPANION_V3_DOCS = [
     to: '/claude-plugin',
     title: `QECTOR Claude Plugin (v${CLAUDE_PLUGIN_RELEASE.version})`,
     badge: 'Targets Legacy v3',
-    desc: 'Air-gapped qector-secure MCP server (12 tools), 28 domain skills, and 5 agents running on qector-decoder-v3 1.0.1.',
+    desc: 'Plugin v2.0.1 and v2.0.2 use qector-decoder-v3 1.0.1. The secure MCP server offers 12 tools by default.',
   },
   {
     to: '/workbench',
@@ -86,7 +86,7 @@ export default function Docs() {
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
             Everything required to install, verify, integrate, and audit{' '}
-            <code className="font-mono text-cyan-200">qector-mega {MEGA_VERSION}</code>—from quickstart snippets and
+            <code className="font-mono text-cyan-200">qector-mega {MEGA_VERSION}</code>, from quickstart snippets and
             the 159-symbol API index to the permanent Zenodo PDFs and CycloneDX SBOMs.
           </p>
         </div>
@@ -148,6 +148,11 @@ export default function Docs() {
           {/* External Resources */}
           <div className="card-surface">
             <h2 className="text-2xl font-bold text-slate-100 mb-4">External Resources &amp; Distribution</h2>
+            <p className="text-sm text-slate-300 mb-5">
+              The December 13 manual documents the original Linux builds. The December 15 release adds portable wheels for
+              Windows and Apple silicon. Find all five records in the <a className="link-accent" href={MEGA_LINKS.zenodoCommunity}>QECTOR Research Archive</a>
+              {' '}or <a className="link-accent" href="/release-links.csv" download>download the release links (CSV)</a>.
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
               <a
                 href={MEGA_LINKS.githubRepo}

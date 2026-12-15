@@ -158,7 +158,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     ],
     title: `QECTOR Mega v${MEGA_VERSION} · Verified Quantum Error Correction for Python`,
     description:
-      'QECTOR Mega v5.0.0 — Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing.',
+      'QECTOR Mega v5.0.0 · Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing.',
     heading: `QECTOR Mega v${MEGA_VERSION}`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION}`) +
@@ -178,7 +178,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     ],
     title: `QECTOR Mega v${MEGA_VERSION} · Décodage QEC vérifié pour Python`,
     description:
-      'QECTOR Mega v5.0.0 — Moteur Rust/Python de correction d’erreurs quantiques avec fidélité algébrique vérifiée (0/6,5 M), 65 classes, parité GPU f64 et licences Ed25519 QM4 hors ligne.',
+      'QECTOR Mega v5.0.0 · Moteur Rust/Python de correction d’erreurs quantiques avec fidélité algébrique vérifiée (0/6,5 M), 65 classes, parité GPU f64 et licences Ed25519 QM4 hors ligne.',
     heading: `QECTOR Mega v${MEGA_VERSION}`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION}`) +
@@ -221,12 +221,12 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       ['fr', 'https://qector.store/fr/pricing/'],
       ['x-default', 'https://qector.store/pricing/'],
     ],
-    title: `QECTOR Mega v${MEGA_VERSION} — Commercial Licensing & Access`,
+    title: `QECTOR Mega v${MEGA_VERSION} · Commercial Licensing & Access`,
     description:
       'QECTOR Mega v5.0.0 commercial licensing and access: proprietary closed-source compiled Rust/Python wheels for Linux, Windows, and macOS with offline Ed25519 QM4 tokens. Contact admin@qector.store.',
-    heading: `QECTOR Mega v${MEGA_VERSION} — Commercial Licensing & Access`,
+    heading: `QECTOR Mega v${MEGA_VERSION} · Commercial Licensing & Access`,
     body: page(
-      h1(`QECTOR Mega v${MEGA_VERSION} — Commercial Licensing & Access`) +
+      h1(`QECTOR Mega v${MEGA_VERSION} · Commercial Licensing & Access`) +
         p(
           'Proprietary, closed-source compiled Rust/Python wheels for Linux, Windows, and macOS with published SHA256SUMS and verification scripts. Commercial, academic, evaluation, and OEM licences are issued directly via admin@qector.store with offline Ed25519 QM4 tokens.',
         ) +
@@ -255,12 +255,12 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       ['fr', 'https://qector.store/fr/pricing/'],
       ['x-default', 'https://qector.store/pricing/'],
     ],
-    title: `QECTOR Mega v${MEGA_VERSION} — Licences commerciales et accès`,
+    title: `QECTOR Mega v${MEGA_VERSION} · Licences commerciales et accès`,
     description:
       'Licences commerciales et accès à QECTOR Mega v5.0.0 : roues binaires Rust/Python propriétaires pour Linux, Windows et macOS, jetons Ed25519 QM4 hors ligne. Contactez admin@qector.store.',
-    heading: `QECTOR Mega v${MEGA_VERSION} — Licences commerciales & Accès`,
+    heading: `QECTOR Mega v${MEGA_VERSION} · Licences commerciales & Accès`,
     body: page(
-      h1(`QECTOR Mega v${MEGA_VERSION} — Licences commerciales & Accès`) +
+      h1(`QECTOR Mega v${MEGA_VERSION} · Licences commerciales & Accès`) +
         p('Roues compilées propriétaires pour Linux, Windows et macOS. Toutes les licences commerciales, académiques et OEM sont délivrées directement via admin@qector.store.'),
     ),
     jsonLdExtra: [
@@ -335,7 +335,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     path: '/compare',
     title: `Compare QECTOR Mega v${MEGA_VERSION} vs PyMatching, ldpc & fusion-blossom`,
     description:
-      'Honest feature and r6 measured comparison of QECTOR Mega v5.0.0 against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom—including both verified speedups/accuracy wins and documented limitations.',
+      'Honest feature and r6 measured comparison of QECTOR Mega v5.0.0 against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom, including both verified speedups/accuracy wins and documented limitations.',
     heading: `How QECTOR Mega v${MEGA_VERSION} Compares`,
     body: page(h1(`How QECTOR Mega v${MEGA_VERSION} Compares`) + p('Candid r6 comparison against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom.')),
   },
@@ -464,9 +464,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     path: '/claude-plugin',
     title: `QECTOR Claude Plugin (v${CLAUDE_PLUGIN_RELEASE.version} · Targets Legacy v3) · QECTOR`,
     description:
-      'Official QECTOR Claude Code and Claude Desktop plugin v2.0.1: air-gapped qector-secure MCP server (12 schema-validated tools), 28 skills, and 5 agents targeting qector-decoder-v3 1.0.1.',
+      'Official QECTOR Claude Code and Claude Desktop plugin v2.0.2: air-gapped qector-secure MCP server (12 schema-validated tools), 28 skills, and 5 agents targeting qector-decoder-v3 1.0.1.',
     heading: 'QECTOR Claude Plugin',
-    body: page(h1('QECTOR Claude Plugin') + p('Claude Code & Desktop plugin v2.0.1 targeting legacy qector-decoder-v3 1.0.1.')),
+    body: page(h1('QECTOR Claude Plugin') + p('Claude Code & Desktop plugin v2.0.2 targeting legacy qector-decoder-v3 1.0.1.')),
   },
   {
     path: '/success',
@@ -480,7 +480,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     path: '/blog',
     title: 'QEC Field Notes · QECTOR Blog',
     description:
-      '24 technical field notes on QECTOR Mega v5.0.0, qLDPC Gross-code BP-OSD, f64 CUDA parity, Sparse Blossom, syndrome faithfulness, DEMs, and reproducible QEC engineering.',
+      '26 technical field notes on QECTOR Mega v5.0.0, qLDPC Gross-code BP-OSD, f64 CUDA parity, Sparse Blossom, syndrome faithfulness, DEMs, and reproducible QEC engineering.',
     heading: 'QEC Field Notes',
     body: page(h1('QEC Field Notes') + blogPosts.map((post) => `<a href="/blog/${post.id}">${post.title}</a>`).join('<br/>')),
     jsonLdExtra: [
@@ -488,7 +488,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
         '@type': 'Blog',
         name: 'QECTOR Blog',
         url: SITE_URL + '/blog/',
-        description: '24 technical field notes on QECTOR Mega v5.0.0 and QEC decoding engineering.',
+        description: '26 technical field notes on QECTOR Mega v5.0.0 and QEC decoding engineering.',
         blogPost: blogPosts.map((post) => ({
           '@type': 'BlogPosting',
           headline: post.title,

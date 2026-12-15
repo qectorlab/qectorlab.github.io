@@ -10,6 +10,26 @@ export interface BlogPost {
 }
 
 export const blogPosts: BlogPost[] = [
+  {
+    id: '26PairedDecoderBenchmarks',
+    filename: '26_paired_benchmarks.md',
+    title: 'How to compare two decoders on the same 2,000 shots',
+    description: 'Run plain and correlated matching on one Stim sample, count which shots change, and interpret a paired test.',
+    category: 'Mega v5.0.0',
+    date: '2026-12-15',
+    readTime: '7 min read',
+    release: 'v5.0.0',
+  },
+  {
+    id: '25SyndromeAudit',
+    filename: '25_syndrome_audit.md',
+    title: 'A decoder can satisfy every check and still lose the logical bit',
+    description: 'Enumerate all 32 error patterns of a repetition code and calculate the logical error probability under three noise levels.',
+    category: 'Mega v5.0.0',
+    date: '2026-12-15',
+    readTime: '7 min read',
+    release: 'v5.0.0',
+  },
   // ── QECTOR Mega v5.0.0 Release Notes & Deep Dives (Dec 2026) ──
   {
     id: '21QectorMegaV5Architecture',

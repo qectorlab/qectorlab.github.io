@@ -37,7 +37,7 @@ function applyRouteSeo(shell: string, route: PrerenderRoute, options: ShellOptio
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${escAttr(route.title)}</title>`)
 
   // The hero image is only on Home: do not make every other page download it.
-  if (route.path !== '/') html = html.replace(/\s*<link rel="preload" as="image"[^>]*hero-bg[^>]*>/, '')
+  if (!['/', '/fr'].includes(route.path)) html = html.replace(/\s*<link rel="preload" as="image"[^>]*lattice[^>]*>/, '')
   html = setTag(html, /(<meta name="description" content=")[^"]*(")/, route.description)
   if (route.noindex) {
     html = html.replace(/(<meta name="robots" content=")[^"]*(")/, '$1noindex, follow$2')

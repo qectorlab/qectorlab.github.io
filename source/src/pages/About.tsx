@@ -14,7 +14,7 @@ const TIMELINE = [
   {
     date: '2026-12-13',
     badge: 'r6 Proof',
-    title: '78-Page Release Test Results Report (v3) & GPU f64 Parity',
+    title: '78-Page Release Test Results Report (revision 3) & GPU f64 Parity',
     desc: 'Completed r6 (e409dda) verification across 6.5M decoded shots (0 unfaithful), 98/98 PyMatching parity points, 12/12 Gross-code qLDPC wins vs ldpc 2.4.1, and 0/3.4M Tesla T4 GPU/CPU f64 discordances.',
   },
   {
@@ -48,7 +48,7 @@ const PRINCIPLES = [
   },
   {
     title: 'Proprietary Wheels, Transparent Provenance',
-    desc: 'QECTOR Mega v5.0.0 is closed-source proprietary software (LicenseRef-Qector-Proprietary) distributed strictly as verified binary wheels—backed by public SHA256SUMS, CycloneDX SBOMs, and five permanent Zenodo DOIs.',
+    desc: 'QECTOR Mega v5.0.0 is closed-source proprietary software (LicenseRef-Qector-Proprietary) distributed strictly as verified binary wheels, backed by public SHA256SUMS, CycloneDX SBOMs, and five permanent Zenodo DOIs.',
   },
   {
     title: 'Offline-First & Zero Telemetry',
@@ -76,7 +76,7 @@ export default function About() {
               Guillaume Lessard
             </Link>{' '}
             (ORCID 0009-0000-3465-3753) under iD01t Productions. The project builds verified, high-throughput quantum
-            error correction decoding software in Rust and Python—culminating in{' '}
+            error correction decoding software in Rust and Python, culminating in{' '}
             <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> (released {MEGA_RELEASE_DATE}).
           </p>
         </div>

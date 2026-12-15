@@ -61,7 +61,7 @@ export default function Compare() {
     <>
       <SEO
         title={`Compare QECTOR Mega v${MEGA_VERSION} vs PyMatching, ldpc & fusion-blossom`}
-        description="Honest feature and r6 measured comparison of QECTOR Mega v5.0.0 against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom—including both verified speedups/accuracy wins and documented limitations."
+        description="Honest feature and r6 measured comparison of QECTOR Mega v5.0.0 against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom, including both verified speedups/accuracy wins and documented limitations."
       />
 
       <section className="pt-14 pb-12 md:py-20 section-padding">
@@ -72,12 +72,10 @@ export default function Compare() {
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
             PyMatching, <code className="font-mono text-cyan-200">ldpc</code>, and{' '}
-            <code className="font-mono text-cyan-200">fusion-blossom</code> are outstanding open-source decoders. Below
-            is a candid comparison grounded in our{' '}
+            <code className="font-mono text-cyan-200">fusion-blossom</code> are open-source decoders. The measurements below come from the{' '}
             <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent">
               78-page Release Test Results Report (DOI {MEGA_ZENODO_RECORDS[1].doi})
-            </a>
-            —including where PyMatching is still faster.
+            </a>. Check both build time and decode time when choosing a library.
           </p>
         </div>
       </section>

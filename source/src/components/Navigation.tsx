@@ -56,7 +56,7 @@ const companyItemsEn: DropdownItem[] = [
 
 export default function Navigation() {
   const location = useLocation();
-  const [isScrolled, setIsScrolled] = useState(false);
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -66,20 +66,16 @@ export default function Navigation() {
   const langSwitchTarget = isFrench ? (EN_PAIRS[normalizedPath] ?? '/') : (FR_PAIRS[normalizedPath] ?? '/fr');
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 18);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        navRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
         setOpenDropdown(null);
         setMobileOpen(false);
       }
     };
     const onClickOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setMobileOpen(false);
         setOpenDropdown(null);
       }
     };
@@ -106,8 +102,18 @@ export default function Navigation() {
     const isOpen = openDropdown === name;
     const anyActive = items.some((i) => isActive(i.to));
     return (
-      <div className="relative">
+      <div onBlur={e => {
+        if (isOpen && !e.currentTarget.contains(e.relatedTarget)) setOpenDropdown(null);
+      }}>
         <button
+          aria-controls={isOpen ? 'menu-' + name : undefined}
+          onKeyDown={e => {
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setOpenDropdown(name);
+              requestAnimationFrame(() => document.querySelector<HTMLElement>('#menu-' + name + ' a')?.focus());
+            }
+          }}
           type="button"
           onClick={() => toggleDropdown(name)}
           aria-expanded={isOpen}
@@ -127,7 +133,14 @@ export default function Navigation() {
         </button>
 
         {isOpen && (
-          <div className="absolute left-0 top-full mt-2 w-80 p-2 rounded-2xl bg-[#071024]/98 border border-slate-700/80 shadow-[0_24px_60px_rgba(2,6,23,0.92)] backdrop-blur-xl z-50">
+          <div id={'menu-' + name} className="desktop-panel"
+            onKeyDown={e => {
+              if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+              e.preventDefault();
+              const links = Array.from(e.currentTarget.querySelectorAll('a'));
+              const index = links.findIndex(link => link === document.activeElement);
+              links[(index + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length].focus();
+            }}>
             <ul className="space-y-1">
               {items.map((item) => (
                 <li key={item.to}>
@@ -166,49 +179,29 @@ export default function Navigation() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 px-4 pt-3 transition-all duration-300">
+    <header className="site-header fixed top-0 left-0 right-0 z-50 px-4 pt-3 transition-all duration-300">
       <nav
         ref={navRef}
         aria-label="Main"
-        className={`max-w-7xl mx-auto rounded-2xl transition-all duration-300 ${
-          isScrolled
-            ? 'glass-nav px-4 sm:px-6 py-2.5'
-            : 'bg-[#040a1a]/65 backdrop-blur-md border border-white/5 px-4 sm:px-6 py-3'
-        }`}
+        className="mx-auto relative"
       >
         <div className="flex items-center justify-between gap-4">
           {/* Brand */}
           <Link
             to={isFrench ? '/fr' : '/'}
             onClick={closeAll}
-            className="flex items-center gap-3 group shrink-0"
+            className="flex items-center gap-2 group shrink-0"
           >
-            <picture>
-              <source srcSet="/images/logo-80.webp 1x, /images/logo-160.webp 2x" type="image/webp" />
-              <img
-                src="/images/logo.png"
-                alt=""
-                aria-hidden="true"
-                width={36}
-                height={36}
-                className="w-9 h-9 rounded-lg object-cover ring-1 ring-cyan-300/20 group-hover:ring-cyan-300/50 transition-all"
-              />
-            </picture>
-            <div className="flex flex-col leading-none">
-              <span className="font-extrabold tracking-tight text-slate-100 text-base flex items-center gap-2">
-                QECTOR
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-300/15 text-cyan-200 border border-cyan-300/30">
-                  Mega v{MEGA_VERSION}
-                </span>
-              </span>
-              <span className="text-[11px] text-slate-400 mt-0.5 hidden md:inline">
-                {isFrench ? 'Décodage QEC vérifié' : 'Verified QEC Engine'}
-              </span>
-            </div>
+            <svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="#66f4d5" strokeWidth="3" aria-hidden="true">
+              <path d="M20 2 36 11V29L20 38 4 29V11Z"/>
+              <path d="M20 10 29 15V25L20 30 11 25V15ZM22 21 38 37"/>
+            </svg>
+            <span className="text-xl font-bold tracking-tight">QECTOR</span>
+            <span className="sr-only">Mega v{MEGA_VERSION}</span>
           </Link>
 
           {/* Desktop links */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="desktop-links hidden lg:flex items-center gap-1">
             {renderDropdown('platform', isFrench ? 'Plateforme' : 'Platform', platformItemsEn)}
             <Link
               to="/evidence"
@@ -221,7 +214,7 @@ export default function Navigation() {
             >
               {isFrench ? 'Preuves' : 'Evidence'}
             </Link>
-            {renderDropdown('docs', isFrench ? 'Documentation' : 'Docs', docsItemsEn)}
+            {renderDropdown('docs', 'Docs', docsItemsEn)}
             <Link
               to="/blog"
               onClick={closeAll}
@@ -256,14 +249,14 @@ export default function Navigation() {
               className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-cyan-200 border border-slate-700/80 hover:border-cyan-300/40 transition-colors"
             >
               {isFrench ? 'EN' : 'FR'}
-              <span className="sr-only">{isFrench ? ' — Switch to English' : ' — Passer en français'}</span>
+              <span className="sr-only">{isFrench ? ' · Switch to English' : ' · Passer en français'}</span>
             </Link>
             <a
               href={MEGA_LINKS.licensingMailto}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-300 to-teal-300 text-void hover:brightness-105 shadow-[0_0_20px_rgba(34,211,238,0.28)] transition-all"
             >
               <Mail size={14} aria-hidden="true" />
-              <span>{isFrench ? 'Demander une licence' : 'Licensing Inquiry'}</span>
+              <span>{isFrench ? 'Contact' : 'Contact'}</span>
             </a>
           </div>
 
@@ -294,7 +287,7 @@ export default function Navigation() {
         {mobileOpen && (
           <div
             id="mobile-menu"
-            className="lg:hidden mt-4 pt-4 border-t border-slate-800/90 space-y-5 pb-3 max-h-[78vh] overflow-y-auto"
+            className="lg:hidden mt-0 pt-4 border-t border-slate-800/90 space-y-5 pb-3 max-h-[78vh] overflow-y-auto"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

@@ -25,62 +25,6 @@ export default function Layout({ children }: LayoutProps) {
     if (hasNavigated.current) document.getElementById('main-content')?.focus();
     hasNavigated.current = true;
     
-    // Reveal-on-scroll for cards and article bodies, with no animation library.
-    //
-    // Content is visible by default. A block is hidden only after the observer
-    // has seen it and found it off screen ('reveal-pending'), and is shown the
-    // moment any part of it scrolls in ('revealed'; the CSS in index.css runs
-    // the transition). So a block the observer never hears about, or one too
-    // tall to ever be mostly on screen, is simply shown: nothing can be left
-    // invisible. (The earlier version hid every block by default and revealed
-    // it at 10% visibility. A blog article is taller than ten screens, and it
-    // was added to the page after the first scan, so it never appeared.)
-    if (typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const SELECTOR = '.card-surface, .prose';
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const el = entry.target;
-          if (entry.isIntersecting) {
-            el.classList.remove('reveal-pending');
-            el.classList.add('revealed');
-            revealObserver.unobserve(el);
-          } else if (!el.classList.contains('revealed')) {
-            el.classList.add('reveal-pending');
-          }
-        }
-      },
-      // Any visible part counts, once it is 10% of the viewport above the fold.
-      { threshold: 0, rootMargin: '0px 0px -10% 0px' },
-    );
-
-    const watch = (root: ParentNode) => {
-      const blocks: Element[] = [...root.querySelectorAll(SELECTOR)];
-      // querySelectorAll only returns descendants: an added node can itself be a block.
-      if (root instanceof Element && root.matches(SELECTOR)) blocks.push(root);
-      for (const el of blocks) {
-        if (!el.classList.contains('revealed')) revealObserver.observe(el);
-      }
-    };
-
-    // Lazy routes, Suspense and fetched content add blocks after the first scan.
-    const mutationObserver = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        mutation.addedNodes.forEach((node) => {
-          if (node instanceof Element) watch(node);
-        });
-      }
-    });
-    mutationObserver.observe(document.body, { childList: true, subtree: true });
-    watch(document);
-
-    return () => {
-      revealObserver.disconnect();
-      mutationObserver.disconnect();
-      // Nothing stays hidden once nothing is watching.
-      document.querySelectorAll('.reveal-pending').forEach((el) => el.classList.remove('reveal-pending'));
-    };
   }, [location.pathname, isFrench]);
 
   return (

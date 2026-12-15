@@ -134,16 +134,38 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         return false;
       }, control);
       if (!responded) issues.push('navigation menu does not respond to a click');
-      // Scroll like a reader: real steps with pauses (the site's smooth
-      // scrolling would otherwise animate past everything in one sweep).
+      if (route === '/' && viewport.width >= 1024) {
+        for (const menu of ['Platform', 'Docs', 'Company']) {
+          const trigger = page.getByRole('button', { name: menu, exact: true });
+          await trigger.click();
+          const panel = page.locator('.desktop-panel');
+          const bounds = await panel.boundingBox();
+          if (!bounds || bounds.x < 0 || bounds.y < 0 || bounds.x + bounds.width > viewport.width ||
+            bounds.y + bounds.height > viewport.height) issues.push(menu + ' panel clipped');
+          if (await panel.evaluate(el => getComputedStyle(el).backgroundColor.startsWith('rgba'))) {
+            issues.push(menu + ' background must be opaque');
+          }
+          await panel.locator('a').last().hover();
+          await page.keyboard.press('ArrowDown');
+          await panel.locator('a:focus').waitFor({timeout: 2000});
+          await page.keyboard.press('Escape');
+          if (await panel.count()) issues.push(menu + ' stays open on Escape');
+        }
+      }
+      if (route === '/blog') {
+        await page.getByRole('searchbox').fill('same 2,000 shots');
+        if (await page.locator('main h2').count() !== 1) issues.push('article search failed');
+        await page.getByRole('button', {name: 'Clear filters'}).click();
+      }
+      // No scroll-triggered reveals. Wait for layout and paint at each step.
       await page.evaluate(async () => {
+        await document.fonts.ready;
         document.documentElement.style.scrollBehavior = 'auto';
         for (let y = 0; y < document.body.scrollHeight; y += 350) {
           window.scrollTo(0, y);
-          await new Promise((r) => setTimeout(r, 110));
+          await new Promise(requestAnimationFrame);
         }
       });
-      await page.waitForTimeout(1600);
       // Reveal-on-scroll: a block may still be waiting off screen (on a slow
       // machine it can pass between two frames), which is harmless. What must
       // never happen is a block that stays invisible once it is on screen, so

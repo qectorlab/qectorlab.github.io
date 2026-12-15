@@ -85,6 +85,13 @@ function makeHeading(Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') {
 }
 
 const components: Partial<Components> = {
+  span: ({ node, ...props }) => {
+    // Display equations can overflow narrow screens. Keep them keyboard-scrollable.
+    const display = node?.properties.className;
+    return Array.isArray(display) && display.includes('katex-display')
+      ? <span {...props} tabIndex={0} />
+      : <span {...props} />;
+  },
   h1: makeHeading('h1'),
   h2: makeHeading('h2'),
   h3: makeHeading('h3'),

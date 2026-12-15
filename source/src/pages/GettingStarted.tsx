@@ -71,7 +71,7 @@ export default function GettingStarted() {
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed">
             Five runnable steps covering the Community <code className="font-mono text-cyan-200">core</code> workflow
-            in <code className="font-mono text-cyan-200">qector_mega {MEGA_VERSION}</code>—no licence key required.
+            in <code className="font-mono text-cyan-200">qector_mega {MEGA_VERSION}</code>, no licence key required.
             Requires Python 3.9–3.13 and NumPy &gt;= 1.24.
           </p>
         </div>

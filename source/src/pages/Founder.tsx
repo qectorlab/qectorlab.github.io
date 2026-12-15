@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
-import CalendlyWidget from '../components/CalendlyWidget';
 import { APP_CONFIG } from '../lib/config';
 import { MEGA_LINKS, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
 import { ExternalLink, Mail } from 'lucide-react';
@@ -32,7 +31,7 @@ export default function Founder() {
             </h1>
             <p className="text-lg text-slate-300 leading-relaxed mb-6">
               Founder of iD01t Productions (established 2012) and author of{' '}
-              <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong>—a ~272,000-line Rust and Python
+              <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong>, a ~272,000-line Rust and Python
               quantum error correction decoding engine with type-enforced residual faithfulness, f64 GPU parity,
               overflow-free qLDPC BP-OSD/LSD, and offline Ed25519 licensing.
             </p>
@@ -65,7 +64,7 @@ export default function Founder() {
               {MEGA_ZENODO_RECORDS.map((r) => (
                 <li key={r.doi} className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-slate-800/70 last:border-0">
                   <span>
-                    <strong className="text-slate-100">{r.title}</strong> ({r.date}) — {r.scope}
+                    <strong className="text-slate-100">{r.title}</strong> ({r.date}) · {r.scope}
                   </span>
                   <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-cyan-300 hover:underline shrink-0">
                     doi:{r.doi}
@@ -83,7 +82,7 @@ export default function Founder() {
             <p className="text-sm text-slate-400 mb-5">
               Speak directly with the author about QECTOR Mega v{MEGA_VERSION} evaluations, hardware integration, or C ABI OEM licensing.
             </p>
-            <CalendlyWidget url={APP_CONFIG.calendlyUrl} />
+            <a href={APP_CONFIG.calendlyUrl} className="btn-outline" rel="noreferrer">Open Calendly ↗</a>
           </div>
         </div>
       </section>

@@ -4,7 +4,7 @@ import NeuralReveal from '../components/NeuralReveal';
 import SectionHeader from '../components/SectionHeader';
 import CopyTextButton from '../components/CopyEmailButton';
 import CodeBlock from '../components/CodeBlock';
-import { CAPABILITY_GROUPS, INQUIRY_CHECKLIST, LICENSING, LICENSING_TIERS } from '../lib/pricing';
+import { CAPABILITY_GROUPS, INQUIRY_CHECKLIST, LICENSING } from '../lib/pricing';
 import { FAQ_ITEMS } from '../lib/faqData';
 import { MEGA_INSTALL_SPEC, MEGA_LINKS, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
 import { CheckCircle2, Download, ExternalLink, FileText, KeyRound, Mail, ShieldCheck } from 'lucide-react';
@@ -25,7 +25,7 @@ export default function Pricing() {
   return (
     <>
       <SEO
-        title={`QECTOR Mega v${MEGA_VERSION} — Commercial Licensing & Access`}
+        title={`QECTOR Mega v${MEGA_VERSION} · Commercial Licensing & Access`}
         description="QECTOR Mega v5.0.0 commercial licensing and access: proprietary closed-source compiled Rust/Python wheels for Linux, Windows, and macOS with offline Ed25519 QM4 tokens. Contact admin@qector.store."
         alternates={[
           { lang: 'en', href: 'https://qector.store/pricing/' },
@@ -42,7 +42,7 @@ export default function Pricing() {
           </span>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6 text-slate-50">
             <NeuralReveal
-              text={`QECTOR Mega v${MEGA_VERSION} — Commercial Licensing & Access`}
+              text={`QECTOR Mega v${MEGA_VERSION} · Commercial Licensing & Access`}
               triggerOnView={false}
               className="text-slate-50"
             />
@@ -63,7 +63,7 @@ export default function Pricing() {
           </div>
           <p className="text-xs text-slate-400">
             Plain-text address for teams without a configured mail client:{' '}
-            <code className="font-mono text-cyan-200 select-all">{MEGA_LINKS.email}</code> · Typical response: 1 business day.
+            <code className="font-mono text-cyan-200 select-all">{MEGA_LINKS.email}</code>
           </p>
         </div>
       </section>
@@ -152,54 +152,16 @@ export default function Pricing() {
               </div>
             </div>
             <p className="text-xs text-slate-400 mt-5 pt-4 border-t border-slate-800">
-              Provenance &amp; CycloneDX SBOM archive:{' '}
+              Linux provenance &amp; CycloneDX SBOM archive:{' '}
               <a
                 href={MEGA_ZENODO_RECORDS[3].url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-cyan-300 hover:underline"
+                className="font-mono text-cyan-300 underline underline-offset-4"
               >
                 doi:{MEGA_ZENODO_RECORDS[3].doi}
               </a>
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Licensing Tiers Overview (No self-serve prices) */}
-      <section className="section-band section-padding border-y border-slate-800/70 bg-[#050b1b]/60">
-        <div className="max-w-6xl mx-auto">
-          <SectionHeader
-            eyebrow="Licence Profiles"
-            heading="Four Licensing Tracks, One Compiled Binary"
-            description="Every installation uses the same verified wheel. Licensing is enforced strictly offline inside Rust via Ed25519 capability tokens — never by distance caps or remote servers."
-          />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {LICENSING_TIERS.map((tier) => (
-              <div key={tier.name} className="card-surface flex flex-col justify-between">
-                <div>
-                  <div className="text-xs font-mono uppercase tracking-wider text-cyan-300 mb-2">
-                    {tier.audience}
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-100 mb-2">{tier.name}</h3>
-                  <div className="text-xs font-mono text-gold-300 bg-gold-400/10 border border-gold-400/20 rounded-lg px-2.5 py-1.5 mb-3">
-                    {tier.capabilities}
-                  </div>
-                  <p className="text-sm text-slate-300 leading-relaxed">{tier.notes}</p>
-                </div>
-                <div className="mt-5 pt-4 border-t border-slate-800/80">
-                  {tier.name === 'Community' ? (
-                    <Link to="/installer" className="text-xs font-semibold text-cyan-300 hover:underline">
-                      Install v{MEGA_VERSION} wheels →
-                    </Link>
-                  ) : (
-                    <a href={MEGA_LINKS.licensingMailto} className="text-xs font-semibold text-gold-300 hover:underline">
-                      Request via admin@qector.store →
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
@@ -287,15 +249,15 @@ export default function Pricing() {
           <strong className="text-slate-200">Legacy Notice (QECTOR Decoder v3):</strong> Existing paid{' '}
           <code className="font-mono text-slate-300">qector-decoder-v3</code> licences remain governed by their original
           terms (archived on{' '}
-          <Link to="/license" className="text-cyan-300 hover:underline">
+          <Link to="/license" className="text-cyan-300 underline underline-offset-4">
             /license/
           </Link>{' '}
           and{' '}
-          <Link to="/license-agreement" className="text-cyan-300 hover:underline">
+          <Link to="/license-agreement" className="text-cyan-300 underline underline-offset-4">
             /license-agreement/
           </Link>
           ). Contact{' '}
-          <a href={MEGA_LINKS.mailto} className="text-cyan-300 hover:underline">
+          <a href={MEGA_LINKS.mailto} className="text-cyan-300 underline underline-offset-4">
             admin@qector.store
           </a>{' '}
           for renewals, token reissue, or migration to QECTOR Mega v{MEGA_VERSION}.

@@ -180,7 +180,7 @@ export default function Decoder() {
           <SectionHeader
             eyebrow="Decoder Families"
             heading="Verified Core, qLDPC, and GPU Decoders"
-            description="Every decoder returns a Correction only after clearing the internal Rust GF(2) residual gate — or raises a typed NativeError subclass."
+            description="Every decoder returns a Correction only after clearing the internal Rust GF(2) residual gate · or raises a typed NativeError subclass."
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">

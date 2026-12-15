@@ -17,6 +17,7 @@ interface FetchedState {
 export default function BlogPost() {
   const { id } = useParams<{ id: string }>();
   const post = blogPosts.find((p) => p.id === id);
+  const related = blogPosts.filter(p => p.id !== id && p.release === post?.release).slice(0, 3);
   const embedded = useContext(EmbeddedPostContext);
 
   const hasEmbedded = Boolean(post && embedded && embedded.filename === post.filename);
@@ -120,6 +121,10 @@ export default function BlogPost() {
               </Suspense>
             </article>
           )}
+          <aside className="mt-14 pt-8 border-t border-slate-700">
+            <h2 className="text-xl font-semibold mb-4">Further reading</h2>
+            {related.map(item => <Link key={item.id} className="block link-accent py-3" to={`/blog/${item.id}/`}>{item.title} ↗</Link>)}
+          </aside>
         </div>
       </section>
     </>

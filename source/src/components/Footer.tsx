@@ -1,10 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { usePyPIVersion } from '../hooks/usePyPIVersion';
+import { MEGA_VERSION as version } from '../lib/releases';
 import { MEGA_LINKS, MEGA_ZENODO_RECORDS } from '../lib/releases';
 import { ExternalLink, Mail } from 'lucide-react';
 
 export default function Footer() {
-  const { version } = usePyPIVersion();
+
   const location = useLocation();
   const isFrench = location.pathname === '/fr' || location.pathname.startsWith('/fr/');
   const year = typeof __BUILD_YEAR__ !== 'undefined' ? __BUILD_YEAR__ : '2026';
@@ -155,6 +155,7 @@ export default function Footer() {
             <Link to="/about" className="hover:text-cyan-300">{isFrench ? 'À propos' : 'About'}</Link>
             <Link to="/guillaume-lessard" className="hover:text-cyan-300">{isFrench ? 'Fondateur' : 'Founder'}</Link>
             <Link to="/contact" className="hover:text-cyan-300">Contact</Link>
+            <a href={MEGA_LINKS.zenodoCommunity} className="hover:text-cyan-300">Zenodo</a>
             <a href="/llms.txt" className="hover:text-cyan-300 font-mono">llms.txt</a>
             <a href="/feed.xml" className="hover:text-cyan-300 font-mono">Atom</a>
           </div>
