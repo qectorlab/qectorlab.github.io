@@ -75,6 +75,23 @@ test("does not cache or index the success page", async () => {
   }
 });
 
+test("keeps the Markdown source of an article out of search indexes, not the article", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => originResponse("text/markdown; charset=utf-8");
+  try {
+    const source = await worker.fetch(new Request("https://qector.store/blog/25_syndrome_audit.md"));
+    assert.equal(source.headers.get("x-robots-tag"), "noindex");
+    assert.equal(source.headers.get("cache-control"), "public, max-age=0, must-revalidate");
+    assert.equal(source.headers.get("x-content-type-options"), "nosniff");
+    for (const path of ["/blog/", "/blog/25SyndromeAudit/", "/llms.txt", "/docs/reference.md"]) {
+      const response = await worker.fetch(new Request("https://qector.store" + path));
+      assert.equal(response.headers.get("x-robots-tag"), null, path);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("revalidates HTML without bypassing immutable assets or changing API requests", async () => {
   const originalFetch = globalThis.fetch;
   const requests = [];

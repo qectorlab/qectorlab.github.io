@@ -90,6 +90,12 @@ export default {
     if (url.pathname === "/success" || url.pathname.startsWith("/success/")) {
       headers.set("Cache-Control", "no-store");
       headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    } else if (/^\/blog\/[^/]+\.md$/.test(url.pathname)) {
+      // The Markdown source of an article: the site fetches it when a post is
+      // opened from another page. Search engines should index the rendered
+      // article (/blog/<id>/), not this second copy of its text.
+      headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+      headers.set("X-Robots-Tag", "noindex");
     } else if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/videos/")) {
       headers.set("Cache-Control", "public, max-age=31536000, immutable");
     } else if (url.pathname.startsWith("/images/") || url.pathname.startsWith("/og/")) {

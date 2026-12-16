@@ -47,7 +47,11 @@ export default function Blog() {
               placeholder="Search by title, topic or release" aria-label="Search articles"
               value={query} onChange={event => setQuery(event.target.value)} />
             <span role="status" className="text-sm text-slate-300">{filtered.length} of {blogPosts.length} articles</span>
-            {(query || activeCategory !== 'All') && <button className="link-accent text-sm" onClick={() => { setQuery(''); setActiveCategory('All'); }}>Clear filters</button>}
+            {(query || activeCategory !== 'All') && (
+              <button type="button" className="link-accent text-sm" onClick={() => { setQuery(''); setActiveCategory('All'); }}>
+                Clear filters
+              </button>
+            )}
           </div>
           <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label="Filter articles by topic">
             {categories.map((cat) => (
@@ -56,16 +60,23 @@ export default function Blog() {
                 type="button"
                 aria-pressed={activeCategory === cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
                   activeCategory === cat
                     ? 'bg-cyan-300/15 border-cyan-300/50 text-cyan-200'
-                    : 'bg-surface/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                    : 'bg-[#0d1624] border-slate-800 text-slate-300 hover:border-slate-600 hover:text-slate-100'
                 }`}
               >
                 {cat}
               </button>
             ))}
           </div>
+
+          {filtered.length === 0 && (
+            <p className="card-surface text-slate-300">
+              No article matches “{query.trim()}”{activeCategory !== 'All' ? ` in ${activeCategory}` : ''}. Try a decoder
+              name such as “Blossom”, or clear the filters.
+            </p>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map((post) => (

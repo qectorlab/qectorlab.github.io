@@ -28,10 +28,14 @@ npm run check                     # static, browser and accessibility checks of 
 
 ```text
 cd source
-npm run build
+npm run verify             # everything CI runs, locally: lint, build, page checks, Worker tests
 npm run deploy             # commits dist/ to the local gh-pages branch
 npm run deploy -- --push   # pushes it; GitHub Pages publishes within minutes
+npm run ship               # verify, then deploy and push in one step
+npm run audit:live         # afterwards: headers, redirects and licence service on qector.store
 ```
+
+Nothing here needs GitHub Actions: the build, the checks and the publication all run on your machine. The CI workflow repeats `verify` when Actions minutes are available.
 
 GitHub Pages serves the `gh-pages` branch, so only the built site is public on qector.store. The Workers are deployed separately with `npx wrangler deploy` from their own folders (see each folder's notes); deploy the site before `qector-headers` when both change, because the Worker's Content-Security-Policy is written for the current build.
 

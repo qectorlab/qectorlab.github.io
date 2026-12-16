@@ -43,7 +43,7 @@ function section(route) {
   return 'QECTOR Mega v5.0.0';
 }
 
-function card(title, description, label) {
+function card(title, description, label, fr = false) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   @font-face{font-family:"Inter Variable";font-weight:100 900;src:url(${inter}) format("woff2-variations")}
   *{box-sizing:border-box;margin:0}
@@ -51,16 +51,16 @@ function card(title, description, label) {
     background:url(${heroBg}) right 12px center/448px no-repeat,#050a12;background-blend-mode:screen;
     padding:60px 72px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
   .top{display:flex;align-items:center;gap:18px;font-size:24px;font-weight:700;color:#62f2d0;letter-spacing:.02em}
-  .top img{width:62px;height:62px;border-radius:14px;border:1px solid rgba(103,232,249,.35)}
+  .top img{width:62px;height:62px;border-radius:14px;border:1px solid rgba(105,236,208,.4)}
   h1{font-size:${title.length > 75 ? 38 : title.length > 48 ? 44 : 56}px;line-height:1.08;font-weight:800;letter-spacing:-.025em;max-width:675px;text-wrap:balance;color:#f8fafc}
-  p{margin-top:20px;font-size:22px;line-height:1.42;color:#cbd5e1;max-width:660px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  p{margin-top:20px;font-size:22px;line-height:1.42;color:#cbd5e1;max-width:660px;display:-webkit-box;-webkit-line-clamp:${title.length > 48 ? 2 : 3};-webkit-box-orient:vertical;overflow:hidden}
   .foot{display:flex;justify-content:space-between;align-items:center;font-size:22px;color:#94a3b8;border-top:1px solid rgba(148,163,184,.18);padding-top:22px}
   .foot strong{color:#62f2d0;font-weight:700}
-  .bar{height:6px;width:190px;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#34d399,#60a5fa)}
+  .bar{height:6px;width:190px;border-radius:3px;background:linear-gradient(90deg,#62f2d0,#2fcfae)}
   </style></head><body>
   <div class="top"><img src="${logo}" alt="">${esc(label)}</div>
   <div><h1>${esc(title)}</h1><p>${esc(description)}</p></div>
-  <div class="foot"><span><strong>qector.store</strong> · Verified Rust/Python QEC Engine</span><span class="bar"></span></div>
+  <div class="foot"><span><strong>qector.store</strong> · ${fr ? 'Moteur QEC Rust/Python vérifié' : 'Verified Rust/Python QEC Engine'}</span><span class="bar"></span></div>
   </body></html>`;
 }
 
@@ -83,11 +83,16 @@ for (const route of ['/', ...routes(dist)]) {
   const file = route === '/' ? join(dist, 'index.html') : join(dist, route, 'index.html');
   const html = readFileSync(file, 'utf8');
   if (/name="robots" content="noindex/.test(html)) continue;
+  // The card's label already names the product: a title or description that
+  // starts with "QECTOR Mega v5.0.0 ·" would say it twice.
+  const productPrefix = /^QECTOR Mega v[\d.]+\s*[·:]\s*/;
   const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? 'QECTOR')
     .replace(/\s*·\s*QECTOR.*$/, '')
-    .replace(/\s*·\s*Feature Comparison$/, '');
-  const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
-  await page.setContent(card(title || 'QECTOR Mega v5.0.0', description, section(route)), { waitUntil: 'load' });
+    .replace(/\s*·\s*Feature Comparison$/, '')
+    .replace(productPrefix, '');
+  const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '').replace(productPrefix, '');
+  const fr = route === '/fr' || route.startsWith('/fr/');
+  await page.setContent(card(title || 'QECTOR Mega v5.0.0', description, section(route), fr), { waitUntil: 'load' });
   await page.screenshot({ path: join(out, `${slugFor(route)}.jpg`), type: 'jpeg', quality: 86 });
   n += 1;
 }

@@ -48,7 +48,7 @@ export const blogPosts: BlogPost[] = [
     description: 'Mathematical proof of binary64 tanh(x/2) overflow above x ≈ 38.12 (ldpc#126) and 12/12 paired Gross-code wins in QECTOR Mega v5.0.0.',
     category: 'Mega v5.0.0',
     date: '2026-12-15',
-    readTime: '6 min read',
+    readTime: '7 min read',
     release: 'v5.0.0',
   },
   {
@@ -68,7 +68,7 @@ export const blogPosts: BlogPost[] = [
     description: '98/98 PyMatching 2.4.0 LER parity, 1.58× median speedup, 5.2–15.4× correlated matching gain, and SoftOutputDecoder calibration limits.',
     category: 'Mega v5.0.0',
     date: '2026-12-15',
-    readTime: '6 min read',
+    readTime: '7 min read',
     release: 'v5.0.0',
   },
 

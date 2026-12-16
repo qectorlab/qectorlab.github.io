@@ -27,19 +27,54 @@ Enabling `enable_correlations=True` on `DemDecoder.from_dem_str(...)` cuts logic
 
 `SoftOutputDecoder` computes the complementary gap alongside each MWPM prediction. At $d=11$, $p=0.3\%$, discarding the least-confident **1%** of shots reduces LER from $2.5 \times 10^{-4}$ to $5 \times 10^{-6}$ (a 50× drop).
 
-**Honest calibration caveat:** Above ~3 nats, raw complementary-gap probability formulas overstate confidence (`1.4–7.6×` higher observed error rate than predicted between 4 and 14 nats). Treat the gap as an effective ranking score for post-selection, or fit an empirical calibration curve on your circuit.
+**Calibration caveat:** Above ~3 nats, raw complementary-gap probability formulas overstate confidence (`1.4–7.6×` higher observed error rate than predicted between 4 and 14 nats). Treat the gap as an effective ranking score for post-selection, or fit an empirical calibration curve on your circuit.
 
 ## 4. Windowed Streaming vs Full 3D Matching
 
 `StreamingDecoder` stays within `-6` to `+13` logical failures per 10,000 shots of full space-time PyMatching (15/16 tested rows $|z| < 2$; 16th row $z = 2.2$).
 
-```python
-import sinter, stim
-from qector_mega.sinter_plugin import qector_decoders
+`StreamingDecoder` belongs to the gated `streaming_realtime` capability, so it needs a licence token.
 
-# Drop straight into Sinter with bit-packed decoding:
-# decoders=["qector_sparse"]
+## 5. Try the Soft Output Yourself
+
+`SoftOutputDecoder` is in the Community core. This example decodes 20,000 shots of a distance-5 memory, then discards the 1% of shots with the smallest complementary gap:
+
+```python
+import numpy as np
+import stim
+import qector_mega as qm
+
+circuit = stim.Circuit.generated(
+    "surface_code:rotated_memory_z",
+    distance=5,
+    rounds=5,
+    after_clifford_depolarization=0.005,
+)
+dem = circuit.detector_error_model(decompose_errors=True)
+sampler = circuit.compile_detector_sampler(seed=42)
+dets, obs = sampler.sample(20_000, separate_observables=True)
+
+soft = qm.SoftOutputDecoder.from_dem_str(str(dem))
+pred = np.empty(len(dets), dtype=np.uint8)
+gap = np.empty(len(dets))
+for i, shot in enumerate(dets.astype(np.uint8)):
+    p, g = soft.decode_with_gap(shot)
+    pred[i], gap[i] = p[0], g[0]
+
+wrong = pred != obs[:, 0]
+keep = gap > np.quantile(gap, 0.01)  # drop the least confident 1 %
+print("all shots:       ", int(wrong.sum()), "/", len(wrong))
+print("after discarding:", int(wrong[keep].sum()), "/", int(keep.sum()))
 ```
+
+With `qector-mega` 5.0.0 and `stim` 1.16.0 this prints:
+
+```text
+all shots:        85 / 20000
+after discarding: 35 / 19799
+```
+
+Here 201 discarded shots contained 50 of the 85 logical failures. This small circuit is far from the $d = 11$, $p = 0.3\%$ point of the release report, so the size of the effect differs, but the ranking behaves the same way: failures concentrate in the low-gap tail. For sweeps over many circuits, pass `custom_decoders=qector_decoders()` from `qector_mega.sinter_plugin` to Sinter, as in step 5 of the [tutorial](/getting-started/).
 
 ## Reference
 

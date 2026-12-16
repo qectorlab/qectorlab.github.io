@@ -35,7 +35,10 @@ npm run lint        # eslint
 npm run build       # tsc -b, production bundle, then every route rendered to static HTML in dist/
 npm run preview     # preview the production build locally
 npm run check       # static, browser and accessibility checks of dist/ (needs `npx playwright install chromium` once)
+npm run verify      # lint, build, check and both Workers' unit tests: what CI runs, without CI
 npm run deploy      # commit dist/ to the gh-pages branch (add `-- --push` to publish)
+npm run ship        # verify, then deploy and push
+npm run audit:live  # check the live headers, redirects and licence service
 ```
 
 Node 22 is what the audit workflow uses. The build type-checks first: a failing `tsc -b` fails the build. It needs no browser: Playwright is only used by the checks (`npm run check`) and by `npm run og`.
@@ -52,7 +55,7 @@ Hydration only works when the browser's first render produces exactly what the b
 
 ## Release checks
 
-Generate social previews with `npm run og` before the final production build. Check the desktop menus at short laptop heights and the mobile menu at narrow widths. Verify every wheel against the release manifest. The installer uses Web Crypto on the local device.
+Generate social previews with `npm run og` before the final production build (it runs `vite build` only, so follow it with the full `npm run build`). Check the desktop menus at short laptop heights and the mobile menu at narrow widths. Verify every wheel against the release manifest. The installer uses Web Crypto on the local device.
 
 ## Deployment
 

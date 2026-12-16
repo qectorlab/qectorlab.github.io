@@ -77,10 +77,23 @@ function slugify(text: string): string {
  * unpredictable IDs when headings contain KaTeX math.
  */
 function makeHeading(Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') {
+  // Sections and sub-sections carry a "#" to copy a link to them. It is a
+  // pointer convenience: hidden from assistive technology and from the tab
+  // order, where the heading itself is the landmark.
+  const linkable = Tag === 'h2' || Tag === 'h3';
   return function HeadingWithId({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
     const text = extractText(children);
     const id = props.id || slugify(text);
-    return <Tag {...props} id={id}>{children}</Tag>;
+    return (
+      <Tag {...props} id={id}>
+        {children}
+        {linkable && id && (
+          <a href={`#${id}`} className="heading-anchor" aria-hidden="true" tabIndex={-1}>
+            #
+          </a>
+        )}
+      </Tag>
+    );
   };
 }
 

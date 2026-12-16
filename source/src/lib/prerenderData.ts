@@ -396,7 +396,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
         name: 'Guillaume Lessard',
         identifier: '0009-0000-3465-3753',
         jobTitle: 'Founder and Lead Engineer, QECTOR',
-        image: 'https://qector.store/assets/g.png',
+        image: 'https://qector.store/images/guillaume-lessard.jpg',
         url: 'https://qector.store/guillaume-lessard/',
         email: MEGA_LINKS.email,
         address: { '@type': 'PostalAddress', addressLocality: 'Longueuil', addressRegion: 'QC', addressCountry: 'CA' },

@@ -862,6 +862,123 @@
   font-feature-settings: 'liga' 0, 'calt' 0;
 }
 
+/* ── Articles ─────────────────────────────────────────────────────────────── */
+.reading-progress {
+  position: fixed;
+  z-index: 49;
+  top: var(--q-header-h);
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+}
+.reading-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--q-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.article-toc nav {
+  position: sticky;
+  top: calc(var(--q-header-h) + 32px);
+  max-height: calc(100dvh - var(--q-header-h) - 64px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.article-toc ul {
+  border-left: 1px solid #1f2b3b;
+}
+.article-toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 6px 0 6px 14px;
+  color: #a9b8cb;
+  font-size: 13.5px;
+  line-height: 1.4;
+  border-left: 1px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+main .article-toc li a {
+  text-decoration: none;
+}
+.article-toc a:hover {
+  color: #f1f5f9;
+}
+.article-toc a[aria-current='location'] {
+  color: #a8ffe9;
+  border-left-color: var(--q-accent);
+}
+
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.prose :where(h2) {
+  margin-top: 2.6em;
+  padding-top: 1.15em;
+  border-top: 1px solid #1c2736;
+  letter-spacing: -0.022em;
+}
+.prose :where(h2:first-child) {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.prose :where(h3) {
+  letter-spacing: -0.014em;
+}
+.heading-anchor {
+  margin-left: 0.45em;
+  color: var(--q-accent);
+  font-weight: 500;
+  text-decoration: none !important;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+:is(h2, h3):hover > .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+.prose :where(code):not(:where(pre code)) {
+  padding: 0.12em 0.38em;
+  font-size: 0.875em;
+  font-weight: 500;
+  background: #69ecd012;
+  border: 1px solid #69ecd024;
+  border-radius: 5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.prose :where(blockquote) {
+  padding: 0.55em 1.1em;
+  font-style: normal;
+  color: #dbe5f1;
+  background: var(--q-surface);
+  border-left: 3px solid var(--q-accent);
+  border-radius: 0 10px 10px 0;
+}
+.prose :where(blockquote p)::before,
+.prose :where(blockquote p)::after {
+  content: none;
+}
+.prose :where(table) {
+  font-size: 0.92em;
+}
+.prose :where(thead th) {
+  color: var(--q-accent);
+  font: 500 12px/1.5 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+}
+.prose :where(hr) {
+  border-color: #1c2736;
+}
+.prose :where(li)::marker {
+  color: #5d7088;
+}
+
 /* Tailwind's slate-500 is too dim on this background for body text (WCAG AA). */
 .text-slate-500 {
   color: var(--q-text-dim);

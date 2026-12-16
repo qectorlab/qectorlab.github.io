@@ -15,7 +15,11 @@
     "check:static": "node tests/static-check.mjs",
     "check:browser": "node tests/browser-check.mjs",
     "check": "npm run check:static && npm run check:browser && npm run check:a11y",
-    "check:a11y": "node tests/a11y-check.mjs"
+    "check:a11y": "node tests/a11y-check.mjs",
+    "test:workers": "npm --prefix ../workers/qector-fulfilment test && npm --prefix ../workers/qector-headers test",
+    "verify": "npm run lint && npm run build && npm run check && npm run test:workers",
+    "audit:live": "node ../scripts/security-audit.mjs",
+    "ship": "npm run verify && npm run deploy -- --push"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

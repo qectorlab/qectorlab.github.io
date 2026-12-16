@@ -15,13 +15,21 @@ export default function Founder() {
       <section className="pt-14 pb-12 md:py-20 section-padding">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div className="md:col-span-4 flex justify-center md:justify-start">
-            <img
-              src="/assets/g.png"
-              alt="Guillaume Lessard, founder and lead engineer of QECTOR"
-              width={260}
-              height={260}
-              className="w-56 h-56 rounded-2xl object-cover border border-cyan-300/30 shadow-[0_20px_50px_rgba(2,6,23,0.9)]"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcSet="/images/guillaume-lessard-224.webp 224w, /images/guillaume-lessard.webp 400w"
+                sizes="(min-width: 640px) 256px, 224px"
+              />
+              <img
+                src="/images/guillaume-lessard.jpg"
+                alt="Guillaume Lessard, founder and lead engineer of QECTOR"
+                width={400}
+                height={400}
+                fetchPriority="high"
+                className="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl object-cover border border-cyan-300/30 shadow-[0_20px_50px_rgba(2,6,23,0.9)]"
+              />
+            </picture>
           </div>
           <div className="md:col-span-8">
             <span className="eyebrow-pill mb-4">Founder &amp; Lead Engineer · Longueuil, Québec</span>
