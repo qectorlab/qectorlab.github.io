@@ -36,6 +36,7 @@ npm run build       # tsc -b, production bundle, then every route rendered to st
 npm run preview     # preview the production build locally
 npm run check       # static, browser and accessibility checks of dist/ (needs `npx playwright install chromium` once)
 npm run verify      # lint, build, check and both Workers' unit tests: what CI runs, without CI
+npm run check:blog  # run the Python examples of the blog articles and compare what they print (needs python3.13 with qector-mega, stim, sinter, pymatching)
 npm run deploy      # commit dist/ to the gh-pages branch (add `-- --push` to publish)
 npm run ship        # verify, then deploy and push
 npm run audit:live  # check the live headers, redirects and licence service

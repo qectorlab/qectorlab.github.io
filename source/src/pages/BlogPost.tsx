@@ -3,14 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import { blogPosts } from '../lib/blogData';
 import { EmbeddedPostContext } from '../lib/embeddedPost';
-import { MEGA_VERSION } from '../lib/releases';
 import ArticleAids from '../components/ArticleAids';
 import { ArrowLeft, ArrowRight, Calendar, Clock, Info } from 'lucide-react';
 
 const MarkdownArticle = lazy(() => import('../components/MarkdownArticle'));
 
-// Reading order: the number each article file starts with (01 … 26).
-const readingOrder = [...blogPosts].sort((a, b) => a.filename.localeCompare(b.filename));
+// blogPosts is in reading order: track by track, each from first principles onward.
+const readingOrder = blogPosts;
 
 interface FetchedState {
   filename: string;
@@ -21,10 +20,13 @@ interface FetchedState {
 export default function BlogPost() {
   const { id } = useParams<{ id: string }>();
   const post = blogPosts.find((p) => p.id === id);
-  const related = blogPosts.filter((p) => p.id !== id && p.release === post?.release).slice(0, 3);
   const position = post ? readingOrder.indexOf(post) : -1;
   const previous = position > 0 ? readingOrder[position - 1] : null;
   const next = position >= 0 && position < readingOrder.length - 1 ? readingOrder[position + 1] : null;
+  // Same track, leaving out the two articles already offered as previous and next.
+  const related = blogPosts
+    .filter((p) => !p.legacy && p.category === post?.category && p !== post && p !== previous && p !== next)
+    .slice(0, 3);
   const embedded = useContext(EmbeddedPostContext);
 
   const hasEmbedded = Boolean(post && embedded && embedded.filename === post.filename);
@@ -57,9 +59,9 @@ export default function BlogPost() {
       <section className="py-24 section-padding text-center">
         <SEO title="Article Not Found · QECTOR Blog" description="Requested article not found." noindex />
         <h1 className="text-3xl font-bold text-slate-100 mb-4">Article not found</h1>
-        <p className="text-slate-300 mb-6">No field note has this address. The index lists all {blogPosts.length}.</p>
+        <p className="text-slate-300 mb-6">No article has this address. The index lists all {blogPosts.length}.</p>
         <Link to="/blog" className="btn-cyan text-sm">
-          Back to the field notes
+          Back to the articles
         </Link>
       </section>
     );
@@ -82,10 +84,10 @@ export default function BlogPost() {
             <header className="post-head">
               <Link to="/blog" className="post-head__back">
                 <ArrowLeft size={14} aria-hidden="true" />
-                All field notes
+                All articles
               </Link>
               <div className="post-head__meta">
-                <span className={post.release === 'v5.0.0' ? 'badge-v5' : 'badge-legacy'}>{post.category}</span>
+                <span className={post.legacy ? 'badge-legacy' : 'badge-v5'}>{post.legacy ? 'v3 package' : post.category}</span>
                 <span>
                   <Calendar size={12} aria-hidden="true" />
                   {post.date}
@@ -96,7 +98,7 @@ export default function BlogPost() {
                 </span>
                 {position >= 0 && (
                   <span>
-                    Note {position + 1} of {readingOrder.length}
+                    Article {position + 1} of {readingOrder.length}
                   </span>
                 )}
               </div>
@@ -104,14 +106,14 @@ export default function BlogPost() {
               <p className="post-head__lead">{post.description}</p>
             </header>
 
-            {post.release === 'v3' && (
+            {post.legacy && (
               <div className="note mb-8">
                 <Info size={18} aria-hidden="true" />
                 <p>
-                  <strong>From the v3 archive.</strong> Written in August 2026 with the manual of QECTOR Decoder v3
-                  (DOI 10.5281/zenodo.21941046). Its code runs on <code>qector-decoder-v3</code>, and the class names
-                  are those of that package. The mathematics still applies. For the current release, QECTOR Mega v
-                  {MEGA_VERSION}, see{' '}
+                  <strong>An earlier note, written for the v3 package.</strong> It dates from August 2026 and follows
+                  the manual of QECTOR Decoder v3 (DOI 10.5281/zenodo.21941046). Its code uses the class names of{' '}
+                  <code>qector-decoder-v3</code> and has not been run on the current release. The mathematics still
+                  applies. For version 5 see{' '}
                   <Link to="/how-it-works" className="link-accent">
                     how it works
                   </Link>{' '}
@@ -148,7 +150,7 @@ export default function BlogPost() {
                   <Link to={`/blog/${previous.id}/`} className="tile group">
                     <span className="kicker !text-slate-400 mb-1.5">
                       <ArrowLeft size={13} aria-hidden="true" />
-                      Previous note
+                      Previous article
                     </span>
                     <span className="block font-semibold text-slate-100 group-hover:text-cyan-200 leading-snug">
                       {previous.title}
@@ -160,7 +162,7 @@ export default function BlogPost() {
                 {next && (
                   <Link to={`/blog/${next.id}/`} className="tile group sm:text-right">
                     <span className="kicker !text-slate-400 mb-1.5">
-                      Next note
+                      Next article
                       <ArrowRight size={13} aria-hidden="true" />
                     </span>
                     <span className="block font-semibold text-slate-100 group-hover:text-cyan-200 leading-snug">
@@ -173,7 +175,7 @@ export default function BlogPost() {
 
             {related.length > 0 && (
               <aside className="mt-10 pt-8 border-t border-slate-800">
-                <h2 className="sub-head">Further reading</h2>
+                <h2 className="sub-head">More in {post.category}</h2>
                 <ul className="space-y-3">
                   {related.map((item) => (
                     <li key={item.id}>

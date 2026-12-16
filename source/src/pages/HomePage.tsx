@@ -15,6 +15,7 @@ import { MEGA_EVIDENCE_METRICS, MEGA_LINKS, MEGA_VERSION, MEGA_ZENODO_RECORDS } 
 import QUICKSTART_CODE from '../content/tutorial/step2.py?raw';
 
 const QECSimulator = lazy(() => import('../components/QECSimulator'));
+const RelatedArticles = lazy(() => import('../components/RelatedArticles'));
 
 // Same figures as MEGA_EVIDENCE_METRICS (lib/releases.ts), in French.
 const METRICS_FR: Metric[] = [
@@ -446,6 +447,22 @@ export default function HomePage({ fr = false }: { fr?: boolean }) {
           </p>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <RelatedArticles
+          index="08"
+          ids={[
+            '01QecFoundations', '16DecoderSelection', '27ShotsAndConfidence',
+            '25SyndromeAudit', '21QectorMegaV5Architecture', '26PairedDecoderBenchmarks',
+          ]}
+          heading={t('Learn the subject, not only the product.', 'Comprendre le sujet, pas seulement le produit.')}
+          description={t(
+            'The field notes run in reading order, from a first parity check to the tests behind the release. Three good places to start.',
+            'Les articles, en anglais, suivent un ordre de lecture : du premier contrôle de parité aux tests de la version. Trois points de départ.',
+          )}
+          fr={fr}
+        />
+      </Suspense>
 
       {/* Call to action */}
       <section className="section-band section-padding">

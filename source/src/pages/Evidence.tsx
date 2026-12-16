@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
+import RelatedArticles from '../components/RelatedArticles';
 import PageHero from '../components/PageHero';
 import SectionHeader from '../components/SectionHeader';
 import { CorrelatedMatchingChart, GrossCodeChart, GrossCodeTable, LatencyChart, ThreadScalingChart } from '../components/ResultCharts';
@@ -300,6 +301,14 @@ export default function Evidence() {
           </div>
         </div>
       </section>
+
+      <RelatedArticles
+        index="06"
+        ids={[
+          '10BenchmarksArchitecture', '26PairedDecoderBenchmarks', '17ReproducibleBenchmarks',
+          '24SparseBlossomSoftOutput', '22QldpcGrossCodeOverflow', '23CudaF64GpuParity',
+        ]}
+      />
     </>
   );
 }

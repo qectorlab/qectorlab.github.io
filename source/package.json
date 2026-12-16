@@ -16,6 +16,7 @@
     "check:browser": "node tests/browser-check.mjs",
     "check": "npm run check:static && npm run check:browser && npm run check:a11y",
     "check:a11y": "node tests/a11y-check.mjs",
+    "check:blog": "python3.13 scripts/check-blog-examples.py",
     "test:workers": "npm --prefix ../workers/qector-fulfilment test && npm --prefix ../workers/qector-headers test",
     "verify": "npm run lint && npm run build && npm run check && npm run test:workers",
     "audit:live": "node ../scripts/security-audit.mjs",

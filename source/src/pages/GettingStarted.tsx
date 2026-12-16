@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import { ArrowRight, ExternalLink } from 'lucide-react';
+import RelatedArticles from '../components/RelatedArticles';
 import PageHero from '../components/PageHero';
 import CodeBlock from '../components/CodeBlock';
 import { MEGA_INSTALL_SPEC, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
@@ -186,6 +187,13 @@ export default function GettingStarted() {
           </div>
         </div>
       </section>
+
+      <RelatedArticles
+        ids={[
+          '01QecFoundations', '13DemPipeline', '30HandlingDecoderErrors',
+          '25SyndromeAudit', '21QectorMegaV5Architecture', '26PairedDecoderBenchmarks',
+        ]}
+      />
     </>
   );
 }

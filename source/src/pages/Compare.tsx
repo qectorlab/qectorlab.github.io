@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
+import RelatedArticles from '../components/RelatedArticles';
 import PageHero from '../components/PageHero';
 import SectionHeader from '../components/SectionHeader';
 import { CorrelatedMatchingChart, GrossCodeChart, GrossCodeTable, LatencyChart } from '../components/ResultCharts';
@@ -226,6 +227,14 @@ export default function Compare() {
           </div>
         </div>
       </section>
+
+      <RelatedArticles
+        index="05"
+        ids={[
+          '26PairedDecoderBenchmarks', '27ShotsAndConfidence', '03SparseBlossomEventDriven',
+          '24SparseBlossomSoftOutput', '22QldpcGrossCodeOverflow',
+        ]}
+      />
     </>
   );
 }

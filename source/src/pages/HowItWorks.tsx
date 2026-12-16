@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, ExternalLink } from 'lucide-react';
 import { SEO } from '../lib/seo';
+import RelatedArticles from '../components/RelatedArticles';
 import PageHero from '../components/PageHero';
 import SectionHeader from '../components/SectionHeader';
 import DecodePath from '../components/DecodePath';
@@ -338,6 +339,14 @@ export default function HowItWorks() {
           </dl>
         </div>
       </section>
+
+      <RelatedArticles
+        index="08"
+        ids={[
+          '01QecFoundations', '21QectorMegaV5Architecture', '16DecoderSelection',
+          '25SyndromeAudit', '26PairedDecoderBenchmarks',
+        ]}
+      />
     </>
   );
 }

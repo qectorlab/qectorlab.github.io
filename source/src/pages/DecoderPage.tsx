@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import RelatedArticles from '../components/RelatedArticles';
 import PageHero from '../components/PageHero';
 import SectionHeader from '../components/SectionHeader';
 import DecodePath from '../components/DecodePath';
@@ -497,6 +498,15 @@ export default function DecoderPage({ fr = false }: { fr?: boolean }) {
           </div>
         </div>
       </section>
+
+      <RelatedArticles
+        index="06"
+        ids={[
+          '16DecoderSelection', '03SparseBlossomEventDriven', '05BpOsdQldpc',
+          '24SparseBlossomSoftOutput', '22QldpcGrossCodeOverflow', '26PairedDecoderBenchmarks',
+        ]}
+        fr={fr}
+      />
     </>
   );
 }

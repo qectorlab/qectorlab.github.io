@@ -68,10 +68,7 @@ A direct probe shows the mechanism. On 3,000 shots at 6 %, belief propagation al
 
 The finding was reported to the `ldpc` project as issue `quantumgizmos/ldpc#126`.
 
-Two limits apply:
-
-- The lead was measured on three qLDPC codes at error rates of 2 to 7 % under code-capacity noise. Where messages stay small, as on the surface-code points, the two libraries agree.
-- The speed comparison is separate: on surface codes up to $d = 9$, BP-OSD ran 2.0 to 2.5 times faster than `ldpc` at order 0, and 2.5 to 5.3 times faster with the order-4 combination sweep.
+Speed is a separate comparison: on surface codes up to $d = 9$, BP-OSD ran 2.0 to 2.5 times faster than `ldpc` at order 0, and 2.5 to 5.3 times faster with the order-4 combination sweep.
 
 ## 4. Try it on the gross code
 
@@ -110,6 +107,14 @@ error weight 10 | correction weight 10
 ```
 
 Each row of `H` has weight 6. Together with the Z-type matrix $H_Z = [B^{\mathsf T} \mid A^{\mathsf T}]$ the two matrices commute, and both have rank 66 over GF(2), which leaves $144 - 2 \cdot 66 = 12$ logical qubits. The assertion checks that this one correction reproduces its syndrome. It says nothing about the logical error rate: for that, count logical failures over many shots, on the same shots for both decoders, as the release report does.
+
+## 5. Limits
+
+- The lead was measured on three qLDPC codes at error rates of 2 to 7 % under code-capacity noise. Where messages stay small, as on the surface-code points, the two libraries agree.
+- Every figure comes from one host, and no outside group has reproduced the comparison yet.
+- "Fewer failures on the same shots" is a paired result. [How to compare two decoders on the same 2,000 shots](/blog/26PairedDecoderBenchmarks/) shows how such a test is built and read.
+- The example above decodes one error. It demonstrates the API, not a failure rate.
+- No threshold value is claimed for any decoder.
 
 ## References
 

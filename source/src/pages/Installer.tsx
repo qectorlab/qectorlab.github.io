@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
+import RelatedArticles from '../components/RelatedArticles';
 import PageHero from '../components/PageHero';
 import SectionHeader from '../components/SectionHeader';
 import CodeBlock from '../components/CodeBlock';
@@ -399,6 +400,14 @@ export default function Installer() {
           </details>
         </div>
       </section>
+
+      <RelatedArticles
+        index="05"
+        ids={[
+          '19ReleaseLicensing', '18RustPyo3Architecture', '34BatchThreads',
+          '21QectorMegaV5Architecture', '23CudaF64GpuParity', '26PairedDecoderBenchmarks',
+        ]}
+      />
     </>
   );
 }

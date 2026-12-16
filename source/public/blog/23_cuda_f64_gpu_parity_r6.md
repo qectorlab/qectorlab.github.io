@@ -61,11 +61,12 @@ So there is no general claim that the GPU is faster. It pays off for large codes
 
 The CUDA Union-Find kernel is a simpler case. It implements the same integer algorithm as the CPU decoder, with no floating point, and is bit-identical to it in the release tests.
 
-## 5. Scope
+## 5. Limits and scope
 
 - Verified on one GPU model, a Tesla T4. Other GPUs are untested.
 - The GPU classes (`CUDABpOsdDecoder`, `CUDABatchDecoder`, `DenseCudaPredecoder`, `OpenCLBatchDecoder`) are in the Linux wheels and need the `gpu` licence capability.
 - A 14-check installation and GPU suite passes on the T4 for the release wheel, with 263 GPU unit tests.
+- Every figure comes from one host, and no outside group has reproduced it yet.
 
 ## References
 

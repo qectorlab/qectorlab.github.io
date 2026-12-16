@@ -33,6 +33,10 @@ inputs = np.ascontiguousarray(events, dtype=np.uint8)
 print(qm.__version__, stim.__version__, inputs.shape)
 ```
 
+```text
+5.0.0 1.16.0 (2000, 120)
+```
+
 The detector array has one row per shot. Each column records whether a particular detector fired. The truth array records the sampled observable flips. A decoder that sees the truth array before predicting has access to the answer key.
 
 A fixed seed makes reruns convenient within a matching environment. For a durable comparison across machines, save the arrays and exact detector error model. A generator version, CPU instruction set or change in how samples are batched can affect the stream that a seed produces. A saved input lets another team compare predictions directly.
@@ -77,6 +81,16 @@ print("both failed", both_wrong)
 print("plain rate", (rescued + both_wrong) / n)
 print("correlated rate", (lost + both_wrong) / n)
 print("absolute reduction", (rescued - lost) / n)
+```
+
+```text
+both correct 1990
+only plain failed 4
+only correlated failed 2
+both failed 4
+plain rate 0.004
+correlated rate 0.003
+absolute reduction 0.001
 ```
 
 The shared failures cancel when you subtract the two rates. They still belong in both rates. The two discordant cells determine the observed advantage of one method on these samples.

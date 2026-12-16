@@ -3409,6 +3409,16 @@ h2.post-row__title,
 h3.post-row__title {
   margin: 0;
 }
+.post-row__new {
+  padding: 1px 7px;
+  color: #a8ffe9;
+  background: #0f2a2a;
+  border: 1px solid #69ecd066;
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 
 /* ── Blog article header ───────────────────────────────────────────────────── */
 .post-head {

@@ -492,7 +492,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     path: '/blog',
     title: 'Field notes on quantum error correction · QECTOR',
     description:
-      '26 articles on decoding: six on QECTOR Mega v5.0.0 and its release tests, and twenty on the foundations, from codes and noise models to matching and belief propagation.',
+      `${blogPosts.length} articles on decoding quantum error correction codes, in reading order, from a first parity check to the tests behind the release. Examples run on QECTOR Mega v${MEGA_VERSION}.`,
     heading: 'QEC Field Notes',
     body: page(h1('QEC Field Notes') + blogPosts.map((post) => `<a href="/blog/${post.id}">${post.title}</a>`).join('<br/>')),
     jsonLdExtra: [
@@ -500,7 +500,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
         '@type': 'Blog',
         name: 'QECTOR Blog',
         url: SITE_URL + '/blog/',
-        description: '26 technical field notes on QECTOR Mega v5.0.0 and QEC decoding engineering.',
+        description: `${blogPosts.length} articles on decoding quantum error correction codes, with examples run on QECTOR Mega v${MEGA_VERSION}.`,
         blogPost: blogPosts.map((post) => ({
           '@type': 'BlogPosting',
           headline: post.title,
