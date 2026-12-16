@@ -43,7 +43,7 @@ export const privacyEn: LegalDoc = {
         head: ['Information', 'Purpose'],
         rows: [
           ['**Direct licensing & invoices:** contact name, organisation, business e-mail, billing details, scope of licence', 'Prepare quotes, issue signed `QM4..` licence tokens, deliver invoices/tax receipts, and meet statutory tax retention.'],
-          ['**Support & inquiries:** e-mails sent to `admin@qector.store` or bookings scheduled through Calendly', 'Respond to technical, academic, and commercial inquiries.'],
+          ['**Support & inquiries:** e-mails sent to `admin@qector.store`', 'Respond to technical, academic, and commercial inquiries.'],
           ['**Legacy v3 billing records:** historical Stripe checkout and token records from prior `qector-decoder-v3` orders', 'Maintain support, renewals, revocations, and statutory 6-year tax records for legacy customers.'],
           ['**Website delivery logs:** IP address, user agent, and requested URLs in hosting provider logs; cookieless aggregate page statistics (Cloudflare Web Analytics)', 'Deliver qector.store reliably and protect against abuse.'],
         ],
@@ -62,7 +62,6 @@ export const privacyEn: LegalDoc = {
           ['[Cloudflare](https://www.cloudflare.com/privacypolicy/)', 'Edge security headers, cookieless Web Analytics, and legacy v3 licence records; global network / United States.'],
           ['[GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)', 'Static website hosting (GitHub Pages) and release distribution; United States.'],
           ['[Google](https://policies.google.com/privacy)', 'Direct licensing and support e-mail; United States.'],
-          ['[Calendly](https://calendly.com/privacy)', 'Optional call scheduling on the Contact and Founder pages (external link); United States.'],
           ['[Stripe](https://stripe.com/privacy)', 'Historical billing records and invoicing where applicable; United States and Ireland.'],
         ],
       },
@@ -71,7 +70,7 @@ export const privacyEn: LegalDoc = {
       id: 'cookies',
       heading: '5. Cookies and external requests',
       paras: [
-        'qector.store sets no first-party cookies and loads no third-party ad or payment scripts. Fonts are self-hosted on qector.store. Calendly opens only when you follow a booking link. The Status page queries `pypi.org` for the latest `qector-mega` release metadata.',
+        'qector.store sets no first-party cookies and loads no third-party ad or payment scripts. Fonts are self-hosted on qector.store. The Status page queries `pypi.org` for the latest `qector-mega` release metadata.',
       ],
     },
     {
@@ -130,7 +129,7 @@ export const privacyFr: LegalDoc = {
         head: ['Renseignements', 'Fins'],
         rows: [
           ['**Licences directes et factures :** nom, organisation, courriel professionnel, coordonnées de facturation, portée de licence', 'Préparer les propositions, émettre les jetons `QM4..`, produire les factures et respecter les obligations fiscales.'],
-          ['**Support et demandes :** courriels envoyés à `admin@qector.store` ou rendez-vous Calendly', 'Répondre aux demandes techniques, académiques et commerciales.'],
+          ['**Support et demandes :** courriels envoyés à `admin@qector.store`', 'Répondre aux demandes techniques, académiques et commerciales.'],
           ['**Dossiers archivés v3 :** dossiers historiques Stripe liés aux commandes antérieures de `qector-decoder-v3`', 'Assurer le support, les renouvellements, les révocations et la conservation fiscale obligatoire de 6 ans.'],
           ['**Journaux techniques du site :** adresse IP, navigateur, pages demandées; statistiques agrégées sans témoin (Cloudflare Web Analytics)', 'Diffuser qector.store de manière fiable et le protéger contre les abus.'],
         ],
@@ -149,7 +148,6 @@ export const privacyFr: LegalDoc = {
           ['[Cloudflare](https://www.cloudflare.com/fr-fr/privacypolicy/)', 'En-têtes de sécurité, Web Analytics sans témoin et dossiers archivés v3; réseau mondial / États-Unis.'],
           ['[GitHub](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement)', 'Hébergement statique (GitHub Pages) et distribution des versions; États-Unis.'],
           ['[Google](https://policies.google.com/privacy?hl=fr)', 'Courriels de licence directe et de support; États-Unis.'],
-          ['[Calendly](https://calendly.com/privacy)', 'Prise de rendez-vous optionnelle sur Contact et Fondateur (lien externe); États-Unis.'],
           ['[Stripe](https://stripe.com/fr-ca/privacy)', 'Archives de facturation et factures émises le cas échéant; États-Unis et Irlande.'],
         ],
       },
@@ -158,7 +156,7 @@ export const privacyFr: LegalDoc = {
       id: 'cookies',
       heading: '5. Témoins et requêtes externes',
       paras: [
-        'qector.store ne dépose aucun témoin propriétaire et ne charge aucun script publicitaire ni script de paiement. Les polices sont auto-hébergées. Calendly s’ouvre uniquement si vous suivez le lien de réservation. La page Statut interroge `pypi.org` pour la dernière version de `qector-mega`.',
+        'qector.store ne dépose aucun témoin propriétaire et ne charge aucun script publicitaire ni script de paiement. Les polices sont auto-hébergées. La page Statut interroge `pypi.org` pour la dernière version de `qector-mega`.',
       ],
     },
     {

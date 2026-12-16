@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
 import CopyTextButton from '../components/CopyEmailButton';
-import { APP_CONFIG } from '../lib/config';
 import { INQUIRY_CHECKLIST } from '../lib/pricing';
 import { MEGA_LINKS, MEGA_VERSION } from '../lib/releases';
 import { CheckCircle2, ExternalLink, Mail, MessageSquare } from 'lucide-react';
@@ -162,13 +161,12 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Calendly */}
           <div className="card-surface">
-            <h2 className="text-xl font-bold text-slate-100 mb-2">Schedule a 30-Minute Technical Call</h2>
+            <h2 className="text-xl font-bold text-slate-100 mb-2">Request a technical call</h2>
             <p className="text-sm text-slate-400 mb-5">
-              Book a direct call for commercial scoping, C ABI architecture review, or hardware integration.
+              Include your time zone, two available dates and the integration questions you want to discuss.
             </p>
-            <a href={APP_CONFIG.calendlyUrl} className="btn-outline" rel="noreferrer">Open Calendly ↗</a>
+            <a href={MEGA_LINKS.callMailto} className="btn-outline">Request a call by email</a>
           </div>
         </div>
       </section>

@@ -42,6 +42,7 @@ export const MEGA_LINKS = {
   pypiRelease: 'https://pypi.org/project/qector-mega/5.0.0/',
   email: 'admin@qector.store',
   mailto: 'mailto:admin@qector.store',
+  callMailto: 'mailto:admin@qector.store?subject=QECTOR%20Mega%20v5.0.0%20Technical%20Call',
   licensingMailto:
     'mailto:admin@qector.store?subject=QECTOR%20Mega%20v5.0.0%20Licensing%20%26%20Evaluation',
   bluesky: 'https://bsky.app/profile/id01t.bsky.social',

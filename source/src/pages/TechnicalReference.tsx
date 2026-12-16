@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import sinterExample from '../content/tutorial/step5.py?raw';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
 import ApiIndex from '../components/ApiIndex';
@@ -55,7 +56,17 @@ dec = qm.BPOSDDecoder(checks, n_qubits=n, error_rate=0.02, osd_order=4, osd_meth
     signature: '.from_dem_str(text)',
     summary:
       'Returns observable predictions alongside complementary-gap confidence scores in nats. Supports single-shot decode_with_gap() and bit-packed batch decode_batch_packed_with_gaps().',
-    example: `soft = qm.SoftOutputDecoder.from_dem_str(str(dem))
+    example: `import numpy as np
+import stim
+import qector_mega as qm
+
+circuit = stim.Circuit.generated(
+    "surface_code:rotated_memory_z", distance=5, rounds=5,
+    after_clifford_depolarization=0.003,
+)
+dem = circuit.detector_error_model(decompose_errors=True)
+dets = circuit.compile_detector_sampler(seed=42).sample(1)
+soft = qm.SoftOutputDecoder.from_dem_str(str(dem))
 pred, gap = soft.decode_with_gap(dets[0].astype(np.uint8))`,
   },
   {
@@ -65,7 +76,13 @@ pred, gap = soft.decode_with_gap(dets[0].astype(np.uint8))`,
     signature: 'CUDABpOsdDecoder(check_to_qubits, error_rate, n_qubits=None)',
     summary:
       'Tesla T4 r6 f64 CUDA BP-OSD uses uploaded CPU φ tables and no FMA contraction for 0/3.4M discordant shots vs CPU f64. CUDABatchDecoder provides bit-identical CUDA Union-Find batch decoding.',
-    example: `gpu_dec = qm.CUDABpOsdDecoder(checks, error_rate=0.05, n_qubits=n)
+    example: `# Requires a Linux full wheel, GPU capability and CUDA hardware.
+import numpy as np
+import qector_mega as qm
+
+checks, n = qm.py_generate_repetition_code_checks(5)
+syndromes_u8_2d = np.array([[0, 1, 1, 0], [1, 0, 0, 0]], dtype=np.uint8)
+gpu_dec = qm.CUDABpOsdDecoder(checks, error_rate=0.05, n_qubits=n)
 corrs = gpu_dec.batch_decode(syndromes_u8_2d)`,
   },
   {
@@ -75,8 +92,7 @@ corrs = gpu_dec.batch_decode(syndromes_u8_2d)`,
     signature: 'qector_mega.sinter_plugin.qector_decoders() -> dict',
     summary:
       'Registers 8 Sinter decoders (qector_sparse, qector_uf, qector_bposd, qector-bposd-cs7, qector-bp-lsd, qector-relay-bp, etc.) decoding bit-packed shots directly, plus Qiskit BitArray syndrome decoding.',
-    example: `from qector_mega.sinter_plugin import qector_decoders
-stats = sinter.collect(tasks=tasks, decoders=["qector_sparse"], custom_decoders=qector_decoders())`,
+    example: sinterExample,
   },
 ];
 
@@ -125,7 +141,7 @@ export default function TechnicalReference() {
                   onClick={() => setSelectedId(entry.id)}
                   className={`w-full text-left p-4 rounded-xl border transition-colors ${
                     entry.id === selected.id
-                      ? 'bg-cyan-300/12 border-cyan-300/45 text-cyan-100'
+                      ? 'bg-cyan-300/15 border-cyan-300/45 text-cyan-100'
                       : 'bg-[#091126]/65 border-slate-800 text-slate-300 hover:border-slate-700'
                   }`}
                 >
@@ -140,7 +156,7 @@ export default function TechnicalReference() {
                 <span className="badge-v5">{selected.capability}</span>
               </div>
               <code className="block text-xs font-mono text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl p-3 break-all">
-                {selected.name}
+                {selected.signature.startsWith('(') || selected.signature.startsWith('.') ? selected.name.split(' & ')[0] : ''}
                 {selected.signature}
               </code>
               <p className="text-sm text-slate-300 leading-relaxed">{selected.summary}</p>

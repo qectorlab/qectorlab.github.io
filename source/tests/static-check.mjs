@@ -102,6 +102,10 @@ for (const file of htmlFiles) {
     problems.push(`${rel}: #root holds the summary shell, not the rendered page (run the full \`npm run build\`)`);
   } else {
     prerendered += 1;
+    const header = markup.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+    for (const file of ['logo.png', 'logo-80.webp', 'logo-160.webp']) {
+      if (!header.includes('/images/' + file)) problems.push(`${rel}: missing official QECTOR header asset ${file}`);
+    }
     if (!/<main\b/.test(markup) || !/<footer\b/.test(markup) || !/<h1\b/.test(markup)) problems.push(`${rel}: #root has no <main>, <footer> or <h1>`);
     // 404.html answers every unknown URL, so it is the one page React does not attach to.
     if (!/data-prerendered="\/[^"]*"/.test(root[1]) && rel !== '/404.html') problems.push(`${rel}: #root is not marked for hydration (data-prerendered)`);

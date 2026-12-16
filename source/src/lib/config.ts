@@ -16,7 +16,6 @@ export const APP_CONFIG = {
   blueskyUrl: MEGA_LINKS.bluesky,
   orcidUrl: MEGA_LINKS.orcid,
   linkedinUrl: MEGA_LINKS.linkedin,
-  calendlyUrl: 'https://calendly.com/admin-qector/30min',
   siteUrl: 'https://qector.store',
   ogImage: 'https://qector.store/images/og-banner.png',
   legacyGithubUrl: MEGA_LINKS.legacyGithub,

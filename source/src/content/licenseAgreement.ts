@@ -86,7 +86,7 @@ export const licenseAgreementEn: LegalDoc = {
       id: 'legacy-v3',
       heading: '7. Legacy QECTOR Decoder v3 Archive (Version 2026-11)',
       paras: [
-        '[Read the original November 2026 agreement](/docs/v3-2026-11-en.txt) · [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)',
+        '[Read the original November 2026 agreement](/docs/v3-2026-11-en.txt) · [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)',
         '**Archived reference for existing v3 licensees only.** Self-serve Stripe checkout and fixed v3 tier pricing have been retired with the release of QECTOR Mega v5.0.0.',
         'Existing paid `qector-decoder-v3` (1.0.x) licences purchased under Version 2026-11 (effective 6 November 2026) remain valid for their paid term (or perpetual for 1.x releases in the case of legacy Pro Perpetual licences) under the original agreement in force on the date of purchase. Non-commercial use of archived `qector-decoder-v3` remains governed by PolyForm Noncommercial 1.0.0.',
         'For legacy v3 renewals, subscription cancellations, token reissues, or migration credit toward QECTOR Mega v5.0.0, email [admin@qector.store](mailto:admin@qector.store) with your receipt reference.',
@@ -174,7 +174,7 @@ export const licenseAgreementFr: LegalDoc = {
       id: 'legacy-v3',
       heading: '7. Archive QECTOR Decoder v3 (Version 2026-11)',
       paras: [
-        '[Lire le contrat original de novembre 2026](/docs/v3-2026-11-fr.txt) · [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)',
+        '[Lire le contrat original de novembre 2026](/docs/v3-2026-11-fr.txt) · [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)',
         '**Archive réservée aux licenciés v3 existants.** Le paiement libre-service Stripe et la grille tarifaire v3 ont été retirés avec QECTOR Mega v5.0.0.',
         'Les licences payantes `qector-decoder-v3` (1.0.x) achetées sous la version 2026-11 (6 novembre 2026) demeurent régies par les conditions en vigueur à la date d’achat. L’usage non commercial archivé de `qector-decoder-v3` reste régi par PolyForm Noncommercial 1.0.0.',
         'Pour tout renouvellement v3, réémission de jeton ou migration vers QECTOR Mega v5.0.0, écrivez à [admin@qector.store](mailto:admin@qector.store) avec votre référence.',

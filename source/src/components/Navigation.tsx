@@ -192,10 +192,17 @@ export default function Navigation() {
             onClick={closeAll}
             className="flex items-center gap-2 group shrink-0"
           >
-            <svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="#66f4d5" strokeWidth="3" aria-hidden="true">
-              <path d="M20 2 36 11V29L20 38 4 29V11Z"/>
-              <path d="M20 10 29 15V25L20 30 11 25V15ZM22 21 38 37"/>
-            </svg>
+            <picture>
+              <source srcSet="/images/logo-80.webp 1x, /images/logo-160.webp 2x" type="image/webp" />
+              <img
+                src="/images/logo.png"
+                alt=""
+                aria-hidden="true"
+                width={48}
+                height={48}
+                className="w-12 h-12 rounded-lg object-contain ring-1 ring-cyan-300/20 group-hover:ring-cyan-300/50 transition-all"
+              />
+            </picture>
             <span className="text-xl font-bold tracking-tight">QECTOR</span>
             <span className="sr-only">Mega v{MEGA_VERSION}</span>
           </Link>
@@ -275,7 +282,9 @@ export default function Navigation() {
               onClick={() => setMobileOpen((o) => !o)}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-label={isFrench
+                ? (mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu')
+                : (mobileOpen ? 'Close navigation menu' : 'Open navigation menu')}
               className="p-2 rounded-xl text-slate-200 hover:text-cyan-200 hover:bg-white/5 border border-slate-800"
             >
               {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
@@ -316,6 +325,9 @@ export default function Navigation() {
                   {isFrench ? 'Documentation & Projet' : 'Docs & Company'}
                 </p>
                 <ul className="space-y-1">
+                  <li>
+                    <Link to="/blog/" onClick={closeAll} className="block px-2 py-2 rounded-lg text-slate-200 hover:bg-white/5">Blog</Link>
+                  </li>
                   {[...docsItemsEn, ...companyItemsEn].map((item) => (
                     <li key={item.to}>
                       <Link

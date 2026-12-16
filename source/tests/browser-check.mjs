@@ -134,6 +134,15 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         return false;
       }, control);
       if (!responded) issues.push('navigation menu does not respond to a click');
+      const logo = page.locator('header img[src="/images/logo.png"]');
+      if (await logo.count() !== 1 || !await logo.evaluate(el => el.complete && el.naturalWidth > 0)) {
+        issues.push('official header logo failed to load');
+      }
+      if (route === '/' && viewport.width < 1024) {
+        await page.locator('button[aria-controls="mobile-menu"]').click();
+        await page.locator('#mobile-menu a[href="/blog/"]').waitFor({timeout: 2000});
+        await page.keyboard.press('Escape');
+      }
       if (route === '/' && viewport.width >= 1024) {
         for (const menu of ['Platform', 'Docs', 'Company']) {
           const trigger = page.getByRole('button', { name: menu, exact: true });

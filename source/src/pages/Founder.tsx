@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
-import { APP_CONFIG } from '../lib/config';
 import { MEGA_LINKS, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
 import { ExternalLink, Mail } from 'lucide-react';
 
@@ -82,7 +81,7 @@ export default function Founder() {
             <p className="text-sm text-slate-400 mb-5">
               Speak directly with the author about QECTOR Mega v{MEGA_VERSION} evaluations, hardware integration, or C ABI OEM licensing.
             </p>
-            <a href={APP_CONFIG.calendlyUrl} className="btn-outline" rel="noreferrer">Open Calendly ↗</a>
+            <a href={MEGA_LINKS.callMailto} className="btn-outline">Request a call by email</a>
           </div>
         </div>
       </section>
