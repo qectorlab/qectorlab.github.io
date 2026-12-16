@@ -1,14 +1,19 @@
 # A decoder can satisfy every check and still lose the logical bit
 
-Take five data bits in a line. A sensor between each neighboring pair reports whether the two bits disagree. A flip in the middle lights up the two sensors on either side. A second pattern, where every bit except the middle one flips, produces exactly the same four readings. A decoder that sees only the readings has to make a choice.
+Author: Guillaume Lessard / qector.store  
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [Release test results `10.5281/zenodo.25176184`](https://doi.org/10.5281/zenodo.25176184) · [User manual `10.5281/zenodo.25175013`](https://doi.org/10.5281/zenodo.25175013)
 
-That ambiguity explains why the [QECTOR Mega release report](https://doi.org/10.5281/zenodo.25176184) measures both residual faithfulness and logical errors. The first question has a definite answer for each returned correction. Does it explain the syndrome? The second asks whether the correction restored the encoded information. In an experiment, answering it requires more information than the syndrome alone.
+Take five data bits in a line. A sensor between each neighboring pair reports whether the two bits disagree. A flip in the middle lights up the two sensors on either side. A second pattern, where every bit except the middle one flips, produces exactly the same four readings. Those four readings are the *syndrome*, and a decoder that sees only the syndrome has to make a choice.
 
-We can examine both questions exhaustively. The five-bit repetition code has just 32 error patterns. A complete sweep fits in a short Python program, runs on the CPU, and exposes an important limitation of any decoder benchmark that checks only the syndrome.
+That ambiguity explains why the [QECTOR Mega release report](https://doi.org/10.5281/zenodo.25176184) measures both residual faithfulness and logical errors. The first question has a definite answer for each returned correction. Does it explain the syndrome? A correction that does is called *faithful*. The second asks whether the correction restored the encoded information. In an experiment, answering it requires more information than the syndrome alone.
+
+We can examine both questions exhaustively. The five-bit repetition code has just 32 error patterns. A complete sweep fits in a short Python program, runs on the CPU, and exposes an important limitation of any decoder benchmark that checks only the syndrome. If the vocabulary is new to you, [What a decoder does](/blog/01QecFoundations/) introduces it on the same code.
 
 ## Start with one measured syndrome
 
-Number the bits from 0 to 4. Each row of the parity-check matrix has two ones, one for each member of a neighboring pair. All arithmetic below is modulo two. Addition is XOR, so two flips on the same bit cancel.
+Number the bits from 0 to 4. The parity-check matrix $H$ has one row per sensor and one column per bit. Each row has two ones, one for each member of a neighboring pair. All arithmetic below is modulo two. Addition is XOR, so two flips on the same bit cancel.
 
 | Physical error | Syndrome | Number of flips |
 | --- | --- | --- |
@@ -23,7 +28,7 @@ Suppose the true error was 11011 and the decoder proposed 00100. The proposed co
 
 ## Build a complete audit
 
-Use a fresh environment with [QECTOR Mega 5.0.0](/installer/). The script below generates its own inputs. It needs NumPy and the keyless matching decoder. No random seed, external circuit file or hardware accelerator enters the calculation.
+Use a fresh environment with [QECTOR Mega 5.0.0](/installer/). The script below generates its own inputs. It needs NumPy and `SparseBlossomDecoder`, a minimum-weight matching decoder from the core classes, which need no licence key. No random seed, external circuit file or hardware accelerator enters the calculation. The two code blocks of this article belong to one file.
 
 ```python
 from itertools import product
@@ -50,41 +55,34 @@ for pattern in product([0, 1], repeat=5):
     elif residual[0]:
         counts[weight, 2] += 1
 
-print("weight  patterns  failed_checks  logical_flips")
+print("flips  patterns  failed_checks  logical_flips")
 for weight, row in enumerate(counts):
-    print(weight, *row)
+    print(f"{weight:5d}  {row[0]:8d}  {row[1]:13d}  {row[2]:13d}")
 ```
+
+It prints:
 
 ```text
-weight  patterns  failed_checks  logical_flips
-0 1 0 0
-1 5 0 0
-2 10 0 0
-3 10 0 10
-4 5 0 5
-5 1 0 1
+flips  patterns  failed_checks  logical_flips
+    0         1              0              0
+    1         5              0              0
+    2        10              0              0
+    3        10              0             10
+    4         5              0              5
+    5         1              0              1
 ```
 
-The first test multiplies the residual by the check matrix. A nonzero entry means that one of the sensors would still report a disagreement after correction. When that test passes, all five residual bits have to agree. Reading the first bit is then enough to distinguish the two possibilities for this particular code.
+The script calls the combination of the error and the correction the *residual*: it is what remains on the bits once the correction is applied. The first test multiplies the residual by the check matrix. A nonzero entry means that one of the sensors would still report a disagreement after correction. When that test passes, all five residual bits have to agree. Reading the first bit is then enough to distinguish the two possibilities for this particular code.
 
-That shortcut depends on the matrix. In a surface code, many nonzero residuals act trivially on the logical information. A stabilizer can change a correction vector without changing the encoded state. For circuit simulations use the predicted observable flips and compare them with the sampled observables, as in the [Stim walkthrough](/getting-started/).
+That shortcut depends on the matrix. In a surface code, many nonzero residuals act trivially on the logical information. A stabilizer, which is a product of checks, can change a correction vector without changing the encoded state, and [the distance-3 surface code](/blog/12RotatedSurfaceD3/) shows two such corrections. For circuit simulations use the predicted observable flips and compare them with the sampled observables, as in the [Stim walkthrough](/getting-started/).
 
 ## Read the result by error weight
 
-With equal costs the minimum-weight decoder picks the lighter member of each pair. Five is odd, so this experiment has no ties. The table is small enough to predict before running the code.
+Each row of the output covers the patterns with a given number of flips, which is the *weight* of the error. With equal costs the minimum-weight decoder picks the lighter member of each pair. Five is odd, so this experiment has no ties. The output is small enough to predict before running the code: an error of up to two flips is the lighter member of its pair and is undone, and an error of three or more flips is the heavier member, so the decoder returns its partner.
 
-| Flips | Patterns | Failed checks | Logical flips |
-| --- | --- | --- | --- |
-| 0 | 1 | 0 | 0 |
-| 1 | 5 | 0 | 0 |
-| 2 | 10 | 0 | 0 |
-| 3 | 10 | 0 | 10 |
-| 4 | 5 | 0 | 5 |
-| 5 | 1 | 0 | 1 |
+Every returned correction is faithful: the `failed_checks` column is zero in all six rows. Half of the enumerated patterns, 16 of 32, lead to a logical flip. The two columns do not contradict each other, because they measure different properties.
 
-Every returned correction is faithful. Half of the enumerated patterns lead to a logical flip. The two results agree perfectly because they measure different properties.
-
-A uniform enumeration gives a five-bit error as much weight as a clean shot. That is a useful stress test. To estimate performance at a physical error probability of one percent, we need to change the weighting.
+A uniform enumeration counts a five-bit error as often as a clean shot. That is a useful stress test. To estimate performance at a physical error probability of one percent, we need to weight each pattern by how likely it is.
 
 ## Turn counts into a probability
 
@@ -113,6 +111,22 @@ A correlated source can change the conclusion dramatically. Imagine a controller
 
 For each shot, keep the input identifier, the syndrome, the decoder outcome and the observable comparison. Record a refusal separately from a returned vector. If a timed run drops a difficult shot, removing it from the denominator changes the experiment. A second decoder evaluated on the original sample would face a different workload.
 
-The release report counted 37 typed refusals as failures in the residual study. Its zero unfaithful corrections across 6.5 million shots describes the returned corrections in that study. It cannot establish a logical error probability for a different circuit. Some APIs report status explicitly. Check the flag before treating their output as a correction, especially in a mixed batch. The [manual](https://doi.org/10.5281/zenodo.25175013) documents those interfaces.
+The release tests decoded 6.5 million shots across 658 combinations of decoder and workload. No returned correction was unfaithful, and the 37 decodes that ended in a typed refusal were counted as failures. Those figures describe the corrections returned in that study. They cannot establish a logical error probability for a different circuit.
+
+In QECTOR Mega a decoder that cannot produce a faithful correction raises a typed exception. Three classes report by a flag instead: `UltraBeamDecoder.decode` returns `(correction, faithful)`, `DenseCudaPredecoder` returns `(corrections, solved)`, and `MultiBlockTick.tick` returns `None` for a block that failed. Read the flag before treating their output as a correction, especially in a mixed batch. The [manual](https://doi.org/10.5281/zenodo.25175013) documents those interfaces, and [the article on the residual gate](/blog/21QectorMegaV5Architecture/) explains the rule behind them.
 
 A useful regression test starts with the four rows in the first table. They exercise both a visible syndrome and a completely silent logical flip. Keep them alongside a sampled circuit test. If a future analysis reports perfect logical recovery on both members of either pair using only the syndrome, inspect the scoring code for leaked information.
+
+## Limits
+
+- The audit assumes that the sensors are read without error and only once. With noisy readings the syndrome itself can be wrong, and the analysis needs several rounds.
+- The counts belong to a minimum-weight decoder with equal costs. A decoder that is not minimum weight, or one given unequal weights, can split the pairs differently.
+- Reading the first residual bit is a shortcut for the repetition code only. Any other code needs its logical operators, or the observables of a simulated circuit.
+- The probabilities assume independent flips with one common probability. A correlated source changes them, as the glitch example shows.
+- An exhaustive sweep doubles with every added bit. It suits codes of up to about twenty bits; beyond that, sample.
+- The release figures come from one test host, and no outside group has reproduced them yet. They are about faithfulness, not about logical error rates.
+
+## References
+
+- Release test results, 78 pages: [doi:10.5281/zenodo.25176184](https://doi.org/10.5281/zenodo.25176184)
+- User manual, 52 pages: [doi:10.5281/zenodo.25175013](https://doi.org/10.5281/zenodo.25175013)

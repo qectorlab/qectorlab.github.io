@@ -1,154 +1,94 @@
-# Exact Blossom Decoding: Why MWPM Is a Reference Solver for Graphlike QEC
+# What exact matching promises on a graph of errors
 
 Author: Guillaume Lessard / qector.store  
-Source: QECTOR Decoder v3 Reference Manual v1.0.0  
-Date: August 2026  
-DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046)  
-Tags: MWPM, Blossom, graphlike decoding, surface codes, optimization
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [White paper](https://doi.org/10.5281/zenodo.25178874) · [User manual](https://doi.org/10.5281/zenodo.25175013)
 
-## Abstract
+Four sensors light up along a wire. You can connect the two closest lights first and then connect the remaining pair. That seems reasonable until you draw the positions at 0, 3, 4 and 7. Connecting 3 to 4 leaves a long trip from 0 to 7. The two trips cost eight units. Pairing 0 with 3 and 4 with 7 costs six.
 
-For a graphlike detector model, a syndrome is a set of defects. Minimum-weight perfect matching (MWPM) pairs those defects, and each pair is expanded into a minimum-weight path in the detector graph. QECTOR's `BlossomDecoder` implements the exact weighted matching contract described in the v1.0.0 manual. This post explains the matching problem, the primal-dual view of Edmonds' algorithm, the path-flipping proof of syndrome faithfulness, and the boundary between the exact solver and sparse candidate generation.
+A decoder has to make that choice across the entire graph. A local decision can spend more than it saves. Here we will build an independent check on the answer and use it to distinguish three questions. Is a correction possible? Is it cheapest? Does it recover the information we stored?
 
-## 1. From defects to a matching problem
+## From checks to a matching
 
-Let `H` be a graphlike parity-check map and let `s` be a reachable syndrome. The defect set is
+A parity check adds bits modulo two. A single flip changes the reading of every check containing that bit. A check that reports an unexpected result is a defect. When each possible flip affects exactly two checks, draw a vertex for each check and an edge for each flip. The observed defects must be the vertices incident to an odd number of selected edges.
 
-$$
-D = \{v : s_v = 1\}.
-$$
+A path between two defects works because each interior vertex touches two of its edges. Those two contributions cancel. This makes the endpoints visible even when the path is long. Several paths can overlap. Use exclusive OR, abbreviated XOR, to combine them, since selecting the same flip twice also cancels.
 
-Each graph edge represents a fault mechanism. A mechanism with probability `p` receives the log-likelihood weight
+A flip at the end of a repetition code affects just one check. Represent its other endpoint by a boundary where there is no measured parity constraint. A single defect can then have a perfectly good explanation. Without a boundary, an isolated connected component containing an odd number of defects cannot pair them all.
 
-$$
-w = \log\left(\frac{1-p}{p}\right) = -\log\left(\frac{p}{1-p}\right).
-$$
+## Why a perfect matching can help
 
-For two defects `u` and `v`, the matching graph uses the shortest-path distance between them. A virtual boundary node handles a one-ended path. The solver selects a perfect matching on the defects, then XORs the selected graph paths into one correction vector.
+Start with no boundaries and an even number of defects. For each pair find the cost of a shortest path between them. On this smaller graph, a perfect matching uses every defect exactly once. The minimum-weight perfect matching minimizes the sum of the chosen costs. Expand the pairs back into paths and combine the paths by XOR.
 
-The graphlike condition matters: a mechanism touching three or more detectors is a hyperedge, not a matching edge. The correct QECTOR route for that structure is BP-OSD.
+Why can we restrict attention to pairs? Any feasible set of edges can be broken into trails joining odd vertices and leftover cycles. With nonnegative costs the cycles cannot lower the price. Replacing each trail by a shortest path between its endpoints can only reduce its cost. Conversely the paths from a matching give a feasible edge set. These two directions connect the optimum on the defect graph to the original problem.
 
-## 2. The primal and dual programs
+Odd cycles complicate the search for partners. The blossom algorithm can contract an odd cycle into a temporary vertex and later expand it to recover the internal pairs. This is where the flower in the name comes from. The [sparse version](/blog/03SparseBlossomEventDriven/) performs the search on the underlying detector graph.
 
-For the complete graph on `D`, let `x_uv` indicate whether defects `u` and `v` are paired. The primal objective is
+## An independent answer in sixteen rows
 
-$$
-\min \sum_{(u,v)} w_{uv}x_{uv}
-$$
-
-subject to every defect being matched exactly once, together with the odd-set constraints that define the matching polytope. The dual assigns vertex potentials and blossom potentials. In schematic form, its edge constraints are
-
-$$
-y_u + y_v + \sum_{B \ni u,v} z_B \leq w_{uv}, \qquad z_B \geq 0.
-$$
-
-An edge is *tight* when equality holds. Complementary slackness supplies the optimality certificate: an optimal matching can be supported by tight edges, and every active blossom meets the required matching boundary condition.
-
-Blossom contraction is not a heuristic shortcut. An odd cycle can hide an augmenting path from the current alternating forest. Contracting that cycle into a temporary pseudonode lets the primal-dual search continue; expanding it restores the matching structure.
-
-## 3. The path-flipping theorem
-
-The matching objective chooses a likely pairing. The syndrome-faithfulness proof is a separate boundary argument.
-
-### Theorem
-
-Let `M` be a perfect matching of the defect set. For every matched pair `(u, v)`, let `P_uv` be a graph path between the two defects, or a path from a defect to the virtual boundary. Define
-
-$$
-c = \bigoplus_{(u,v)\in M} P_{uv}.
-$$
-
-Then `Hc = s (mod 2)`.
-
-### Proof
-
-The interior vertices of a path have even incidence, so they cancel over `F2`. A path from `u` to `v` has boundary `e_u + e_v`. A boundary path has boundary `e_u`, because the virtual boundary contributes no detector syndrome. Therefore
-
-$$
-Hc = \bigoplus_{(u,v)\in M} (e_u + e_v).
-$$
-
-Every defect appears exactly once in the perfect matching, so the right-hand side is the XOR of all defect basis vectors. That is exactly `s`.
-
-The proof does not require a unique path. If two shortest paths connect the same endpoints, their XOR is a cycle in `ker(H)`. That is degeneracy, not a correctness failure.
-
-## 4. A hand-worked ring example
-
-Consider the ring checks
-
-```text
-{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 0}
-```
-
-and the syndrome
-
-```text
-s = [1, 0, 1, 0, 0].
-```
-
-The defects are checks 0 and 2. There are two arcs between them:
-
-- the short arc uses qubits 1 and 2, so `c_short = [0, 1, 1, 0, 0]`;
-- the long arc uses qubits 0, 4, and 3.
-
-With unit weights, the short arc is selected. Direct multiplication verifies
-
-```text
-H @ c_short = [1, 0, 1, 0, 0]  (mod 2).
-```
-
-If the edge probabilities change, the selected arc can change too. Both paths remain syndrome-faithful because they share the same boundary. The weight model selects a representative; it does not change the algebraic contract.
-
-## 5. Exact solver versus sparse candidate generation
-
-The dense matching problem grows quickly with the number of defects. QECTOR's exact `BlossomDecoder` is the reference weighted MWPM path, documented as exact on the audited small matching codes. It is the right comparison point for correctness and optimality tests.
-
-The sparse decoder uses a different engineering strategy. Candidate neighbors can be restricted with
-
-$$
-k = \max\left(12,\left\lceil k_{mult}\sqrt{|D|}\right\rceil\right),
-$$
-
-and the sparse solve can escalate to the full graph when the candidate set is incomplete or the returned correction fails verification. The manual therefore describes Sparse Blossom as faithful and near-optimal within its tested scope, not as a universal replacement for exact MWPM.
-
-| Question | Exact Blossom | Sparse Blossom |
-|---|---|---|
-| Matching objective | Exact weighted MWPM | Event-driven sparse solve |
-| Evidence boundary | Audited small matching codes | Tested faithfulness, near-optimality |
-| Candidate graph | Full matching graph | Adaptive candidates with escalation |
-| Shared gate | `H c = s` | `H c = s` |
-
-## 6. Minimal API path
-
-The stable API example in the manual is deliberately small:
+Use a four-bit repetition code with three adjacent comparisons. The middle comparison fires. Give every bit the same cost. The short script below asks every possible correction what syndrome it would produce. It uses NumPy and the core classes of QECTOR Mega 5.0.0, with no key.
 
 ```python
+from itertools import product
 import numpy as np
-from qector_decoder_v3 import BlossomDecoder
+import qector_mega as qm
 
-checks = [[0, 1], [1, 2], [2, 3], [3, 4]]
-syndrome = np.array([0, 1, 0, 0], dtype=np.uint8)
+checks = [[0, 1], [1, 2], [2, 3]]
+s = np.array([0, 1, 0], dtype=np.uint8)
+def syndrome(c):
+    return c[:-1] ^ c[1:]
 
-correction = BlossomDecoder(checks, n_qubits=5).decode(syndrome)
-# Validate H @ correction == syndrome modulo 2.
+valid = []
+for bits in product([0, 1], repeat=4):
+    c = np.array(bits, dtype=np.uint8)
+    if np.array_equal(syndrome(c), s):
+        valid.append(c)
+        print(c, "cost", int(c.sum()))
 ```
 
-For a detector error model, parse the model, verify that it is graphlike, collapse parallel mechanisms when appropriate, and pass its likelihood weights to the decoder. Unweighted decoding is not a substitute for a circuit-level prior when mechanisms have different probabilities.
+```text
+[0 0 1 1] cost 2
+[1 1 0 0] cost 2
+```
 
-## 7. What MWPM does not prove
+The left two flips and the right two flips each explain the measurement. You can derive the list without searching. Choose the first bit. The first check determines the second bit, the second check determines the third, and the last check determines the fourth. There are only two choices for the first bit.
 
-An optimal matching objective does not prove a threshold for every code, noise model, or implementation. A faithful correction does not imply logical success for the sampled error either. The logical test stays
+## Check a cost instead of a particular bit string
 
-$$
-c + e \in \operatorname{im}(H^T).
-$$
+Continue in the same interpreter. The dense decoder exposes an explicit exact path. The white paper describes a nearest-neighbor candidate search in the ordinary dense interface, so we ask for exact search directly. Compare both answers against the enumeration.
 
-The v1.0.0 changelog anchors comparisons the way the manual requires: its 120-test LER suite on the distance-3 repetition code at `p = 0.01` reports, over 12 000 seeded shots, `ler_qector_blossom = 0.00392` against `ler_pymatching = 0.00317`: a delta of 0.00075, inside the suite's `+1e-3` gate (source: [decoder CHANGELOG, section 1.0.0](https://github.com/GuillaumeLessard/qector-decoder/blob/main/CHANGELOG.md)). Any public comparison should still name the code family, distance, rounds, noise model, DEM settings, decoder mode, shots, seed, environment, and raw artifact. The manual intentionally excludes hardware-bound latency and throughput figures.
+```python
+dense = qm.BlossomDecoder(checks, n_qubits=4)
+sparse = qm.SparseBlossomDecoder(checks, n_qubits=4)
+optimum = min(int(c.sum()) for c in valid)
+for name, c in [("dense", dense.decode_exact(s)), ("sparse", sparse.decode(s))]:
+    print(name, "feasible", np.array_equal(syndrome(c), s),
+          "optimal cost", int(c.sum()) == optimum)
+```
 
-## Takeaway
+```text
+dense feasible True optimal cost True
+sparse feasible True optimal cost True
+```
 
-Blossom is valuable not because every QEC problem is a matching problem, but because it provides a precise reference for the graphlike problems that are matching problems. The optimization certificate chooses the minimum-weight pairing, the path boundary proof guarantees the syndrome, and the logical-coset test determines whether the correction is harmless.
+Both tests matter. A vector of zeros would beat the optimum if you compared costs without checking the syndrome. An expensive correction could pass the first check on a different input. A regression test that insists on one hard-coded answer would also reject the equally good alternative here.
 
-## Reference
+## What the tie costs you
 
-Guillaume Lessard, *QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine*, v1.0.0, August 2026. DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046).
+Suppose the original word was all zeros and the left two bits flipped. Apply the left correction and the word returns to all zeros. Apply the right correction and all four bits become ones. Every comparison now reports agreement in both cases. The logical bit has opposite values.
+
+This is a useful reason to keep the sampled error or the final logical measurement away from the decoder. It is legitimate to use that information when scoring. Using it to settle a tie during decoding gives the algorithm information absent from the syndrome. The [logical error rate guide](/blog/15LogicalErrorRates/) explains how to specify the scoring rule.
+
+With unequal costs the two explanations can separate. The [weight calculation](/blog/14WeightedDecoding/) shows how to derive those costs from independent error probabilities. Even then the most likely individual pattern and the most likely collection of logically equivalent patterns can differ.
+
+To adapt the check to another small graph, build a table keyed by the syndrome. For each candidate correction store the least cost seen so far for that key. A missing key identifies an unreachable syndrome. This lets the same enumeration check every feasible input and distinguish an impossible request from a decoder that missed an available solution.
+
+## Limits
+
+The example enumerates sixteen candidates on one line with perfect checks. The pairing argument assumes nonnegative costs and faults represented by edges or boundary connections. It does not cover an irreducible fault that triggers three detectors at once. The checks establish an optimum for this input only. They measure neither logical performance on a circuit nor the time needed to solve a large graph.
+
+## References
+
+- [White paper](https://doi.org/10.5281/zenodo.25178874)
+- [User manual](https://doi.org/10.5281/zenodo.25175013)

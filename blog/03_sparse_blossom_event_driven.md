@@ -1,146 +1,90 @@
-# Sparse Blossom: Turning Matching Into an Event-Driven Growth Process
+# How sparse blossom finds pairs without listing every pair
 
 Author: Guillaume Lessard / qector.store  
-Source: QECTOR Decoder v3 Reference Manual v1.0.0  
-Date: August 2026  
-DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046)  
-Tags: Sparse Blossom, MWPM, region growth, radix heap, quantum error correction
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [White paper](https://doi.org/10.5281/zenodo.25178874) · [User manual](https://doi.org/10.5281/zenodo.25175013) · [Release test results](https://doi.org/10.5281/zenodo.25176184)
 
-## Abstract
+Imagine an experiment with thousands of detectors and just two unexpected readings. A detector is a parity comparison whose value should be predictable in the absence of noise. Most of the graph that connects these detectors may be quiet on this shot. On the next shot the two surprises could be somewhere else.
 
-Exact matching is a useful reference for graphlike quantum error correction, but building every defect-to-defect distance is wasteful when the decoding graph is sparse and geometric. Sparse Blossom changes the execution model: regions grow from defects, collision events are scheduled, and only edges that become tight are exposed to the matching logic. This post explains the region states, the collision-time equation, the tight-edge invariant, the radix-heap queue, and the scope boundary in the v1.0.0 manual: the shipped decoder is documented and tested as syndrome-faithful and near-optimal, with escalation when a sparse solve is incomplete or unfaithful.
+A matching decoder needs the geometry of possible errors and the locations of the surprises. Those pieces have different lifetimes. The geometry can often be reused for a whole experiment. The locations change on every shot. Sparse blossom uses that distinction to avoid writing down a complete graph of distances between surprises.
 
-## 1. Why avoid a dense distance matrix?
+## What a complete graph would contain
 
-For a syndrome `s`, matching operates on the complete graph of defects. Even when the physical detector graph has only local edges, the complete matching graph contains a potential edge for every pair of defects. Most of those pairs cannot participate in an optimal low-weight solution at the current dual state.
+Call the unexpected readings defects. If there are ten defects, there are 45 unordered pairs before considering boundaries. With a hundred defects there are 4,950. A traditional construction can put the shortest path distance for each pair on an edge in a new graph. The [matching problem](/blog/02BlossomMwpmExact/) then asks for a set of disjoint pairs of minimum total cost.
 
-Sparse Blossom does not guess that long edges are impossible. It discovers candidate edges in the order in which they can become tight under a feasible dual solution. This is a correctness-oriented form of laziness: an edge is not ignored forever, it is deferred until its collision event becomes relevant.
+Those numbers count candidate pairs. They do not count physical qubits or detector sites. A detector graph with a million vertices could have no defects on a particular shot. Another shot on exactly the same hardware could require many pairs. The amount of work needed to find partners depends on the location and density of the defects as well as the size of the code.
 
-## 2. The three region states
+Instead of computing the whole table, imagine starting a search at each defect and growing a region around it. Distances are measured along possible errors. A long edge takes longer to cross than a short edge. A collision identifies a relationship that might matter to the matching.
 
-Each top-level region has a dual radius and one of three states:
+## Follow one event by hand
 
-```text
-Growing   dy/dt = +1   unmatched outer region
-Frozen    dy/dt =  0   matched region or outer blossom shell
-Shrinking dy/dt = -1   inner region of a blossom
+Put two defects three units apart on a line with no closer boundaries. If both regions start at radius zero and grow by one unit per unit of algorithmic time, their radii sum to three at time 1.5. The meeting point is inside an edge when all edges have unit length. There is no reason to round the distance to the next vertex.
+
+If a region instead has a boundary one unit away, it can reach that boundary at time one. The second event calculation assumed that both regions kept growing. Once the first event changes a region's state, that assumption needs to be checked again.
+
+The white paper describes growing, frozen and shrinking regions. Their radii track variables in a second optimization problem called the dual. Feasible dual values give a lower bound on the price of a matching. An edge becomes tight when the bound associated with it reaches its cost. The search uses tight connections to extend or rearrange a partial matching.
+
+A collision alone does not settle a pair permanently. A later connection may open an alternating path, a chain that switches between unused and matched edges. Flipping those choices can match two previously unmatched endpoints. Odd cycles can require contraction into blossoms. The ability to revise earlier choices is essential to the minimum-weight guarantee.
+
+## Exercise every defect pattern
+
+We can test the public result without inspecting an internal event queue. Use seven data bits in a line. The six adjacent comparisons admit 64 possible measurement patterns. Each pattern has exactly two explanations. Once you choose the first bit, every remaining bit is determined by its predecessor and the comparison between them.
+
+Run these blocks together with NumPy and QECTOR Mega 5.0.0. The example uses no key.
+
+```python
+from itertools import product
+import numpy as np
+import qector_mega as qm
+
+checks = [[j, j + 1] for j in range(6)]
+decoder = qm.SparseBlossomDecoder(checks, n_qubits=7)
+shots = np.array(list(product([0, 1], repeat=6)), dtype=np.uint8)
+answers = decoder.batch_decode(shots)
+print(shots.shape, answers.shape)
+print("explained", np.all((answers[:, :-1] ^ answers[:, 1:]) == shots))
 ```
 
-The states compactly encode Edmonds' alternating-tree labels. Growing regions expand their dual variables, frozen regions hold their current value, and shrinking regions contract inside a blossom so internal tight edges stay tight.
-
-For a dual edge constraint, define the slack
-
-$$
-f_{uv}(t) = w_{uv} - y_u(t) - y_v(t) - \sum_{B \ni u,v} z_B.
-$$
-
-The algorithm must never let a feasible slack become negative. The event queue is the mechanism that handles the exact time at which a slack reaches zero.
-
-## 3. Collision time
-
-Two regions meet when their accumulated radii account for the model distance:
-
-$$
-y_u(t^*) + y_v(t^*) + \sum_{B \ni u,v}z_B(t^*) = w_{uv}.
-$$
-
-With constant state speeds over the interval, the general update is
-
-$$
-t^* = t + \frac{w_{uv}-y_u-y_v-\sum z_B}{dy_u/dt + dy_v/dt + \sum dz_B/dt},
-$$
-
-when the denominator is positive. In the simplest Growing-Growing case this becomes
-
-$$
-t^* = t + \frac{w_{uv}-y_u-y_v}{2}.
-$$
-
-If the denominator is non-positive, the regions are not approaching one another under the current state assignment, so there is no future collision in that interval.
-
-The event queue stores future collision times. Processing events in non-decreasing order means the first moment an edge can become tight is handled before any dual constraint is violated.
-
-## 4. Tight edges and complementary slackness
-
-Let
-
-$$
-E_{tight}(t) = \{(u,v): y_u+y_v+\sum z_B = w_{uv}\}.
-$$
-
-For a feasible dual solution, complementary slackness says an optimal matching can be selected from tight edges, with the usual blossom boundary conditions. Sparse Blossom therefore needs to expose the tight subgraph at each event time, not the whole complete graph.
-
-The core invariant is:
-
-> An edge that has not reached its collision time is not yet required by the current tight-edge solve; an edge that reaches its collision time enters the candidate structure.
-
-The implementation still verifies the returned correction. A candidate set that cannot complete a faithful solve is never silently accepted.
-
-## 5. Blossoms in an event-driven solver
-
-When a tight edge is popped, the solver examines the alternating-tree roots:
-
-1. Different outer roots can grow an alternating tree or expose an augmenting path.
-2. An edge whose endpoints close an odd cycle in the same alternating structure forms a blossom.
-3. A blossom is contracted at its lowest common ancestor.
-4. The new region continues with the state implied by the outer/inner structure.
-5. An edge internal to an inner region is not an augmenting event.
-
-Shrinking is not merely a graph operation. It is a dual update. The outer and inner rates are chosen so the sum controlling an internal edge stays constant, which is why edges already known to be tight remain usable while the search continues.
-
-## 6. Why a radix heap fits the event stream
-
-Collision keys are processed in non-decreasing order. When weights are represented by bounded integer keys, a radix heap can exploit that monotonicity. With a binary heap, the queue work is logarithmic in the number of vertices. With a radix heap over keys bounded by `C`, the documented amortized bound is of the form
-
-$$
-O(E + V\log C).
-$$
-
-The manual also records the ordinary binary-heap bound `O(E log V)` for the event path. These are asymptotic implementation bounds, not wall-clock promises. A benchmark must report its machine, workload, distribution, and artifact separately.
-
-## 7. Candidate sparsification and fallback
-
-The matching candidate rule is adaptive:
-
-$$
-k = \max(12,\lceil k_{mult}\sqrt{n_{defects}}\rceil),
-$$
-
-with a documented default multiplier of `2.0`. Candidate generation is event-driven. If the sparse solve is detected to be incomplete or unfaithful, the solver escalates to the full graph.
-
-The guarantee is communicated this way:
-
-- syndrome faithfulness is a required checked property;
-- sparse region growth is documented as near-optimal within its tested scope;
-- exact MWPM remains the reference path for audited small matching codes;
-- no universal optimality or hardware performance claim follows from the asymptotic mechanism alone.
-
-## 8. A useful mental model
-
-Imagine each defect inflating a weighted ball. The radius is not a physical distance; it is a dual variable. When two balls meet, the connecting route becomes tight and the matching search can use it. If the tight edges contain an odd cycle, the cycle becomes a blossom and the dual motion changes locally.
-
-That model explains why the algorithm can skip the up-front all-pairs computation without changing the matching mathematics. It also explains why the implementation must track state transitions carefully: missing a collision is a dual-feasibility bug, while accepting an unverified sparse completion is a syndrome-faithfulness bug.
-
-## 9. How to evaluate it
-
-The manual points reviewers to the Sparse Blossom faithfulness test, the adaptive-`k` regression, and the candidate-set tests. A useful evaluation should record:
-
 ```text
-code family and distance
-detector graph and boundary convention
-noise model and edge weights
-defect distribution and batch shape
-decoder configuration and k multiplier
-seed, shots, environment, and commit
-raw output and SHA-256 hash
+(64, 6) (64, 7)
+explained True
 ```
 
-If optimality is the question, compare the matching objective against an exact oracle on an audited small code. If correctness is the question, verify `H @ c == s` for reachable syndromes. If logical performance is the question, score observables or cosets under one comparable noise model.
+For the first explanation choose zero as the first bit. Successive XORs reconstruct the remaining bits. Complementing the entire row gives the second explanation. Seven is odd, so their weights can never tie.
 
-## Takeaway
+```python
+first = np.zeros_like(answers)
+first[:, 1:] = np.bitwise_xor.accumulate(shots, axis=1)
+weights = first.sum(axis=1)
+best = np.minimum(weights, 7 - weights)
+print("wrong cost", np.count_nonzero(answers.sum(axis=1) != best))
+print("counts by cost", np.bincount(best.astype(int)))
+```
 
-Sparse Blossom is best understood as event-driven primal-dual matching, not as a generic shortcut around correctness. Growth exposes tight edges, the queue orders the moments at which those edges matter, and blossom state transitions preserve the dual structure. The shipped scope stays explicit: faithful and near-optimal in tested configurations, with escalation when sparse evidence is insufficient.
+```text
+wrong cost 0
+counts by cost [ 1  7 21 35]
+```
 
-## Reference
+There is one zero-cost syndrome. Seven single-bit corrections give seven more. Each of the 21 pairs of bits gives a distinct syndrome, and the remaining 35 come from triples. This independently explains the histogram. It also explains why extending the same test to an even length requires tolerating ties.
 
-Guillaume Lessard, *QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine*, v1.0.0, August 2026. DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046).
+## Which costs carry over to another shot?
+
+The script constructs one decoder outside the batch. Rebuilding it for each row would repeatedly pay for the same geometry. When a new circuit changes detectors or a new noise model changes their edge costs, revisit the construction. Reuse requires the model to mean the same thing.
+
+In the release tests, building the matching decoder took 5.5 to 8.4 times as long as PyMatching at distances 59 and above. Peak construction memory was 4.1 to 4.4 times PyMatching's at distances 21 to 51. A workload that builds many graphs and decodes only a few shots on each should include those costs.
+
+For repeated batches on one thread the throughput ratio ranged from 0.88 to 1.84 relative to PyMatching. It fell below one at distances 7 to 11. The [release comparison](/blog/24SparseBlossomSoftOutput/) provides the scope of the measurements. The [batch guide](/blog/34BatchThreads/) shows how to check row order before varying thread counts.
+
+If you want to test more than the histogram, shuffle the 64 input rows and undo the permutation on the answers. The minimum costs must follow the original rows. This makes a useful check on batch processing.
+
+## Limits
+
+The line example checks final costs with equal weights. It neither traces private events nor tests contraction on an odd cycle. The hand calculation describes a possible collision in algorithmic time. It gives no elapsed time on a processor. The performance figures belong to the release host and workloads, with no independent reproduction claimed. Sparse geometry alone gives no fixed latency bound for a dense shot.
+
+## References
+
+- [White paper](https://doi.org/10.5281/zenodo.25178874)
+- [User manual](https://doi.org/10.5281/zenodo.25175013)
+- [Release test results](https://doi.org/10.5281/zenodo.25176184)

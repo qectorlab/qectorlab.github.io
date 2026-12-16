@@ -1,159 +1,94 @@
-# Ambiguity Clustering and Learned Predecoders: Adding AI Without Moving the Proof
+# How to tell what an experimental decoder actually learned
 
 Author: Guillaume Lessard / qector.store  
-Source: QECTOR Decoder v3 Reference Manual v1.0.0  
-Date: August 2026  
-DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046)  
-Tags: qLDPC, ambiguity clustering, GNN, neural predecoder, decoder verification
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [User manual](https://doi.org/10.5281/zenodo.25175013) · [White paper](https://doi.org/10.5281/zenodo.25178874) · [Release test results](https://doi.org/10.5281/zenodo.25176184)
 
-## Abstract
+Suppose a decoder sees the same four check readings twice. On Monday a single bit flipped. On Tuesday the other four bits flipped together. If the decoder receives only those readings, it has no way to identify the day. More training cannot supply information that is missing at inference time.
 
-Belief propagation can leave only a small part of a qLDPC problem uncertain, even when its global hard decision is not faithful. Ambiguity clustering exploits that: freeze confident qubits, compute the residual syndrome, and solve disconnected ambiguous components exactly when they are small. QECTOR also exposes learned predecoder surfaces that supply priors or dynamic weights. The architectural boundary matters: learned components may influence the selected correction, but the final syndrome-faithfulness gate stays algebraic and independent of training quality.
+What a model can learn is how often each explanation occurs in a particular setting. Whether that helps depends on which setting supplied the labels, what the model sees at deployment and which part of the software produced the answer. We will use an exhaustive example to separate these questions.
 
-## 1. Confidence is not correctness
+## A small experiment where the labels disagree
 
-After BP, each qubit receives a posterior log-likelihood ratio `gamma_q`. A large magnitude means the model is confident about the bit. It does not prove the bit correct. A hard decision can still fail the syndrome equation
+Consider five neighboring data bits. Each sensor reports the XOR of an adjacent pair. A pattern of flips and its complement produce identical readings. There are 32 possible patterns and 16 possible syndromes. Each syndrome has two explanations, one of weight at most two and one of weight at least three. The weight counts the flipped bits.
 
-$$
-H\hat e \ne s \pmod 2.
-$$
+If we draw uniformly from those 32 patterns, each explanation within a pair is equally likely. Any fixed, faithful answer to a syndrome recovers exactly one member of its pair. A classifier could score perfectly on the check equations and still lose the encoded bit half of the time.
 
-The useful question is therefore not "did BP converge globally?" but "where is BP uncertain, and can that uncertainty be isolated?"
+Instead suppose each bit flips independently with probability one tenth. A pattern of weight one has probability 0.1 times 0.9 to the fourth power. Its weight-four partner has probability 0.9 times 0.1 to the fourth power. Their ratio is 729. A training set balanced by pattern would hide this strong asymmetry unless the loss or sampling scheme restored it.
 
-Choose a reliability threshold `tau` and partition the qubits:
+## An experimental decoder that needs no training data
 
-$$
-Q_{rel} = \{q : |\gamma_q| \ge \tau\},
-$$
+The manual describes `AmbiguityClusterDecoder` as belief propagation followed by enumeration inside ambiguous clusters. Belief propagation estimates which bits are likely to have flipped by exchanging messages between bits and checks. Enumeration tries assignments in a selected part of the problem. The scope of the enumeration matters. Searching one selected cluster exactly need not yield a global optimum.
 
-$$
-Q_{amb} = \{q : |\gamma_q| < \tau\}.
-$$
-
-Freeze the reliable set to its hard decision `e_rel` and compute the residual
-
-$$
-s_{res} = s + H_{rel}e_{rel} \pmod 2.
-$$
-
-If `s_res` is zero, the frozen assignment is already faithful. Otherwise the remaining work concentrates on the ambiguous support.
-
-## 2. Component-wise solving
-
-Build the Tanner-induced subgraph on `Q_amb`. When the component-separation condition holds, it decomposes into connected components `C_k` with disjoint column support. QECTOR's documented strategy is:
-
-1. Solve a component exactly by enumeration when its size is at most the configured `K_max`, documented as 12 by default.
-2. Use a restricted OSD-0 solve for larger components.
-3. Escalate if a component cannot satisfy its residual syndrome.
-4. XOR the component corrections with the frozen reliable assignment.
-
-The exact path searches the local space, not the full `2^n` space. It is attractive when BP confidence leaves small disconnected islands. It is not a promise that every qLDPC instance decomposes into small components.
-
-## 3. Faithfulness theorem
-
-Let each component solver return `e_k` satisfying
-
-$$
-H_{C_k}e_k = s_{res,k} \pmod 2.
-$$
-
-Construct
-
-$$
-c = e_{rel} + \bigoplus_k e_k.
-$$
-
-Because the component supports are disjoint and their residual equations sum to `s_res`,
-
-$$
-\begin{aligned}
-Hc
-  &= H_{rel}e_{rel} + H_{amb}e_{amb} \\
-  &= H_{rel}e_{rel} + s_{res} \\
-  &= H_{rel}e_{rel} + (s + H_{rel}e_{rel}) \\
-  &= s \pmod 2.
-\end{aligned}
-$$
-
-The threshold `tau` changes which representative is frozen and which work is enumerated. It does not change the algebraic conclusion, as long as every component residual is solved or escalated.
-
-## 4. Logical scoring remains a separate layer
-
-Faithfulness implies `c + e` lies in `ker(H)`. It does not identify whether that residual is a stabilizer or a logical operator. For a stabilizer code, the logical criterion remains
-
-$$
-c + e \in \operatorname{im}(H^T)
-$$
-
-for success. An exact local component solve can still pick a globally nontrivial logical coset when the code's logical structure crosses a component boundary. That is why the manual calls the method faithful and exact within clusters, but makes no universal logical-accuracy claim for any learned or thresholded configuration.
-
-## 5. Learned predecoders
-
-The manual describes two research-grade surfaces, available in the package as `NeuralPredecoder` and `GNNPredecoder`:
-
-- `NeuralPredecoder`: a small leaky-ReLU MLP trained with SGD.
-- `GNNPredecoder`: a message-passing network with a softplus edge readout that predicts dynamic per-edge weights.
+Run the following with QECTOR Mega 5.0.0 and NumPy, no key. Each possible error appears once. We also keep a separate probability for each row under the independent noise model.
 
 ```python
-from qector_decoder_v3 import NeuralPredecoder, GNNPredecoder
+from itertools import product
+import numpy as np
+import qector_mega as qm
+
+errors = np.array(list(product([0, 1], repeat=5)), dtype=np.uint8)
+checks = [[j, j + 1] for j in range(4)]
+s = errors[:, :-1] ^ errors[:, 1:]
+dec = qm.AmbiguityClusterDecoder(checks, 5, error_rate=0.1)
+c = dec.batch_decode(s)
+assert np.array_equal(c[:, :-1] ^ c[:, 1:], s)
+wrong = np.any(errors != c, axis=1)
+w = errors.sum(axis=1)
+mass = 0.1 ** w * 0.9 ** (5 - w)
+print("uniform", wrong.mean())
+print("independent flips", round(float(mass[wrong].sum()), 8))
+print("total probability", round(float(mass.sum()), 8))
 ```
-
-The learned output can influence BP priors, reliability ordering, or matching weights. A positive softplus readout is useful when the downstream matching path expects non-negative edge costs. But training data, architecture, calibration, and distribution shift all affect the result.
-
-The safe statement is therefore:
-
-> Learned surfaces are training-dependent research paths. Their accuracy is not claimed by the v1.0.0 manual without a surviving artifact. Their returned correction still passes the same `Hc = s` gate.
-
-This distinction serves both researchers and product teams. A model can be a useful prior without becoming the authority on correctness.
-
-## 6. A practical failure mode
-
-Suppose BP marks most qubits reliable but freezes one wrong bit. That bit contributes a nonzero term to `H_rel e_rel`, so the residual syndrome records the mistake. A component solver that ignores the residual may return a plausible-looking vector with the wrong boundary. A solver that receives `s_res` can repair it, and the final matrix product exposes any implementation bug immediately.
-
-The residual is not optional bookkeeping. It is the interface between a probabilistic front end and a deterministic algebraic back end.
-
-## 7. Choosing a threshold
-
-Raising `tau` makes more qubits ambiguous. That can improve the chance that the frozen set is reliable, but it also grows component sizes and enumeration cost. Lowering `tau` freezes more qubits and may leave a harder residual. The manual prescribes no universal threshold.
-
-A responsible experiment should record:
 
 ```text
-code family and matrix
-training or calibration artifact
-noise model and physical error rate
-tau and K_max
-component-size distribution
-faithfulness failures and escalations
-logical-observable results
-seed, environment, and raw artifact hash
+uniform 0.5
+independent flips 0.00856
+total probability 1.0
 ```
 
-A threshold tuned on one code family should not be described as a general decoder law.
+The two averages use the same decisions. Only the probability assigned to each row changes. On this particular code a nonzero residual that passes every check must flip all five bits. Comparing the full error and correction is therefore a valid logical test here. On a surface code a nonzero residual may be a product of checks. The [syndrome audit](/blog/25SyndromeAudit/) explains the distinction.
 
-## 8. Where this fits in routing
+The release manual reports 336 failures in 10,000 shots for ambiguity clustering on the gross code at 4 percent, compared with 282 for BP+LSD at order zero. At 6 percent the respective counts were 2,640 and 2,072. These comparisons give a reason to include a conventional baseline when trying a more complex method.
 
-Ambiguity clustering is a middle path between a full BP-OSD solve and an unverified learned guess:
+## Was a learned model present?
+
+A graph neural network, or GNN, updates features attached to graph elements by combining information from neighbors. A predecoder can use such information to propose a correction or guide a later stage. An application can also have a conventional route for inputs that the learned stage does not serve.
+
+The following separate example needs a licence with the `ml` capability. It asks about model state immediately after construction. It does not train a network.
+
+```python
+# needs the ml capability
+import qector_mega as qm
+
+checks = [[j, j + 1] for j in range(4)]
+hybrid = qm.HybridDecoder(checks, n_qubits=5)
+print("trained weights loaded", hybrid.weights_loaded)
+```
 
 ```text
-BP reliabilities
-      |
-      v
-freeze reliable bits -> residual -> solve ambiguous components
-      |
-      v
-verify H @ correction == syndrome
-      |
-      v
-score logical observables or escalate
+trained weights loaded False
 ```
 
-The routing layer may use a learned predecoder to choose weights or priors, but structural eligibility and syndrome verification stay deterministic. That separation lets a learned configuration be compared against an unlearned baseline without changing the correctness test.
+The release ships without trained weights. A successful constructor call establishes that the interface is available. To attribute a measured outcome to a trained model, keep the identity of the weights and the counts of shots served by each route. Report the overall result as well. The subset selected for a fallback may be systematically harder than the rest.
 
-## Takeaway
+## Build a test that can disagree with you
 
-Ambiguity clustering localizes uncertainty; it does not redefine correctness. Learned priors can make a decoder more informed, and exact local solves can reduce unnecessary global work, but both stay subordinate to the residual equation and the logical-coset metric. That is how to add AI to QEC without moving the proof goalposts.
+Split data by the unit of variation you expect after deployment. If calibration changes between days, reserve whole calibration periods. If you want to reuse the model at another distance, hold out that distance. A random split of shots from one calibration answers the narrower question of generalization within that calibration.
 
-## Reference
+Keep training labels away from the inference inputs. Choose any confidence cut using validation data. Then freeze the weights, the cut and the fallback policy before testing. Run the conventional decoder on exactly the same held-out shots and keep the disagreements for a [paired analysis](/blog/26PairedDecoderBenchmarks/).
 
-Guillaume Lessard, *QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine*, v1.0.0, August 2026. DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046).
+Include the cost of constructing features and running the fallback. If a method abstains, report how many shots it leaves unresolved. A model that serves only easy examples can have an impressive conditional success rate even if it contributes very little to the complete system.
+
+One useful control is to keep the entire pipeline in place and turn off the learned decision. Run both versions on identical rows. An improvement that survives this control may come from the conventional fallback or from changes to input processing. Then replace the weights with the chosen trained set and measure the incremental change. Include the number of examples that actually reached the model. If that number is zero, the experiment contains no evidence about the model itself.
+
+## Limits
+
+The enumeration measures one experimental algorithm on a repetition code. The licensed example checks an unloaded model. No training run, device calibration or comparison against a published neural decoder took place here. The gross-code figures describe ambiguity clustering on the release workload and say nothing about the accuracy of trained weights.
+
+## References
+
+- [User manual](https://doi.org/10.5281/zenodo.25175013)
+- [White paper](https://doi.org/10.5281/zenodo.25178874)
+- [Release test results](https://doi.org/10.5281/zenodo.25176184)
