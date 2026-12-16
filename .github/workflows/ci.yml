@@ -1,9 +1,13 @@
 name: CI
 
+# Runs on request only. The same steps run on the maintainer's machine with
+# `npm run verify` (in source/), and `npm run ship` runs them and publishes.
+# To run on every push again, put these two triggers back under `on:`:
+#   push:
+#     branches: [main]
+#   pull_request:
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

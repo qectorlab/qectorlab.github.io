@@ -9,7 +9,7 @@ QECTOR Mega v5.0.0 ships as seven proprietary Python wheels. The [release](https
 - `source/`: React, TypeScript, content, public assets, and build configuration.
 - `workers/qector-fulfilment/`: Legacy v3 Stripe webhook that signs and e-mails licence tokens (`qector.store/stripe/*`).
 - `workers/qector-headers/`: adds the security headers and cache policy to every response.
-- `scripts/security-audit.mjs`: checks the live headers, redirects and licence service (run nightly by `.github/workflows/security-audit.yml`).
+- `scripts/security-audit.mjs`: checks the live headers, redirects and licence service (run it with `npm run audit:live`; `.github/workflows/security-audit.yml` runs the same audit on request).
 - `gh-pages` branch: the built site, written by `npm run deploy`. Nothing is built or edited there by hand.
 
 ## Local Development
@@ -35,7 +35,7 @@ npm run ship               # verify, then deploy and push in one step
 npm run audit:live         # afterwards: headers, redirects and licence service on qector.store
 ```
 
-Nothing here needs GitHub Actions: the build, the checks and the publication all run on your machine. The CI workflow repeats `verify` when Actions minutes are available.
+Nothing here needs GitHub Actions: the build, the checks and the publication all run on your machine. Both workflows in `.github/workflows` are manual (`workflow_dispatch`): CI repeats `verify`, and the audit repeats `audit:live`.
 
 GitHub Pages serves the `gh-pages` branch, so only the built site is public on qector.store. The Workers are deployed separately with `npx wrangler deploy` from their own folders (see each folder's notes); deploy the site before `qector-headers` when both change, because the Worker's Content-Security-Policy is written for the current build.
 

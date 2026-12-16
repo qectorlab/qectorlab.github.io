@@ -1,8 +1,11 @@
 name: Production Security Audit
 
+# Runs on request only. `npm run audit:live` (in source/) runs the same audit
+# from the maintainer's machine. To run it nightly again, put this back under
+# `on:`:
+#   schedule:
+#     - cron: "17 3 * * *"
 on:
-  schedule:
-    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:
