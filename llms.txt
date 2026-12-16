@@ -38,6 +38,8 @@ pip install qector-mega==5.0.0
 
 - Website: https://qector.store/
 - Licensing & Access: https://qector.store/pricing/
+- How it works (decode path, choosing a decoder, typed errors, stated limits, glossary): https://qector.store/how-it-works/
+- Evidence & measured results: https://qector.store/evidence/
 - GitHub Repository: https://github.com/GuillaumeLessard/qector-mega
 - GitHub Release v5.0.0 (7 wheels + SHA256SUMS): https://github.com/GuillaumeLessard/qector-mega/releases/tag/v5.0.0
 - Launch Discussion: https://github.com/GuillaumeLessard/qector-mega/discussions/1
