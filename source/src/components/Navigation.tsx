@@ -24,6 +24,7 @@ import {
   UserRound,
   Briefcase,
   ScrollText,
+  Workflow,
   type LucideIcon,
 } from 'lucide-react';
 import { MEGA_LINKS, MEGA_VERSION } from '../lib/releases';
@@ -86,6 +87,11 @@ const DOCS: NavItem[] = [
     to: '/docs', icon: BookOpen,
     en: { label: 'Documentation Hub', desc: 'v5.0.0 manuals, Zenodo DOIs & guides' },
     fr: { label: 'Centre de documentation', desc: 'Manuels v5.0.0, DOI Zenodo et guides' },
+  },
+  {
+    to: '/how-it-works', icon: Workflow,
+    en: { label: 'How It Works', desc: 'The decode path, choosing a decoder, limits & glossary' },
+    fr: { label: 'Fonctionnement', desc: 'Chemin de décodage, choix du décodeur, limites et glossaire' },
   },
   {
     to: '/getting-started', icon: Terminal,

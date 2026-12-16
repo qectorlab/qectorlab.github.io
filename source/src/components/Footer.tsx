@@ -28,6 +28,7 @@ const COLUMNS: { en: string; fr: string; links: FooterLink[] }[] = [
     fr: 'Documentation',
     links: [
       { to: '/docs', en: 'Documentation Hub', fr: 'Centre de documentation' },
+      { to: '/how-it-works', en: 'How It Works', fr: 'Fonctionnement' },
       { to: '/getting-started', en: 'Getting Started', fr: 'Démarrage rapide' },
       { to: '/manual', en: 'User Manual', fr: 'Manuel d’utilisation' },
       { to: '/technical-reference', en: 'API Reference (159)', fr: 'Référence API (159)' },

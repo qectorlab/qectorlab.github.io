@@ -44,6 +44,7 @@ const GettingStarted = lazy(() => import('./pages/GettingStarted'));
 const UseCases = lazy(() => import('./pages/UseCases'));
 const Status = lazy(() => import('./pages/Status'));
 const Compare = lazy(() => import('./pages/Compare'));
+const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const Founder = lazy(() => import('./pages/Founder'));
 const Evidence = lazy(() => import('./pages/Evidence'));
 const Changelog = lazy(() => import('./pages/Changelog'));
@@ -101,6 +102,7 @@ export default function App() {
             <Route path="/use-cases" element={<UseCases />} />
             <Route path="/status" element={<Status />} />
             <Route path="/compare" element={<Compare />} />
+            <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/guillaume-lessard" element={<Founder />} />
             <Route path="/evidence" element={<Evidence />} />
             <Route path="/changelog" element={<Changelog />} />

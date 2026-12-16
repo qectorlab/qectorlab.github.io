@@ -3,7 +3,10 @@ import { useLocation } from 'react-router-dom';
 import Navigation from './Navigation';
 import Footer from './Footer';
 import BackToTop from './BackToTop';
+import Breadcrumbs from './Breadcrumbs';
+import DocsSidebar from './DocsSidebar';
 import { isFrenchPath } from '../lib/i18n';
+import { isDocsPath } from '../lib/siteNav';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -13,6 +16,8 @@ export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const hasNavigated = useRef(false);
   const isFrench = isFrenchPath(location.pathname);
+  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const docs = isDocsPath(path);
 
   useEffect(() => {
     // Keep <html lang> in sync with the route: French routes under /fr/*
@@ -73,7 +78,20 @@ export default function Layout({ children }: LayoutProps) {
       </a>
       <Navigation />
       <main id="main-content" tabIndex={-1} className="pt-[var(--q-header-h)] outline-none">
-        {children}
+        {docs ? (
+          <div className="docs-shell">
+            <DocsSidebar path={path} />
+            <div className="docs-shell__main">
+              <Breadcrumbs path={path} />
+              {children}
+            </div>
+          </div>
+        ) : (
+          <>
+            <Breadcrumbs path={path} />
+            {children}
+          </>
+        )}
       </main>
       <Footer />
       <BackToTop />

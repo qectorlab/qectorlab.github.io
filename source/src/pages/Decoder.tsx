@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
 import SectionHeader from '../components/SectionHeader';
+import DecodePath from '../components/DecodePath';
+import DecoderChooser from '../components/DecoderChooser';
 import AlgorithmCard from '../components/AlgorithmCard';
 import MetricsBand from '../components/MetricsBand';
 import CodeBlock from '../components/CodeBlock';
@@ -109,16 +111,14 @@ export default function Decoder() {
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7">
-              <span className="eyebrow-pill mb-5">
-                qector_mega v{MEGA_VERSION} · ~272,000 Lines of Rust
-              </span>
+              <span className="eyebrow-pill mb-5">The engine · qector_mega {MEGA_VERSION}</span>
               <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] mb-5 text-slate-50">
-                <NeuralReveal text={`QECTOR Mega v${MEGA_VERSION}`} triggerOnView={false} />
+                <NeuralReveal text="One engine, 65 decoder classes, one rule." triggerOnView={false} />
               </h1>
               <p className="text-lg text-slate-300 leading-relaxed mb-7">
-                A unified, closed-source Rust/PyO3 quantum error correction engine spanning exact matching, correlated
-                DEM decoding, overflow-free qLDPC BP-OSD/LSD, soft-output post-selection, streaming windows, f64 GPU
-                parity, native MCP/gRPC servers, and a 32-symbol frozen C ABI.
+                QECTOR Mega v{MEGA_VERSION} is a library of decoders for quantum error correction, written in Rust with
+                Python bindings. It covers matching, Union-Find, BP-OSD and BP+LSD, soft output, streaming windows and
+                GPU batch kernels. Every one of them returns a correction only when it reproduces the syndrome.
               </p>
               <div className="flex flex-wrap gap-3">
                 <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
@@ -165,12 +165,48 @@ export default function Decoder() {
       {/* Metrics Strip */}
       <MetricsBand metrics={MEGA_EVIDENCE_METRICS} heading="Verified r6 Release Test Results" narrow className="pb-6" />
 
+      {/* Decode path */}
+      <section className="section-feature section-padding" aria-labelledby="decoder-path">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="decoder-path"
+            index="01"
+            eyebrow="How a decode runs"
+            heading="One gate between every decoder and your code."
+            description="Every decoder writes its proposal into a buffer it cannot return. Only the gate turns that buffer into a correction, and only when it reproduces the syndrome."
+          />
+          <DecodePath />
+        </div>
+      </section>
+
+      {/* Decoder chooser */}
+      <section className="section-feature section-padding border-y border-slate-800/70 bg-[#060c16]/70" aria-labelledby="decoder-choose">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="decoder-choose"
+            index="02"
+            eyebrow="Choose a decoder"
+            heading="Start from what you are decoding."
+            description="Pick your input to see the decoder to try first, what is proved about it, and what the release tests measured."
+          />
+          <DecoderChooser />
+          <p className="mt-6 text-sm text-slate-400">
+            Every family, with its guarantee and its licence capability, is listed in{' '}
+            <Link to="/how-it-works#decoders" className="link-accent underline underline-offset-4">
+              How it works
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
       {/* Core & GPU Decoder Families */}
       <section className="section-band section-padding">
         <div className="max-w-6xl mx-auto">
           <SectionHeader
-            eyebrow="Decoder Families"
-            heading="Verified Core, qLDPC, and GPU Decoders"
+            index="03"
+            eyebrow="Decoder families"
+            heading="What each family is for."
             description="Every decoder returns a Correction only after clearing the internal Rust GF(2) residual gate, or raises a typed NativeError subclass."
           />
 
@@ -192,8 +228,9 @@ export default function Decoder() {
       <section className="section-band section-padding border-y border-slate-800/70 bg-[#050b1b]/60">
         <div className="max-w-5xl mx-auto">
           <SectionHeader
+            index="04"
             eyebrow="Specifications"
-            heading="Technical Specifications (v5.0.0)"
+            heading="Technical specifications."
           />
           <div className="card-surface overflow-x-auto !py-3" tabIndex={0} role="region" aria-label="QECTOR Mega v5.0.0 technical specifications">
             <table className="w-full min-w-[560px] text-sm text-left">

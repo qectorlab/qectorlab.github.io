@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
+import PageHero from '../components/PageHero';
+import SectionHeader from '../components/SectionHeader';
+import { CorrelatedMatchingChart, GrossCodeChart, GrossCodeTable, LatencyChart } from '../components/ResultCharts';
 import { MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 
@@ -64,24 +66,85 @@ export default function Compare() {
         description="Honest feature and r6 measured comparison of QECTOR Mega v5.0.0 against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom, including both verified speedups/accuracy wins and documented limitations."
       />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
+      <PageHero
+        narrow
+        eyebrow="Compare"
+        title="How QECTOR Mega compares with open-source decoders."
+        lead={
+          <>
+            PyMatching, <code className="font-mono text-cyan-200">ldpc</code> and{' '}
+            <code className="font-mono text-cyan-200">fusion-blossom</code> are open-source decoders. The charts below
+            pair QECTOR Mega v{MEGA_VERSION} with two of them on identical shots, and the table lists where each
+            library is the better choice.
+          </>
+        }
+        actions={
+          <>
+            <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
+              Test report, 78 pages
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+            <Link to="/how-it-works#decoders" className="btn-outline text-sm">
+              Choose a decoder
+            </Link>
+          </>
+        }
+        facts={[
+          { label: 'Against PyMatching 2.4.0', value: 'Same failures at 98 of 98 points' },
+          { label: 'Against ldpc 2.4.1', value: 'Fewer failures in 12 of 12 pairs' },
+          { label: 'Where PyMatching leads', value: 'Building a decoder from a large model' },
+        ]}
+      />
+
+      <section className="section-feature section-padding" aria-labelledby="compare-pymatching">
         <div className="max-w-6xl mx-auto">
-          <span className="eyebrow-pill mb-5">r6 Measured Comparison · Strengths &amp; Tradeoffs</span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
-            <NeuralReveal text={`How QECTOR Mega v${MEGA_VERSION} Compares`} triggerOnView={false} />
-          </h1>
-          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
-            PyMatching, <code className="font-mono text-cyan-200">ldpc</code>, and{' '}
-            <code className="font-mono text-cyan-200">fusion-blossom</code> are open-source decoders. The measurements below come from the{' '}
-            <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent">
-              78-page Release Test Results Report (DOI {MEGA_ZENODO_RECORDS[1].doi})
-            </a>. Check both build time and decode time when choosing a library.
-          </p>
+          <SectionHeader
+            id="compare-pymatching"
+            index="01"
+            eyebrow="Against PyMatching 2.4.0"
+            heading="The same failures, decoded sooner."
+            description="On circuit-level surface-code memory experiments from d = 3 to d = 99, SparseBlossomDecoder fails exactly the shots PyMatching fails at all 98 test points. The difference is in speed, in both directions."
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <LatencyChart />
+            <CorrelatedMatchingChart />
+          </div>
+          <div className="note mt-4">
+            <AlertTriangle size={18} aria-hidden="true" />
+            <p>
+              <strong>PyMatching builds its decoder faster.</strong> Building a matching decoder in QECTOR Mega takes 5.5
+              to 8.4 times PyMatching’s time at d ≥ 59 and holds 4.1 to 4.4 times its peak memory at d = 21 to 51. If
+              you rebuild large decoders often, measure both steps.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="section-padding pb-20">
+      <section className="section-feature section-padding border-y border-slate-800/70 bg-[#060c16]/70" aria-labelledby="compare-ldpc">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="compare-ldpc"
+            index="02"
+            eyebrow="Against ldpc 2.4.1"
+            heading="Fewer failures on the gross code."
+            description="On the [[144, 12, 12]] gross code under code-capacity noise, with the same settings and the same 20,000 shots per noise level, QECTOR Mega fails fewer shots in all 12 pairs. Where messages stay small, as on surface codes, the two libraries agree."
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <GrossCodeChart />
+            <GrossCodeTable />
+          </div>
+        </div>
+      </section>
+
+      <section className="section-feature section-padding pb-20" aria-labelledby="compare-table">
         <div className="max-w-6xl mx-auto space-y-8">
+          <SectionHeader
+            id="compare-table"
+            index="03"
+            eyebrow="Feature by feature"
+            heading="What each library covers."
+            description="A summary across four libraries. The open-source columns describe each project as its own documentation does."
+          />
           <div className="card-surface overflow-x-auto" tabIndex={0} role="region" aria-label="Decoder comparison matrix">
             <table className="w-full text-xs text-left">
               <thead>

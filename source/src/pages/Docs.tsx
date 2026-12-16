@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
+import PageHero from '../components/PageHero';
 import {
   CLAUDE_PLUGIN_RELEASE,
   MEGA_LINKS,
@@ -70,6 +70,13 @@ const COMPANION_V3_DOCS = [
   },
 ];
 
+// The shortest path from nothing installed to a decoded syndrome.
+const START_HERE = [
+  { to: '/installer', title: 'Install the wheel', text: 'One pip command on Linux, Windows or macOS. No compiler and no licence key.', go: 'Installation' },
+  { to: '/getting-started', title: 'Decode your first syndrome', text: 'Five runnable steps, each shown with the output it printed.', go: 'Getting started' },
+  { to: '/how-it-works', title: 'Understand the rule', text: 'What the gate checks, how to choose a decoder, and what is not promised.', go: 'How it works' },
+];
+
 export default function Docs() {
   return (
     <>
@@ -78,25 +85,46 @@ export default function Docs() {
         description="Official documentation hub for QECTOR Mega v5.0.0: installation, User Manual (DOI 25175013), White Paper (DOI 25178874), 78-page Test Report (DOI 25176184), and 159-symbol API index."
       />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
+      <PageHero
+        narrow
+        eyebrow="Documentation"
+        title="Install it, understand it, look things up."
+        lead={
+          <>
+            Everything for <code className="font-mono text-cyan-200">qector-mega {MEGA_VERSION}</code> in one place:
+            a 15-minute tutorial, a plain-language explanation of how the engine works, the manual, the API index and
+            the archived reports.
+          </>
+        }
+      />
+
+      <section className="section-padding pb-12" aria-labelledby="docs-start">
         <div className="max-w-6xl mx-auto">
-          <span className="eyebrow-pill mb-5">QECTOR Mega v{MEGA_VERSION} Documentation</span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
-            <NeuralReveal text="Documentation Hub" triggerOnView={false} />
-          </h1>
-          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
-            Everything required to install, verify, integrate, and audit{' '}
-            <code className="font-mono text-cyan-200">qector-mega {MEGA_VERSION}</code>, from quickstart snippets and
-            the 159-symbol API index to the permanent Zenodo PDFs and CycloneDX SBOMs.
-          </p>
+          <h2 id="docs-start" className="sr-only">
+            Start here
+          </h2>
+          <ol className="steps3">
+            {START_HERE.map((step, index) => (
+              <li key={step.to}>
+                <Link to={step.to}>
+                  <span className="steps3__n">{index + 1}</span>
+                  <span className="steps3__title">{step.title}</span>
+                  <span className="steps3__text">{step.text}</span>
+                  <span className="steps3__go">
+                    {step.go} <ArrowRight size={14} aria-hidden="true" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
       <section className="section-padding pb-20">
         <div className="max-w-6xl mx-auto space-y-12">
           {/* Primary v5.0.0 Docs */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {PRIMARY_DOCS.map((doc) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {PRIMARY_DOCS.filter((doc) => !START_HERE.some((step) => step.to === doc.to)).map((doc) => {
               const Icon = doc.icon;
               return (
                 <Link key={doc.to} to={doc.to} className="card-surface group flex flex-col justify-between">

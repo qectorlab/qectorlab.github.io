@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
 import CodeBlock from '../components/CodeBlock';
+import SectionHeader from '../components/SectionHeader';
+import DecodePath from '../components/DecodePath';
+import DecoderChooser from '../components/DecoderChooser';
 import {
   MEGA_INSTALL_SPEC,
   MEGA_LINKS,
@@ -26,11 +29,11 @@ export default function DecoderFR() {
         ]}
       />
 
-      <section className="pt-14 pb-16 md:py-24 section-padding">
-        <div className="max-w-5xl mx-auto">
-          <span className="eyebrow-pill mb-5">qector_mega v{MEGA_VERSION} · ~272 000 lignes de Rust</span>
+      <section className="pt-14 pb-12 md:py-20 section-padding">
+        <div className="max-w-6xl mx-auto">
+          <span className="eyebrow-pill mb-5">Le moteur · qector_mega {MEGA_VERSION}</span>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
-            <NeuralReveal text={`QECTOR Mega v${MEGA_VERSION}`} triggerOnView={false} />
+            <NeuralReveal text="Un moteur, 65 classes de décodeurs, une règle." triggerOnView={false} />
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-8">
             Moteur propriétaire de correction d’erreurs quantiques pour Python ({MEGA_WHEELS_COUNT} roues précompilées,
@@ -39,7 +42,7 @@ export default function DecoderFR() {
             infidèle sur 6,5 millions de tirs.
           </p>
 
-          <div className="flex flex-wrap gap-3 mb-10">
+          <div className="flex flex-wrap gap-3">
             <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
               <Download size={16} aria-hidden="true" />
               Roues v{MEGA_VERSION} &amp; SHA256SUMS
@@ -53,9 +56,56 @@ export default function DecoderFR() {
             </Link>
           </div>
 
+        </div>
+      </section>
+
+      {/* Decode path */}
+      <section className="section-feature section-padding" aria-labelledby="decoder-path">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="decoder-path"
+            index="01"
+            eyebrow="Déroulement d’un décodage"
+            heading="Une seule porte entre chaque décodeur et votre code."
+            description="Chaque décodeur écrit sa proposition dans un tampon qu’il ne peut pas renvoyer. Seule la porte en fait une correction, et seulement si elle reproduit le syndrome."
+          />
+          <DecodePath fr />
+        </div>
+      </section>
+
+      {/* Decoder chooser */}
+      <section className="section-feature section-padding border-y border-slate-800/70 bg-[#060c16]/70" aria-labelledby="decoder-choose">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="decoder-choose"
+            index="02"
+            eyebrow="Choisir un décodeur"
+            heading="Partez de ce que vous décodez."
+            description="Choisissez votre entrée pour voir le décodeur à essayer en premier, ce qui est démontré à son sujet et ce que les essais ont mesuré."
+          />
+          <DecoderChooser fr />
+          <p className="mt-6 text-sm text-slate-400">
+            Chaque famille, avec sa garantie et sa capacité de licence, figure dans{' '}
+            <Link to="/how-it-works#decoders" className="link-accent underline underline-offset-4">
+              Fonctionnement (en anglais)
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
+      <section className="section-feature section-padding" aria-labelledby="decoder-families">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="decoder-families"
+            index="03"
+            eyebrow="Familles de décodeurs"
+            heading="À quoi sert chaque famille."
+            description="Les chiffres viennent des essais de la version r6, sur des tirs identiques à ceux de la référence."
+          />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
             <div className="card-surface">
-              <h2 className="text-xl font-bold text-cyan-200 mb-2">Matching exact &amp; corrélé</h2>
+              <h3 className="text-xl font-bold text-cyan-200 mb-2">Matching exact &amp; corrélé</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 <code className="text-cyan-200">SparseBlossomDecoder</code> égale PyMatching 2.4.0 sur 98/98 points de
                 bruit de circuit (d&nbsp;=&nbsp;3–99) avec une accélération médiane de 1,58× (1,08–8,94×). Le matching corrélé
@@ -63,14 +113,14 @@ export default function DecoderFR() {
               </p>
             </div>
             <div className="card-surface">
-              <h2 className="text-xl font-bold text-cyan-200 mb-2">qLDPC BP-OSD / BP-LSD sans débordement</h2>
+              <h3 className="text-xl font-bold text-cyan-200 mb-2">qLDPC BP-OSD / BP-LSD sans débordement</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 12/12 victoires appariées contre <code className="text-cyan-200">ldpc 2.4.1</code> sur le code Gross
                 [[144,12,12]] grâce à φ(x) = -ln tanh(x/2) tabulé, évitant le débordement binary64 de tanh.
               </p>
             </div>
             <div className="card-surface">
-              <h2 className="text-xl font-bold text-cyan-200 mb-2">Parité GPU f64 (Tesla T4 r6)</h2>
+              <h3 className="text-xl font-bold text-cyan-200 mb-2">Parité GPU f64 (Tesla T4 r6)</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 <code className="text-cyan-200">CUDABpOsdDecoder</code> (f64, tables φ CPU) affiche 0/3,4 M tirs
                 discordants face au CPU; <code className="text-cyan-200">CUDABatchDecoder</code> (Union-Find) est
@@ -78,7 +128,7 @@ export default function DecoderFR() {
               </p>
             </div>
             <div className="card-surface">
-              <h2 className="text-xl font-bold text-cyan-200 mb-2">Sortie souple, streaming &amp; ABI C</h2>
+              <h3 className="text-xl font-bold text-cyan-200 mb-2">Sortie souple, streaming &amp; ABI C</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
                 <code className="text-cyan-200">SoftOutputDecoder</code>, fenêtres glissantes{' '}
                 <code className="text-cyan-200">StreamingDecoder</code>, adaptateurs Sinter (8 décodeurs) et Qiskit,

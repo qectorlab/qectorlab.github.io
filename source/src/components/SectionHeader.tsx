@@ -1,42 +1,43 @@
 import type { ReactNode } from 'react';
 
 interface SectionHeaderProps {
-  /** Optional small uppercase pill above the heading, e.g. "Performance" */
+  /** Short label above the heading, e.g. "How it works". */
   eyebrow?: string;
-  /** Main heading text or a component like <NeuralReveal /> */
+  /** Two-digit position of the section on the page, e.g. "02". */
+  index?: string;
   heading: ReactNode;
-  /** Supporting paragraph beneath the heading */
+  /** Supporting paragraph. On wide screens it sits beside the heading. */
   description?: ReactNode;
-  align?: 'center' | 'left';
-  maxWidth?: string;
+  /** `split` (default) puts the description beside the heading; `center` and `left` stack them. */
+  align?: 'split' | 'center' | 'left';
+  /** id for the <h2>, so the section can be labelled or linked. */
+  id?: string;
   className?: string;
 }
 
 /**
- * SectionHeader
- * Consistent eyebrow + heading + description pattern for every major
- * section across the site (Platform, Evidence, Pricing, etc).
+ * The heading block of a page section: a numbered label, a large heading and
+ * a short description. One pattern for every major section of the site.
  */
 export default function SectionHeader({
   eyebrow,
+  index,
   heading,
   description,
-  align = 'center',
-  maxWidth = 'max-w-3xl',
+  align = 'split',
+  id,
   className = '',
 }: SectionHeaderProps) {
-  const alignment = align === 'center' ? 'text-center mx-auto' : 'text-left';
-  const descAlign = align === 'center' ? 'mx-auto' : '';
-
   return (
-    <div className={`${maxWidth} ${alignment} mb-12 md:mb-16 ${className}`}>
-      {eyebrow && (
-        <span className="eyebrow-pill mb-4">
-          {eyebrow}
-        </span>
+    <div className={`sec-head sec-head--${align} ${className}`}>
+      {(eyebrow || index) && (
+        <div className="sec-head__label">
+          {index && <span className="sec-head__index">{index}</span>}
+          {eyebrow && <span>{eyebrow}</span>}
+        </div>
       )}
-      <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-balance mb-4">{heading}</h2>
-      {description && <p className={`text-secondary text-lg leading-relaxed text-pretty max-w-prose ${descAlign}`}>{description}</p>}
+      <h2 id={id}>{heading}</h2>
+      {description && <p>{description}</p>}
     </div>
   );
 }

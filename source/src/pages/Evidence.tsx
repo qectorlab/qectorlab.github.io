@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
+import PageHero from '../components/PageHero';
+import SectionHeader from '../components/SectionHeader';
+import { CorrelatedMatchingChart, GrossCodeChart, GrossCodeTable, LatencyChart, ThreadScalingChart } from '../components/ResultCharts';
 import CodeBlock from '../components/CodeBlock';
 import MetricsBand from '../components/MetricsBand';
 import {
@@ -78,38 +80,75 @@ export default function Evidence() {
         description="QECTOR Mega v5.0.0 five-record Zenodo evidence corpus (DOIs 25178874, 25176184, 25175013, 25180612, 25227313), 78-page r6 Release Test Results Report, and legacy v3 archive."
       />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
-        <div className="max-w-6xl mx-auto">
-          <span className="eyebrow-pill mb-5">
-            5 Permanent Zenodo DOIs · Build r6 (e409dda) · Released {MEGA_RELEASE_DATE}
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
-            <NeuralReveal text={`QECTOR Mega v${MEGA_VERSION} Evidence & Reports`} triggerOnView={false} />
-          </h1>
-          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
-            Every architectural, faithfulness, latency, qLDPC, and GPU claim for QECTOR Mega v{MEGA_VERSION} is backed by
-            five open Zenodo archival deposits, a 78-page Release Test Results Report, CycloneDX SBOMs, and SHA-256
-            sealed wheel manifests on GitHub Releases.
-          </p>
-          <div className="flex flex-wrap gap-3">
+      <PageHero
+        narrow
+        eyebrow="Evidence"
+        title="Every number on this site, with its source."
+        lead={
+          <>
+            The measurements of QECTOR Mega v{MEGA_VERSION} come from one release build, r6, and are archived in five
+            Zenodo records with permanent DOIs. This page shows the main results, where each one was measured, and what
+            was not tested.
+          </>
+        }
+        actions={
+          <>
             <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
               <FileText size={16} aria-hidden="true" />
-              78-Page Test Results Report (DOI)
+              Test report, 78 pages
             </a>
-            <a href={MEGA_LINKS.zenodoCommunity} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
-              QECTOR Research Archive
+            <a href={MEGA_ZENODO_RECORDS[0].url} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              White paper
               <ExternalLink size={14} aria-hidden="true" />
             </a>
             <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
-              GitHub Release v{MEGA_VERSION} &amp; SHA256SUMS
+              Wheels and SHA256SUMS
               <ExternalLink size={14} aria-hidden="true" />
             </a>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+        facts={[
+          { label: 'Build', value: 'r6 (e409dda)' },
+          { label: 'Released', value: MEGA_RELEASE_DATE },
+          { label: 'Test hardware', value: 'One Xeon model, one Tesla T4' },
+          { label: 'Records', value: '5 Zenodo DOIs' },
+        ]}
+      />
 
       {/* Metrics Summary */}
-      <MetricsBand metrics={MEGA_EVIDENCE_METRICS} heading="Headline r6 Measurements" detailed narrow className="pb-14" />
+      <MetricsBand metrics={MEGA_EVIDENCE_METRICS} heading="Headline r6 Measurements" detailed narrow className="pb-6" />
+
+      {/* Measured results */}
+      <section className="section-feature section-padding" aria-labelledby="evidence-measured">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="evidence-measured"
+            index="01"
+            eyebrow="Measured results"
+            heading="Compared on identical shots."
+            description="Each chart pairs a QECTOR Mega decoder with a reference decoder on the same shots. Open “View as a table” under a chart for the numbers."
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <CorrelatedMatchingChart />
+            <LatencyChart />
+            <GrossCodeChart />
+            <div className="grid gap-4">
+              <ThreadScalingChart />
+              <div className="limits">
+                <h3>Read these results with their limits</h3>
+                <ul>
+                  <li>No threshold value is given for any decoder.</li>
+                  <li>All CPU measurements come from one Xeon model and all GPU measurements from one Tesla T4, on Linux.</li>
+                  <li>No independent group has reproduced the results.</li>
+                  <li>Building a matching decoder takes 5.5 to 8.4 times PyMatching’s time at d ≥ 59.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <h3 className="mt-10 mb-3 text-lg font-semibold text-slate-100">Gross code: failure counts behind the chart</h3>
+          <GrossCodeTable />
+        </div>
+      </section>
 
       {/* 5-Record v5.0.0 Zenodo Corpus */}
       <section className="section-padding pb-16">

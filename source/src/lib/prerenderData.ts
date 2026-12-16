@@ -308,6 +308,17 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     body: page(h1('Documentation Hub') + p(`Official v${MEGA_VERSION} manuals, Zenodo DOIs, API index, and archived v3 companion references.`)),
   },
   {
+    path: '/how-it-works',
+    title: `How QECTOR Mega v${MEGA_VERSION} Works · Decode Path, Decoders and Limits`,
+    description:
+      'A plain-language guide to QECTOR Mega v5.0.0: the gate that checks every correction, how to choose a decoder, the eight typed errors, the stated limits and a glossary.',
+    heading: 'What happens between a syndrome and a correction.',
+    body: page(
+      h1('What happens between a syndrome and a correction.') +
+        p('A correction is returned only when it reproduces the syndrome; every other outcome is a typed error. This page explains the decode path, how to choose a decoder, the typed errors, the stated limits and the terms used on this site.'),
+    ),
+  },
+  {
     path: '/manual',
     title: `User Manual · QECTOR Mega v${MEGA_VERSION}`,
     description:
