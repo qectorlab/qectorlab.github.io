@@ -55,7 +55,10 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: calc(var(--q-header-h) + 24px);
+    /* Every scroll to a section (a link, a deep link, client-side navigation)
+       stops clear of the fixed header. One rule, on the scroll container:
+       `:target` is not updated by client-side navigation. */
+    scroll-padding-top: calc(var(--q-header-h) + 26px);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scrollbar-color: #26344a var(--q-bg);
@@ -117,10 +120,6 @@
     outline: 3px solid #68fada;
     outline-offset: 4px;
     border-radius: 4px;
-  }
-
-  :target {
-    scroll-margin-top: calc(var(--q-header-h) + 26px);
   }
 
   summary {

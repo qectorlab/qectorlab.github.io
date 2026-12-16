@@ -12,6 +12,9 @@ function headingLabel(heading: Element): string {
   return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
+/** A heading counts as reached once it is this close to the top of the window (below the header). */
+const REACHED_PX = 130;
+
 /**
  * Reading aids for an article: a progress bar under the header and, on wide
  * screens, a table of contents that follows the reader.
@@ -28,62 +31,57 @@ export default function ArticleAids() {
   const [active, setActive] = useState<string | null>(null);
   const bar = useRef<HTMLSpanElement>(null);
 
-  // Table of contents: the article's Markdown renderer is a lazy chunk, so the
-  // headings are looked for over the next frames.
   useEffect(() => {
-    let frame = 0;
+    let headings: HTMLElement[] = [];
+    let searchFrame = 0;
+    let scrollFrame = 0;
     let tries = 0;
-    let observer: IntersectionObserver | null = null;
+
+    // Where the reader is: progress through the article (the footer does not
+    // count) and the last section heading that has passed under the header.
+    // Recomputed from positions, so it is also right after a jump to a section.
+    const update = () => {
+      scrollFrame = 0;
+      const article = document.querySelector<HTMLElement>('article.prose');
+      if (bar.current) {
+        let done = 0;
+        if (article) {
+          const rect = article.getBoundingClientRect();
+          const travel = rect.height - window.innerHeight * 0.6;
+          if (travel > 0) done = Math.min(1, Math.max(0, (REACHED_PX - rect.top) / travel));
+        }
+        bar.current.style.transform = `scaleX(${done.toFixed(4)})`;
+      }
+      let current: string | null = null;
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > REACHED_PX) break;
+        current = heading.id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(update);
+    };
+
+    // The article's Markdown renderer is a lazy chunk, so its headings are
+    // looked for over the next frames.
     const collect = () => {
-      const headings = Array.from(document.querySelectorAll<HTMLElement>('article.prose h2[id]'));
+      headings = Array.from(document.querySelectorAll<HTMLElement>('article.prose h2[id]'));
       if (headings.length === 0) {
-        if (++tries < 300) frame = requestAnimationFrame(collect);
+        if (++tries < 300) searchFrame = requestAnimationFrame(collect);
         return;
       }
       setItems(headings.map((h) => ({ id: h.id, label: headingLabel(h) })));
-      if (typeof IntersectionObserver === 'undefined') return;
-      // The current section is the last heading that has passed under the header.
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) setActive(entry.target.id);
-          }
-        },
-        { rootMargin: '-96px 0px -65% 0px' },
-      );
-      headings.forEach((h) => observer!.observe(h));
+      update();
     };
-    frame = requestAnimationFrame(collect);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-    };
-  }, []);
+    searchFrame = requestAnimationFrame(collect);
 
-  // Progress through the article (not the whole page: the footer does not count).
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const article = document.querySelector<HTMLElement>('article.prose');
-      if (!bar.current) return;
-      if (!article) {
-        bar.current.style.transform = 'scaleX(0)';
-        return;
-      }
-      const rect = article.getBoundingClientRect();
-      const travel = rect.height - window.innerHeight * 0.6;
-      const done = travel > 0 ? Math.min(1, Math.max(0, (120 - rect.top) / travel)) : 0;
-      bar.current.style.transform = `scaleX(${done.toFixed(4)})`;
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(searchFrame);
+      cancelAnimationFrame(scrollFrame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };

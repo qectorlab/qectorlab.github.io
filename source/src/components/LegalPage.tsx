@@ -71,7 +71,7 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
           </nav>
 
           {doc.sections.map((s) => (
-            <div key={s.id} id={s.id} className={`card-surface scroll-mt-24 ${s.accent ? 'border-cyan-300/25' : ''}`}>
+            <div key={s.id} id={s.id} className={`card-surface ${s.accent ? 'border-cyan-300/25' : ''}`}>
               <h2 className="text-xl font-bold mb-4">{s.heading}</h2>
               {s.paras?.map((p, i) => (
                 <p key={i} className="text-secondary text-sm leading-relaxed mb-3 last:mb-0">
