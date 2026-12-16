@@ -29,8 +29,8 @@ pip install qector-mega==5.0.0
 - Technical White Paper (29 pp.): https://doi.org/10.5281/zenodo.25178874
 - Release Test Results Report (78 pp., v3): https://doi.org/10.5281/zenodo.25176184
 - User Manual (52 pp.): https://doi.org/10.5281/zenodo.25175013
-- Signed Provenance & SBOM Archive: https://doi.org/10.5281/zenodo.25180612
-- Supplemental Archive Deposit: https://doi.org/10.5281/zenodo.25227313
+- Signed Linux Provenance & SBOM Archive: https://doi.org/10.5281/zenodo.25180612
+- Cross-platform wheel archive: https://doi.org/10.5281/zenodo.25227313
 
 ## Official Distribution & Community Links
 
@@ -49,4 +49,4 @@ pip install qector-mega==5.0.0
 - Legacy GitHub (`qector-decoder`): https://github.com/GuillaumeLessard/qector-decoder
 - Legacy Reference Manual DOI: https://doi.org/10.5281/zenodo.21941046
 - Workbench GUI v1.0.7 (targets legacy v3): https://qector.store/workbench/
-- Claude Plugin v2.0.1 (targets legacy v3): https://qector.store/claude-plugin/
+- Claude Plugin v2.0.2 (targets legacy v3): https://qector.store/claude-plugin/

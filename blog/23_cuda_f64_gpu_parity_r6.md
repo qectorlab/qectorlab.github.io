@@ -12,7 +12,7 @@ In release candidate **r5**, `CUDABpOsdDecoder` ran belief propagation in `f32` 
 
 ## 1. Why `f32` Diverged Even Under Identical Algebra
 
-Belief propagation feeds soft posterior magnitudes $|\gamma_q|$ into OSD column sorting. When two qubits have nearly tied posteriors, a 1-ULP rounding difference in `f32`—or an FMA instruction rounding `a * b + c` once instead of twice—swaps their position in the OSD pivot order. The resulting correction is still syndrome-faithful ($H c = s$), but selects a different basis representative and occasionally a different logical coset.
+Belief propagation feeds soft posterior magnitudes $|\gamma_q|$ into OSD column sorting. When two qubits have nearly tied posteriors, a 1-ULP rounding difference in `f32`, or an FMA instruction rounding `a * b + c` once instead of twice, swaps their position in the OSD pivot order. The resulting correction is still syndrome-faithful ($H c = s$), but selects a different basis representative and occasionally a different logical coset.
 
 For scientific reproducibility and hardware-in-the-loop auditing, "probably close to CPU" is not good enough. Teams need to know whether switching from CPU to GPU changes the decoded distribution.
 

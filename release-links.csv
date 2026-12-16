@@ -1,0 +1,61 @@
+Resource,URL,Scope
+zenodoCommunity,https://zenodo.org/communities/id01t/,QECTOR Mega 5.0.0
+githubRepo,https://github.com/GuillaumeLessard/qector-mega,QECTOR Mega 5.0.0
+githubRelease,https://github.com/GuillaumeLessard/qector-mega/releases/tag/v5.0.0,QECTOR Mega 5.0.0
+githubDiscussion,https://github.com/GuillaumeLessard/qector-mega/discussions/1,QECTOR Mega 5.0.0
+pypiRoot,https://pypi.org/project/qector-mega/,QECTOR Mega 5.0.0
+pypiRelease,https://pypi.org/project/qector-mega/5.0.0/,QECTOR Mega 5.0.0
+mailto,mailto:admin@qector.store,QECTOR Mega 5.0.0
+licensingMailto,mailto:admin@qector.store?subject=QECTOR%20Mega%20v5.0.0%20Licensing%20%26%20Evaluation,QECTOR Mega 5.0.0
+bluesky,https://bsky.app/profile/id01t.bsky.social,QECTOR Mega 5.0.0
+orcid,https://orcid.org/0009-0000-3465-3753,QECTOR Mega 5.0.0
+linkedin,https://www.linkedin.com/in/qector/,QECTOR Mega 5.0.0
+githubOrg,https://github.com/qectorlab,QECTOR Mega 5.0.0
+githubAuthor,https://github.com/GuillaumeLessard,QECTOR Mega 5.0.0
+legacyPypi,https://pypi.org/project/qector-decoder-v3/,Legacy v3
+legacyGithub,https://github.com/GuillaumeLessard/qector-decoder,Legacy v3
+proofRepo,https://github.com/GuillaumeLessard/qector-proof,Legacy v3
+claudePluginRepo,https://github.com/GuillaumeLessard/qector-claude-plugin,Legacy v3
+workbenchWinRepo,https://github.com/qectorlab/qector-decoder-workbench-windows/releases,Legacy v3
+workbenchLinuxRepo,https://github.com/qectorlab/qector-decoder-workbench-linux/releases,Legacy v3
+Technical White Paper,https://doi.org/10.5281/zenodo.25178874,"Architecture, type-enforced faithfulness contract, measured results, and scope boundaries (29 pp.)"
+Release Test Results (revision 3),https://doi.org/10.5281/zenodo.25176184,"78-page r6 verification report: 6.5M shots, 98 matching points, qLDPC Gross code, Tesla T4 f64 GPU parity"
+User Manual,https://doi.org/10.5281/zenodo.25175013,"Complete API reference (65 classes, 83 functions), typed errors, Sinter/Qiskit adapters, offline QM4 licensing (52 pp.)"
+Signed Linux Provenance & SBOM,https://doi.org/10.5281/zenodo.25180612,"Signed manifests, CycloneDX SBOMs and raw results for the five Linux r6 wheels only."
+"Python wheels for Linux, Windows and macOS",https://doi.org/10.5281/zenodo.25227313,All seven release wheels and SHA256SUMS. The two portable CPU builds postdate the Linux signature.
+v3 reference manual,https://doi.org/10.5281/zenodo.21941046,Legacy v3
+Home,https://qector.store/,Site
+about,https://qector.store/about/,Site
+decoder,https://qector.store/decoder/,Site
+workbench,https://qector.store/workbench/,Site
+mcp-server,https://qector.store/mcp-server/,Site
+claude-plugin,https://qector.store/claude-plugin/,Site
+blog,https://qector.store/blog/,Site
+pricing,https://qector.store/pricing/,Site
+fr/pricing,https://qector.store/fr/pricing/,Site
+commercial,https://qector.store/commercial/,Site
+contact,https://qector.store/contact/,Site
+license,https://qector.store/license/,Site
+fr/license,https://qector.store/fr/license/,Site
+fr/decoder,https://qector.store/fr/decoder/,Site
+privacy,https://qector.store/privacy/,Site
+terms,https://qector.store/terms/,Site
+fr/terms,https://qector.store/fr/terms/,Site
+refund,https://qector.store/refund/,Site
+fr/refund,https://qector.store/fr/refund/,Site
+fr/privacy,https://qector.store/fr/privacy/,Site
+license-agreement,https://qector.store/license-agreement/,Site
+fr/license-agreement,https://qector.store/fr/license-agreement/,Site
+security,https://qector.store/security/,Site
+fr,https://qector.store/fr/,Site
+getting-started,https://qector.store/getting-started/,Site
+use-cases,https://qector.store/use-cases/,Site
+status,https://qector.store/status/,Site
+compare,https://qector.store/compare/,Site
+guillaume-lessard,https://qector.store/guillaume-lessard/,Site
+evidence,https://qector.store/evidence/,Site
+changelog,https://qector.store/changelog/,Site
+technical-reference,https://qector.store/technical-reference/,Site
+docs,https://qector.store/docs/,Site
+installer,https://qector.store/installer/,Site
+manual,https://qector.store/manual/,Site
