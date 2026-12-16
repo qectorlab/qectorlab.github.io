@@ -104,6 +104,14 @@ The 201 discarded shots contained 50 of the 85 logical failures. This small circ
 
 To run sweeps over many circuits, pass `custom_decoders=qector_decoders()` from `qector_mega.sinter_plugin` to sinter, as in step 5 of the [tutorial](/getting-started/).
 
+## 7. Limits
+
+- Every figure comes from one host: an Intel Xeon at 2.00 GHz with 8 virtual CPUs. No outside group has reproduced the measurements yet.
+- PyMatching builds a decoder faster and with less memory, and its one-thread batch throughput is higher at distances 7 to 11.
+- The correlated mode is tied with PyMatching's on failures from distance 5 up; its throughput is below PyMatching's at the low end of the measured range.
+- The gap is not a calibrated probability, and nothing is proved about the windowed decoder beyond faithfulness.
+- No threshold value is claimed for any decoder.
+
 ## References
 
 - Complete tables and confidence intervals: [release test results, doi:10.5281/zenodo.25176184](https://doi.org/10.5281/zenodo.25176184)

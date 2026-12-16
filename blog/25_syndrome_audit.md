@@ -55,6 +55,16 @@ for weight, row in enumerate(counts):
     print(weight, *row)
 ```
 
+```text
+weight  patterns  failed_checks  logical_flips
+0 1 0 0
+1 5 0 0
+2 10 0 0
+3 10 0 10
+4 5 0 5
+5 1 0 1
+```
+
 The first test multiplies the residual by the check matrix. A nonzero entry means that one of the sensors would still report a disagreement after correction. When that test passes, all five residual bits have to agree. Reading the first bit is then enough to distinguish the two possibilities for this particular code.
 
 That shortcut depends on the matrix. In a surface code, many nonzero residuals act trivially on the logical information. A stabilizer can change a correction vector without changing the encoded state. For circuit simulations use the predicted observable flips and compare them with the sampled observables, as in the [Stim walkthrough](/getting-started/).
@@ -87,6 +97,12 @@ for p in (0.01, 0.05, 0.10):
         for w, row in enumerate(counts)
     )
     print(f"{p:.0%} physical -> {failure:.8%} logical")
+```
+
+```text
+1% physical -> 0.00098506% logical
+5% physical -> 0.11581250% logical
+10% physical -> 0.85600000% logical
 ```
 
 At one percent physical noise the logical error probability is 0.00098506 percent. The weight-three contribution dominates. The weight-five error remains a certain logical failure whenever it occurs, but its probability is only one in ten billion under this model.

@@ -47,6 +47,26 @@ pip install qector-mega==5.0.0
 - Bluesky: https://bsky.app/profile/id01t.bsky.social
 - Author ORCID: https://orcid.org/0009-0000-3465-3753
 
+## Articles (6, in reading order)
+
+Foundations:
+- [A decoder can satisfy every check and still lose the logical bit](https://qector.store/blog/25SyndromeAudit/): Enumerate all 32 error patterns of a repetition code and calculate the logical error probability under three noise levels.
+
+Algorithms:
+
+Noise models:
+
+Practice:
+- [How to compare two decoders on the same 2,000 shots](https://qector.store/blog/26PairedDecoderBenchmarks/): Run plain and correlated matching on one Stim sample, count which shots change, and interpret a paired test.
+
+Systems:
+
+Release notes:
+- [How QECTOR Mega makes an unfaithful answer impossible to return](https://qector.store/blog/21QectorMegaV5Architecture/): The one rule every decoder in version 5 obeys, how the Rust type system enforces it, and what 6.5 million test shots showed.
+- [Why belief propagation breaks at 38.12, and how to avoid it](https://qector.store/blog/22QldpcGrossCodeOverflow/): A rounding effect in tanh makes a textbook formula lose all information on the gross code. The cause, the fix, and what it changed in 12 comparisons.
+- [The GPU gave different answers on 4,743 shots: the cause and the fix](https://qector.store/blog/23CudaF64GpuParity/): Why two correct programs can disagree in the last digit, how the GPU kernel was made identical to the CPU decoder, and what that costs in speed.
+- [Matching in version 5: the same answers as PyMatching, and three additions](https://qector.store/blog/24SparseBlossomSoftOutput/): Where sparse blossom equals PyMatching and where it is slower, what correlated matching, soft output and streaming add, and an experiment to run.
+
 ## Legacy v3 Archive & Companion Tools
 
 - Legacy PyPI (`qector-decoder-v3` 1.0.1): https://pypi.org/project/qector-decoder-v3/
