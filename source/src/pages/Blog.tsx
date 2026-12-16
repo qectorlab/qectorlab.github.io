@@ -43,7 +43,7 @@ export default function Blog() {
       <section className="section-padding pb-24">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center flex-wrap gap-4 mb-5">
-            <input type="search" className="bg-slate-900 border border-slate-600 rounded-lg px-4 py-3 w-full sm:max-w-md"
+            <input type="search" className="field !py-3 sm:max-w-md"
               placeholder="Search by title, topic or release" aria-label="Search articles"
               value={query} onChange={event => setQuery(event.target.value)} />
             <span role="status" className="text-sm text-slate-300">{filtered.length} of {blogPosts.length} articles</span>

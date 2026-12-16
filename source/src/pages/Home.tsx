@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import ReleaseHero from '../components/ReleaseHero';
 import SectionHeader from '../components/SectionHeader';
+import MetricsBand from '../components/MetricsBand';
 import CodeBlock from '../components/CodeBlock';
 import CopyTextButton from '../components/CopyEmailButton';
 import {
@@ -12,6 +13,7 @@ import {
   MEGA_ZENODO_RECORDS,
 } from '../lib/releases';
 import {
+  Archive,
   ArrowRight,
   CheckCircle2,
   Cpu,
@@ -40,7 +42,7 @@ const CAPABILITY_HIGHLIGHTS = [
     icon: Zap,
     tag: 'Exact & Correlated Matching',
     title: 'Sparse Blossom & Correlated MWPM',
-    desc: 'Shot-for-shot LER parity with PyMatching 2.4.0 across all 98 circuit-noise points (d=3..99, up to 970,200 detectors) with 1.58× median latency speedup and 1/6–1/3 multithreaded PSS memory.',
+    desc: 'Shot-for-shot LER parity with PyMatching 2.4.0 across all 98 circuit-noise points (d\u00a0=\u00a03–99, up to 970,200 detectors) with 1.58× median latency speedup and 1/6–1/3 multithreaded PSS memory.',
     proof: '1.08–8.94× single-shot speedup · 98/98 parity',
   },
   {
@@ -48,7 +50,7 @@ const CAPABILITY_HIGHLIGHTS = [
     tag: 'qLDPC & Hypergraphs',
     title: 'Overflow-Free BP-OSD & BP-LSD',
     desc: 'Beats ldpc 2.4.1 in 12/12 paired comparisons on the [[144,12,12]] Gross code (repeated in a second run 12/12) via tabulated φ(x) = -ln tanh(x/2) that eliminates binary64 tanh overflow.',
-    proof: '12/12 paired wins · z = -3.30 to -8.00',
+    proof: '12/12 paired wins · z\u00a0=\u00a0-3.30 to -8.00',
   },
   {
     icon: Cpu,
@@ -76,29 +78,12 @@ export default function Home() {
       <ReleaseHero />
 
       {/* Verified Metrics Band */}
-      <section className="release-stats relative z-10 pb-16 section-padding" aria-labelledby="verified-metrics">
-        <h2 id="verified-metrics" className="sr-only">
-          Verified r6 Release Test Results
-        </h2>
-        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {MEGA_EVIDENCE_METRICS.map((m) => (
-            <div key={m.label} className="card-surface flex flex-col justify-between">
-              <div>
-                <div className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 mb-2">
-                  {m.label}
-                </div>
-                <div className="text-3xl md:text-4xl font-extrabold text-slate-50 metric-num tracking-tight mb-1.5">
-                  {m.value}
-                </div>
-                <div className="text-xs font-medium text-slate-200 mb-3">{m.sublabel}</div>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed pt-3 border-t border-slate-800/80">
-                {m.detail}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <MetricsBand
+        metrics={MEGA_EVIDENCE_METRICS}
+        heading="Verified r6 Release Test Results"
+        detailed
+        className="relative z-10 pb-6"
+      />
 
       {/* Engine Capabilities & Visual Showcase */}
       <section className="section-feature section-padding" aria-labelledby="engine-overview">
@@ -136,7 +121,7 @@ export default function Home() {
             </div>
 
             <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-cyan-300 uppercase tracking-wider">
+              <div className="kicker">
                 <Lock size={14} aria-hidden="true" />
                 Proprietary Compiled Wheels · Zero Telemetry · Offline Ed25519
               </div>
@@ -170,7 +155,7 @@ export default function Home() {
                 <div key={item.title} className="card-surface flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-3 mb-4">
-                      <span className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-300">
+                      <span className="kicker">
                         <Icon size={16} aria-hidden="true" />
                         {item.tag}
                       </span>
@@ -195,7 +180,7 @@ export default function Home() {
           <SectionHeader
             eyebrow="Hands-On Verification"
             heading="Inspect the Syndrome Contract Live"
-            description="Toggle physical qubit errors on a d=3 planar stabilizer slice and run exact MWPM in your browser, or install qector-mega==5.0.0 locally in seconds."
+            description="Toggle physical qubit errors on a d&nbsp;=&nbsp;3 planar stabilizer slice and run exact MWPM in your browser, or install the wheel and run the same check locally."
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -211,13 +196,13 @@ export default function Home() {
               </Suspense>
             </div>
             <div className="lg:col-span-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono uppercase tracking-wider text-cyan-300 flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <span className="kicker">
                   <Terminal size={14} aria-hidden="true" />
                   Python Quickstart (qector_mega {MEGA_VERSION})
                 </span>
-                <Link to="/getting-started" className="text-xs font-semibold text-cyan-300 hover:underline">
-                  Full 15-min tutorial →
+                <Link to="/getting-started" className="link-accent text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap">
+                  Full 15-minute tutorial <ArrowRight size={13} aria-hidden="true" />
                 </Link>
               </div>
               <CodeBlock code={QUICKSTART_CODE} language="python" filename="quickstart_v5.py" />
@@ -227,7 +212,8 @@ export default function Home() {
                   Requires NumPy <code className="text-cyan-200">&gt;=1.24</code> with explicit{' '}
                   <code className="text-cyan-200">uint8</code> syndrome arrays (Python lists raise{' '}
                   <code className="text-cyan-200">TypeError</code>). All native failures raise typed subclasses of{' '}
-                  <code className="text-gold-300">NativeError(ValueError)</code> · never silent bad corrections.
+                  <code className="text-gold-300">NativeError(ValueError)</code>, so a bad correction is never
+                  returned silently.
                 </p>
               </div>
             </div>
@@ -272,6 +258,35 @@ export default function Home() {
                 </div>
               </a>
             ))}
+            <a
+              href={MEGA_LINKS.zenodoCommunity}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="card-surface group flex flex-col justify-between border-dashed"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="kicker">
+                    <Archive size={15} aria-hidden="true" />
+                    Community
+                  </span>
+                  <ExternalLink
+                    size={14}
+                    aria-hidden="true"
+                    className="text-slate-500 group-hover:text-cyan-300 transition-colors"
+                  />
+                </div>
+                <h3 className="text-lg font-bold text-slate-100 group-hover:text-cyan-200 transition-colors mb-2">
+                  QECTOR Research Archive
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  All five v{MEGA_VERSION} records and the archived v3 deposits in one Zenodo community.
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-slate-800/80 font-mono text-xs text-cyan-300">
+                zenodo.org/communities/id01t
+              </div>
+            </a>
           </div>
 
           <div className="text-center">

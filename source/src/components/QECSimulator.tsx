@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
-import { ShieldCheck, ShieldAlert, Sparkles, RefreshCw, HelpCircle } from 'lucide-react';
+import { ShieldCheck, ShieldAlert, Sparkles, Play, HelpCircle } from 'lucide-react';
 
 interface Node {
   id: string;
@@ -320,24 +320,26 @@ export default function QECSimulator() {
   }, [hasDecoded, errors, corrections, edges]);
 
   return (
-    <div className="flex flex-col gap-4 border border-gridline bg-surface/30 rounded-2xl p-6">
+    <div className="card-surface flex flex-col gap-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-cyan-300 font-semibold text-sm uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4" />
+          <h3 className="kicker !text-[13px] !font-semibold">
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
             Interactive QEC Simulator
           </h3>
           <p className="text-muted-foreground text-xs mt-0.5">
-            Planar stabilizer code (d=3). Click edges to toggle physical errors.
+            Planar stabilizer code (d&nbsp;=&nbsp;3). Click an edge to flip that qubit, then run the decoder.
           </p>
         </div>
         <button
+          type="button"
           onClick={() => setShowExplanation(!showExplanation)}
-          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-secondary hover:text-cyan-300 transition-colors"
-          aria-label="Toggle help"
+          aria-expanded={showExplanation}
+          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-secondary hover:text-cyan-300 hover:bg-white/5 transition-colors"
+          aria-label="How the simulator works"
         >
-          <HelpCircle className="w-5 h-5" />
+          <HelpCircle className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
@@ -350,7 +352,7 @@ export default function QECSimulator() {
             <strong>Syndromes:</strong> Grid nodes measure checks. When adjacent errors are odd, a check triggers (lights up orange).
           </p>
           <p>
-            <strong>Decoder:</strong> Minimum Weight Perfect Matching (MWPM) matches active checks. When you click <span className="text-cyan-300">Run Decoder</span>, it draws matching correction paths in cyan.
+            <strong>Decoder:</strong> Minimum Weight Perfect Matching (MWPM) matches active checks. When you click <span className="text-cyan-300">Run Decoder</span>, it draws the matching correction paths in green.
           </p>
           <p>
             <strong>Success condition:</strong> If error + correction paths do not form a logical connection across boundaries (from left to right), the state is successfully corrected!
@@ -384,12 +386,12 @@ export default function QECSimulator() {
 
           {/* Boundaries */}
           <line x1="30" y1="30" x2="30" y2="290" stroke="#475569" strokeWidth="3" strokeDasharray="4 4" />
-          <text x="20" y="165" fill="#475569" fontSize="10" textAnchor="middle" transform="rotate(-90, 20, 165)" className="font-mono">
+          <text x="20" y="165" fill="#8394ab" fontSize="10" textAnchor="middle" transform="rotate(-90, 20, 165)" className="font-mono">
             LEFT BOUNDARY
           </text>
 
           <line x1="410" y1="30" x2="410" y2="290" stroke="#475569" strokeWidth="3" strokeDasharray="4 4" />
-          <text x="420" y="165" fill="#475569" fontSize="10" textAnchor="middle" transform="rotate(90, 420, 165)" className="font-mono">
+          <text x="420" y="165" fill="#8394ab" fontSize="10" textAnchor="middle" transform="rotate(90, 420, 165)" className="font-mono">
             RIGHT BOUNDARY
           </text>
 
@@ -404,7 +406,7 @@ export default function QECSimulator() {
             } else if (hasError) {
               strokeColor = '#ef4444'; // Red error
             } else if (hasCorr) {
-              strokeColor = '#06b6d4'; // Cyan correction
+              strokeColor = '#3ddcbd'; // Cyan correction
             }
 
             return (
@@ -448,7 +450,7 @@ export default function QECSimulator() {
                   cx={(edge.x1 + edge.x2) / 2}
                   cy={(edge.y1 + edge.y2) / 2}
                   r="5"
-                  fill={hasError ? '#ef4444' : hasCorr ? '#06b6d4' : '#1e293b'}
+                  fill={hasError ? '#ef4444' : hasCorr ? '#3ddcbd' : '#1e293b'}
                   stroke={hasError || hasCorr ? '#e2e8f0' : '#475569'}
                   strokeWidth="1.5"
                   className="transition-colors duration-200 pointer-events-none group-hover:fill-cyan-300 group-hover:stroke-cyan-200"
@@ -527,12 +529,12 @@ export default function QECSimulator() {
           <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between p-3 bg-surface/90 border border-gridline rounded-xl backdrop-blur-md transition-all duration-300">
             {codeStatus === 'success' ? (
               <div className="flex items-center gap-2 text-green-400 text-sm font-semibold">
-                <ShieldCheck className="w-5 h-5" />
+                <ShieldCheck className="w-5 h-5" aria-hidden="true" />
                 <span>SUCCESS: Errors resolved</span>
               </div>
             ) : (
               <div className="flex items-center gap-2 text-red-400 text-sm font-semibold">
-                <ShieldAlert className="w-5 h-5" />
+                <ShieldAlert className="w-5 h-5" aria-hidden="true" />
                 <span>LOGICAL ERROR: Correction failed</span>
               </div>
             )}
@@ -546,24 +548,23 @@ export default function QECSimulator() {
       {/* Control Panel */}
       <div className="grid grid-cols-3 gap-2">
         <button
+          type="button"
           onClick={() => handleInjectRandom(0.2)}
-          className="px-3 py-3 bg-surface hover:bg-white/5 border border-gridline rounded-lg text-xs font-semibold text-secondary hover:text-primary transition-all flex items-center justify-center gap-1.5"
+          className="btn-outline !px-3 !text-xs"
         >
-          <Sparkles className="w-3.5 h-3.5" />
+          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
           Inject Errors
         </button>
         <button
           onClick={solveMWPM}
           disabled={Object.keys(activeChecks).length === 0}
-          className="px-3 py-3 bg-cyan-300 disabled:bg-cyan-300/20 disabled:text-void/40 hover:bg-cyan-200 text-void rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+          type="button"
+          className="btn-cyan !px-3 !text-xs disabled:bg-[#143038] disabled:text-[#86a8a0] disabled:cursor-not-allowed"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${hasDecoded ? '' : 'animate-spin'}`} />
+          <Play className="w-3.5 h-3.5" aria-hidden="true" />
           Run Decoder
         </button>
-        <button
-          onClick={handleReset}
-          className="px-3 py-3 bg-surface hover:bg-red-950/20 border border-gridline hover:border-red-900/30 rounded-lg text-xs font-semibold text-secondary hover:text-red-400 transition-all"
-        >
+        <button type="button" onClick={handleReset} className="btn-outline !px-3 !text-xs">
           Reset Graph
         </button>
       </div>

@@ -17,6 +17,14 @@ The [project guide](../README.md) describes deployment, evidence and test conven
 | Static generation | Every route is rendered to HTML by React at build time (`react-dom/static`) and hydrated in the browser |
 | SEO | Custom `SEO` / `JsonLd` helpers in `src/lib/seo.tsx`; per-route metadata in `src/lib/prerenderData.ts` |
 
+## Design system
+
+- **Colour.** One accent, the mint of the logo, defined as Tailwind's `cyan-*` scale in `tailwind.config.js`; gold marks commercial and legacy notes. On this site the accent on text means "this is a link".
+- **Shared styles.** `src/index.css` holds the page frame, buttons (`btn-cyan`, `btn-outline`, `btn-gold`), surfaces (`card-surface`, `card-featured`, `tile`), labels (`eyebrow-pill`, `kicker`, `badge-v5`, `badge-legacy`), form fields (`field`), the header, the footer and code blocks. They live in Tailwind's components layer, so a utility class on an element always overrides them. Class names built at run time (the `tok-*` syntax colours) sit outside the layers, where Tailwind does not prune them.
+- **Shared components.** `MetricsBand` (the four headline measurements), `CodeBlock` (file name, language, copy button, highlighting from `src/lib/highlight.ts`), `SectionHeader`, `AlgorithmCard`, `CopyEmailButton`, `BackToTop`.
+- **French.** `src/lib/i18n.ts` lists the pages that have a French twin. Header, footer and code blocks follow the route's language; French navigation links to the French page when there is one and to the English page otherwise.
+- **Examples.** The snippets in `src/content/tutorial/` are the ones shown on the site. Run them against the released wheel after editing them; the Getting Started page prints their output.
+
 ## Getting started
 
 ```bash

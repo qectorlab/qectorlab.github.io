@@ -42,17 +42,20 @@ module.exports = {
         surface: "#0f172a",
         panel: "rgba(15, 23, 42, 0.6)",
         gridline: "#1e293b",
+        // One accent for the whole site: the mint of the QECTOR logo and the
+        // release hero. The scale keeps Tailwind's "cyan" name so every
+        // existing utility (text-cyan-300, border-cyan-300/30, ...) follows it.
         cyan: {
-          50: "#ecfeff",
-          100: "#cffafe",
-          200: "#a5f3fc",
-          300: "#67e8f9",
-          400: "#22d3ee",
-          500: "#06b6d4",
-          600: "#0891b2",
-          700: "#0e7490",
-          800: "#155e75",
-          900: "#164e63",
+          50: "#effffb",
+          100: "#d3fff4",
+          200: "#aaf8e6",
+          300: "#69ecd0",
+          400: "#3ddcbd",
+          500: "#1fc0a3",
+          600: "#149a85",
+          700: "#147b6c",
+          800: "#156258",
+          900: "#155149",
         },
         gold: {
           50: "#fffbeb",

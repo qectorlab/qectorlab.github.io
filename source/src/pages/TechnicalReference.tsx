@@ -22,7 +22,7 @@ const FEATURED_API: RefEntry[] = [
     capability: 'core (no key)',
     signature: '(check_to_qubits, n_qubits=None, edge_weights=None)',
     summary:
-      'Exact graphlike MWPM via event-driven region growth. Matches PyMatching 2.4.0 on 98/98 circuit-noise points (d=3..99) with 1.58× median latency speedup and type-enforced H·c = s (mod 2).',
+      'Exact graphlike MWPM via event-driven region growth. Matches PyMatching 2.4.0 on 98/98 circuit-noise points (d\u00a0=\u00a03–99) with 1.58× median latency speedup and type-enforced H·c = s (mod 2).',
     example: `import numpy as np, qector_mega as qm
 dec = qm.SparseBlossomDecoder([[0, 1], [1, 2], [2, 3]], n_qubits=4)
 corr = dec.decode(np.array([0, 1, 0], dtype=np.uint8))`,
@@ -33,7 +33,7 @@ corr = dec.decode(np.array([0, 1, 0], dtype=np.uint8))`,
     capability: 'core (no key)',
     signature: '.from_dem_str(text, method="sparse_blossom", enable_correlations=False, osd_order=None, osd_method=None)',
     summary:
-      'Compiles a Stim Detector Error Model directly into a graphlike or hypergraph decoder, with optional correlated matching (5.2–15.4× lower LER at p=0.5%, d=15..21) and bit-packed batch observable decoding.',
+      'Compiles a Stim Detector Error Model directly into a graphlike or hypergraph decoder, with optional correlated matching (5.2–15.4× lower LER at p=0.5%, d\u00a0=\u00a015–21) and bit-packed batch observable decoding.',
     example: `import stim, qector_mega as qm
 dem = stim.Circuit.generated("surface_code:rotated_memory_z", distance=5, rounds=5, after_clifford_depolarization=0.005).detector_error_model(decompose_errors=True)
 dec = qm.DemDecoder.from_dem_str(str(dem), method="sparse_blossom", enable_correlations=True)`,

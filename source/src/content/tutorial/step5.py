@@ -26,7 +26,8 @@ def main():
         max_shots=2_000,
         max_errors=50,
     )
-    for s in sorted(stats, key=lambda s: (s.json_metadata["d"], s.json_metadata["p"])):
+    by_point = lambda s: (s.json_metadata["d"], s.json_metadata["p"])
+    for s in sorted(stats, key=by_point):
         print(s.json_metadata, s.errors, "/", s.shots)
 
 

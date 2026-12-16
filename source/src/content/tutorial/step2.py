@@ -10,7 +10,12 @@ for row, qs in enumerate(checks):
 error = np.array([0, 0, 1, 0, 0], dtype=np.uint8)
 syndrome = (H @ error) % 2  # uint8 numpy array required
 
-for dec in (qm.UnionFindDecoder(checks, n_qubits), qm.SparseBlossomDecoder(checks, n_qubits)):
+decoders = (
+    qm.UnionFindDecoder(checks, n_qubits),
+    qm.SparseBlossomDecoder(checks, n_qubits),
+)
+for dec in decoders:
     corr = np.asarray(dec.decode(syndrome), dtype=np.uint8)
-    assert np.array_equal((H @ corr) % 2, syndrome)  # type-enforced H·c = s (mod 2)
+    # The engine has already enforced H·c = s (mod 2); confirm it here.
+    assert np.array_equal((H @ corr) % 2, syndrome)
     print(type(dec).__name__, corr)

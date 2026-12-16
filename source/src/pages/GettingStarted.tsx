@@ -9,7 +9,20 @@ import step3 from '../content/tutorial/step3.py?raw';
 import step4 from '../content/tutorial/step4.py?raw';
 import step5 from '../content/tutorial/step5.py?raw';
 
-const STEPS = [
+interface Step {
+  n: string;
+  title: string;
+  summary: string;
+  /** Shell command to run first. */
+  pre?: string;
+  code: string;
+  filename: string;
+  /** What the script printed with qector-mega 5.0.0, stim 1.16.0 and sinter 1.16.0. */
+  output: string;
+  outputNote?: string;
+}
+
+const STEPS: Step[] = [
   {
     n: '01',
     title: 'Install & Check Offline Licence State',
@@ -18,6 +31,9 @@ const STEPS = [
     pre: `pip install ${MEGA_INSTALL_SPEC}`,
     code: step1,
     filename: 'step1_check.py',
+    output: `qector_mega: 5.0.0
+license_info: {'valid': True, 'error': None, 'tier': 'community', 'features': ['core'], ...}`,
+    outputNote: 'The dictionary goes on with the licence fields (id, dates, seats), all empty without a key.',
   },
   {
     n: '02',
@@ -26,6 +42,8 @@ const STEPS = [
       'Build a distance-5 repetition code, pass a uint8 NumPy syndrome array (Python lists raise TypeError), and verify that UnionFindDecoder and SparseBlossomDecoder both satisfy the residual faithfulness invariant.',
     code: step2,
     filename: 'step2_first_decode.py',
+    output: `UnionFindDecoder [0 0 1 0 0]
+SparseBlossomDecoder [0 0 1 0 0]`,
   },
   {
     n: '03',
@@ -35,6 +53,8 @@ const STEPS = [
     pre: 'pip install stim',
     code: step3,
     filename: 'step3_stim_dem.py',
+    output: 'logical errors (correlated SparseBlossom): 6 / 2000',
+    outputNote: 'The sampler seed is fixed, so stim 1.16.0 reproduces this count.',
   },
   {
     n: '04',
@@ -43,6 +63,7 @@ const STEPS = [
       'Any check matrix with qubit degree > 2 is a hypergraph. Use BPOSDDecoder or BpLsdDecoder (orders 0–4 included in Community core) with tabulated φ(x) = -ln tanh(x/2) that never overflows in binary64.',
     code: step4,
     filename: 'step4_bposd.py',
+    output: 'H shape=(8, 17), syndrome weight=4, correction weight=2, syndrome faithful',
   },
   {
     n: '05',
@@ -52,6 +73,11 @@ const STEPS = [
     pre: 'pip install sinter stim',
     code: step5,
     filename: 'step5_sinter.py',
+    output: `{'d': 3, 'p': 0.002} 0 / 2000
+{'d': 3, 'p': 0.004} 5 / 2000
+{'d': 5, 'p': 0.002} 1 / 2000
+{'d': 5, 'p': 0.004} 2 / 2000`,
+    outputNote: 'One example run. Sinter draws fresh samples, so the error counts change from run to run.',
   },
 ];
 
@@ -72,7 +98,15 @@ export default function GettingStarted() {
           <p className="text-lg text-slate-300 leading-relaxed">
             Five runnable steps covering the Community <code className="font-mono text-cyan-200">core</code> workflow
             in <code className="font-mono text-cyan-200">qector_mega {MEGA_VERSION}</code>, no licence key required.
-            Requires Python 3.9–3.13 and NumPy &gt;= 1.24.
+            Requires Python 3.9–3.13 and NumPy ≥ 1.24. Every script below was run against the released wheel, and
+            its output is shown under it.
+          </p>
+          <p className="mt-4 text-sm text-slate-400">
+            If <code className="font-mono text-cyan-200">pip</code> answers “No matching distribution found”, see{' '}
+            <Link to="/installer#troubleshooting" className="link-accent">
+              installation troubleshooting
+            </Link>
+            .
           </p>
         </div>
       </section>
@@ -81,8 +115,8 @@ export default function GettingStarted() {
         <div className="max-w-4xl mx-auto space-y-8">
           {STEPS.map((s) => (
             <div key={s.n} className="card-surface">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-300/15 text-cyan-200 border border-cyan-300/30">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
+                <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-300/15 text-cyan-200 border border-cyan-300/30 whitespace-nowrap">
                   Step {s.n}
                 </span>
                 <h2 className="text-xl font-bold text-slate-100">{s.title}</h2>
@@ -90,6 +124,8 @@ export default function GettingStarted() {
               <p className="text-sm text-slate-300 leading-relaxed mb-4">{s.summary}</p>
               {s.pre && <CodeBlock code={s.pre} language="bash" />}
               <CodeBlock code={s.code.trim()} language="python" filename={s.filename} />
+              <CodeBlock code={s.output} language="output" className="!mb-0" />
+              {s.outputNote && <p className="mt-2.5 text-xs text-slate-400">{s.outputNote}</p>}
             </div>
           ))}
 

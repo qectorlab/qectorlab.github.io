@@ -19,6 +19,8 @@ QECTOR Mega v5.0.0 (released 2026-12-15, build r6 `e409dda`) enforces residual f
 pip install qector-mega==5.0.0
 ```
 
+- Platforms: Linux x86_64 (glibc >= 2.35, CPython 3.9–3.13, full build with CUDA/OpenCL); Windows x64 and macOS 11+ ARM64 (CPython 3.9+ via abi3, CPU build). Not built: CPython 3.14 on Linux, Linux ARM64, Alpine (musl), Intel Macs.
+- There is no sdist, so on an unsupported interpreter `pip` answers "No matching distribution found for qector-mega". In an environment created by `uv venv` (which has no pip), use `uv pip install qector-mega==5.0.0`. Troubleshooting: https://qector.store/installer/#troubleshooting
 - License: Proprietary closed-source wheels only (`SPDX: LicenseRef-Qector-Proprietary`, no sdist).
 - Community `core` tier (35 classes, 83 functions) runs with no licence key.
 - Commercial, academic, evaluation, GPU, streaming, and 32-symbol C ABI OEM licences use offline Ed25519 `QM4..` tokens (`~/.config/qector/license.key`) with zero telemetry or licence servers.

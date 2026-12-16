@@ -2,33 +2,62 @@ import { useEffect, useState } from 'react';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
 import { MEGA_LINKS, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
-import { CheckCircle2, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleHelp, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
 
 interface ProbeState {
-  status: 'checking' | 'ok' | 'degraded';
+  /** unknown: this browser could not run the check, which says nothing about the service. */
+  status: 'checking' | 'ok' | 'unknown' | 'degraded';
   detail: string;
 }
 
+const CHECKING_PYPI: ProbeState = { status: 'checking', detail: 'Querying pypi.org/pypi/qector-mega/json…' };
+const CHECKING_HEALTH: ProbeState = { status: 'checking', detail: 'Checking /health.json…' };
+
+const BADGES = {
+  checking: { label: 'Checking', icon: RefreshCw, style: 'text-cyan-300 bg-cyan-300/10 border-cyan-300/30' },
+  ok: { label: 'OK', icon: CheckCircle2, style: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/30' },
+  unknown: { label: 'Not checked', icon: CircleHelp, style: 'text-slate-300 bg-slate-400/10 border-slate-500/40' },
+  degraded: { label: 'Mismatch', icon: AlertTriangle, style: 'text-gold-300 bg-gold-400/10 border-gold-400/30' },
+} as const;
+
+function StatusBadge({ status }: { status: ProbeState['status'] }) {
+  const { label, icon: Icon, style } = BADGES[status];
+  return (
+    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase border shrink-0 self-start sm:self-auto ${style}`}>
+      <Icon size={12} className={status === 'checking' ? 'animate-spin' : ''} aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
 export default function Status() {
-  const [pypi, setPypi] = useState<ProbeState>({ status: 'checking', detail: 'Querying pypi.org/pypi/qector-mega/json…' });
-  const [health, setHealth] = useState<ProbeState>({ status: 'checking', detail: 'Checking /health.json…' });
+  const [pypi, setPypi] = useState<ProbeState>(CHECKING_PYPI);
+  const [health, setHealth] = useState<ProbeState>(CHECKING_HEALTH);
+  const [run, setRun] = useState(0);
 
   useEffect(() => {
     let active = true;
-    fetch('https://pypi.org/pypi/qector-mega/json')
+    fetch('https://pypi.org/pypi/qector-mega/json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((data: { info?: { version?: string } }) => {
         if (!active) return;
         const ver = data?.info?.version;
         if (!ver) throw new Error('Missing version');
-        setPypi({ status: 'ok', detail: `Published on PyPI (latest: v${ver})` });
+        setPypi(
+          ver === MEGA_VERSION
+            ? { status: 'ok', detail: `The latest release on PyPI is v${ver}, the version this site documents.` }
+            : { status: 'degraded', detail: `PyPI reports v${ver} as the latest release; this site documents v${MEGA_VERSION}.` },
+        );
       })
       .catch(() => {
         if (!active) return;
-        setPypi({ status: 'degraded', detail: `Could not reach pypi.org from browser (expected v${MEGA_VERSION})` });
+        setPypi({
+          status: 'unknown',
+          detail: 'This browser could not query pypi.org (offline, blocked or filtered). That says nothing about PyPI itself: open the project page below to check.',
+        });
       });
 
-    fetch('/health.json')
+    fetch('/health.json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((data: { version?: string; package?: string }) => {
         if (!active) return;
@@ -36,23 +65,24 @@ export default function Status() {
           setHealth({ status: 'degraded', detail: 'Release metadata does not match this site build.' });
           return;
         }
-        setHealth({ status: 'ok', detail: `${data.package ?? 'qector-mega'} v${data.version ?? MEGA_VERSION} metadata OK` });
+        setHealth({ status: 'ok', detail: `${data.package} v${data.version} metadata matches this site build.` });
       })
       .catch(() => {
         if (!active) return;
-        setHealth({ status: 'degraded', detail: 'Static metadata endpoint unreachable' });
+        setHealth({ status: 'unknown', detail: 'The static metadata file could not be loaded in this browser.' });
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [run]);
 
-  const badge = (state: ProbeState['status']) => {
-    if (state === 'ok') return 'text-emerald-300 bg-emerald-400/10 border-emerald-400/30';
-    if (state === 'degraded') return 'text-gold-300 bg-gold-400/10 border-gold-400/30';
-    return 'text-cyan-300 bg-cyan-300/10 border-cyan-300/30';
+  const recheck = () => {
+    setPypi(CHECKING_PYPI);
+    setHealth(CHECKING_HEALTH);
+    setRun((n) => n + 1);
   };
+  const busy = pypi.status === 'checking' || health.status === 'checking';
 
   return (
     <>
@@ -69,44 +99,50 @@ export default function Status() {
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed">
             Installed <code className="font-mono text-cyan-200">qector_mega v{MEGA_VERSION}</code> wheels never depend
-            on any external service, decoding and Ed25519 <code className="font-mono text-gold-300">QM4..</code>{' '}
-            verification run 100% offline.
+            on any external service: decoding and Ed25519 <code className="font-mono text-gold-300">QM4..</code>{' '}
+            verification run entirely offline. The two checks below are made by your browser, now.
           </p>
         </div>
       </section>
 
       <section className="section-padding pb-20">
         <div className="max-w-4xl mx-auto space-y-5">
-          <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-slate-100">PyPI Package Index (qector-mega)</h2>
-              <p className="text-xs text-slate-400 mt-0.5">{pypi.detail}</p>
+          <div className="space-y-5" aria-live="polite">
+            <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-100">PyPI Package Index (qector-mega)</h2>
+                <p className="text-sm text-slate-400 mt-1 leading-relaxed">{pypi.detail}</p>
+              </div>
+              <StatusBadge status={pypi.status} />
             </div>
-            <span className={`px-3 py-1 rounded-full text-xs font-mono border shrink-0 ${badge(pypi.status)}`}>
-              {pypi.status === 'checking' ? <RefreshCw size={12} className="inline animate-spin mr-1" aria-hidden="true" /> : <CheckCircle2 size={12} className="inline mr-1" aria-hidden="true" />}
-              {pypi.status.toUpperCase()}
-            </span>
-          </div>
 
-          <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-slate-100">qector.store Static Metadata (/health.json)</h2>
-              <p className="text-xs text-slate-400 mt-0.5">{health.detail}</p>
+            <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-100">qector.store Static Metadata (/health.json)</h2>
+                <p className="text-sm text-slate-400 mt-1 leading-relaxed">{health.detail}</p>
+              </div>
+              <StatusBadge status={health.status} />
             </div>
-            <span className={`px-3 py-1 rounded-full text-xs font-mono border shrink-0 ${badge(health.status)}`}>
-              {health.status.toUpperCase()}
-            </span>
           </div>
 
           <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-100">Offline Licence Verification (QM4 Ed25519)</h2>
-              <p className="text-xs text-slate-400 mt-0.5">Verified locally in Rust · No licence server · Always available air-gapped</p>
+              <p className="text-sm text-slate-400 mt-1 leading-relaxed">
+                Verified locally in Rust. There is no licence server to be down, so this never depends on a network.
+              </p>
             </div>
-            <span className="px-3 py-1 rounded-full text-xs font-mono border text-emerald-300 bg-emerald-400/10 border-emerald-400/30 shrink-0">
-              <ShieldCheck size={12} className="inline mr-1" aria-hidden="true" />
-              OFFLINE-NATIVE
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase border text-emerald-300 bg-emerald-400/10 border-emerald-400/30 shrink-0 self-start sm:self-auto">
+              <ShieldCheck size={12} aria-hidden="true" />
+              Offline
             </span>
+          </div>
+
+          <div>
+            <button type="button" onClick={recheck} disabled={busy} className="btn-outline text-sm disabled:opacity-60">
+              <RefreshCw size={14} className={busy ? 'animate-spin' : ''} aria-hidden="true" />
+              Check again
+            </button>
           </div>
 
           <div className="card-surface text-xs text-slate-300 space-y-2">

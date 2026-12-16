@@ -1,69 +1,172 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown, Mail, Sparkles } from 'lucide-react';
+import {
+  Menu,
+  X,
+  ChevronDown,
+  Mail,
+  Cpu,
+  Download,
+  ShieldCheck,
+  Scale,
+  Users,
+  Plug,
+  MonitorCog,
+  Bot,
+  BookOpen,
+  Terminal,
+  FileText,
+  Code2,
+  History,
+  Lock,
+  Activity,
+  Building2,
+  UserRound,
+  Briefcase,
+  ScrollText,
+  type LucideIcon,
+} from 'lucide-react';
 import { MEGA_LINKS, MEGA_VERSION } from '../lib/releases';
+import { EN_PAIRS, FR_PAIRS, isFrenchPath, localized } from '../lib/i18n';
 
-interface DropdownItem {
-  label: string;
+interface NavItem {
+  /** English route; French navigation uses its French twin when one exists. */
   to: string;
-  desc: string;
-  badge?: string;
+  icon: LucideIcon;
+  en: { label: string; desc: string };
+  fr: { label: string; desc: string };
+  badge?: 'v5' | 'v3';
 }
 
-const FR_PAIRS: Record<string, string> = {
-  '/': '/fr',
-  '/decoder': '/fr/decoder',
-  '/pricing': '/fr/pricing',
-  '/license': '/fr/license',
-  '/license-agreement': '/fr/license-agreement',
-  '/privacy': '/fr/privacy',
-  '/terms': '/fr/terms',
-  '/refund': '/fr/refund',
-};
-
-const EN_PAIRS: Record<string, string> = Object.fromEntries(
-  Object.entries(FR_PAIRS).map(([en, fr]) => [fr, en]),
-);
-
-const platformItemsEn: DropdownItem[] = [
-  { label: 'QECTOR Mega v5.0.0', to: '/decoder', desc: '65 classes, 83 functions, Rust/PyO3 + CUDA f64', badge: 'v5.0.0' },
-  { label: 'Installation & SHA256SUMS', to: '/installer', desc: '7 prebuilt wheels for Linux, Windows & macOS', badge: 'v5.0.0' },
-  { label: 'Evidence & Reports', to: '/evidence', desc: '5-record Zenodo suite & 78-page r6 test report', badge: 'v5.0.0' },
-  { label: 'Compare Decoders', to: '/compare', desc: 'Measured r6 parity vs PyMatching 2.4.0 & ldpc 2.4.1' },
-  { label: 'Use Cases', to: '/use-cases', desc: 'Hardware teams, qLDPC research, streaming & OEM' },
-  { label: 'MCP Server', to: '/mcp-server', desc: '13 built-in native MCP tools + legacy v3 adapter' },
-  { label: 'Workbench GUI', to: '/workbench', desc: 'Desktop GUI & 85-tool MCP server', badge: 'v3' },
-  { label: 'Claude Plugin', to: '/claude-plugin', desc: '28 skills, 5 agents, air-gapped MCP', badge: 'v3' },
+const PLATFORM: NavItem[] = [
+  {
+    to: '/decoder', icon: Cpu, badge: 'v5',
+    en: { label: `QECTOR Mega v${MEGA_VERSION}`, desc: '65 classes, 83 functions, Rust/PyO3 + CUDA f64' },
+    fr: { label: `QECTOR Mega v${MEGA_VERSION}`, desc: '65 classes, 83 fonctions, Rust/PyO3 + CUDA f64' },
+  },
+  {
+    to: '/installer', icon: Download, badge: 'v5',
+    en: { label: 'Installation & SHA256SUMS', desc: '7 prebuilt wheels for Linux, Windows & macOS' },
+    fr: { label: 'Installation et SHA256SUMS', desc: '7 roues précompilées pour Linux, Windows et macOS' },
+  },
+  {
+    to: '/evidence', icon: ShieldCheck, badge: 'v5',
+    en: { label: 'Evidence & Reports', desc: '5-record Zenodo suite & 78-page r6 test report' },
+    fr: { label: 'Preuves et rapports', desc: '5 dépôts Zenodo et rapport d’essais r6 de 78 pages' },
+  },
+  {
+    to: '/compare', icon: Scale,
+    en: { label: 'Compare Decoders', desc: 'Measured r6 parity vs PyMatching 2.4.0 & ldpc 2.4.1' },
+    fr: { label: 'Comparatif des décodeurs', desc: 'Mesures r6 face à PyMatching 2.4.0 et ldpc 2.4.1' },
+  },
+  {
+    to: '/use-cases', icon: Users,
+    en: { label: 'Use Cases', desc: 'Hardware teams, qLDPC research, streaming & OEM' },
+    fr: { label: 'Cas d’usage', desc: 'Équipes matérielles, recherche qLDPC, flux continu et OEM' },
+  },
+  {
+    to: '/mcp-server', icon: Plug,
+    en: { label: 'MCP Server', desc: '13 built-in native MCP tools + legacy v3 adapter' },
+    fr: { label: 'Serveur MCP', desc: '13 outils MCP natifs intégrés + adaptateur v3 historique' },
+  },
+  {
+    to: '/workbench', icon: MonitorCog, badge: 'v3',
+    en: { label: 'Workbench GUI', desc: 'Desktop GUI & 85-tool MCP server' },
+    fr: { label: 'Interface Workbench', desc: 'Application de bureau et serveur MCP de 85 outils' },
+  },
+  {
+    to: '/claude-plugin', icon: Bot, badge: 'v3',
+    en: { label: 'Claude Plugin', desc: '28 skills, 5 agents, air-gapped MCP' },
+    fr: { label: 'Extension Claude', desc: '28 compétences, 5 agents, MCP hors ligne' },
+  },
 ];
 
-const docsItemsEn: DropdownItem[] = [
-  { label: 'Documentation Hub', to: '/docs', desc: 'v5.0.0 manuals, Zenodo DOIs & guides' },
-  { label: 'Getting Started', to: '/getting-started', desc: '15-minute hands-on walkthrough in qector_mega' },
-  { label: 'User Manual', to: '/manual', desc: 'Decoders, typed errors, QM4 offline licensing' },
-  { label: 'Technical Reference & API', to: '/technical-reference', desc: 'Full 159-entry API index extracted from v5.0.0' },
-  { label: 'Changelog', to: '/changelog', desc: 'Mega v5.0.0 release & legacy v3 history' },
-  { label: 'Security & Provenance', to: '/security', desc: 'Zero telemetry, SBOMs, SHA256SUMS & disclosure' },
-  { label: 'Status', to: '/status', desc: 'Live PyPI v5.0.0 & endpoint status' },
+const DOCS: NavItem[] = [
+  {
+    to: '/docs', icon: BookOpen,
+    en: { label: 'Documentation Hub', desc: 'v5.0.0 manuals, Zenodo DOIs & guides' },
+    fr: { label: 'Centre de documentation', desc: 'Manuels v5.0.0, DOI Zenodo et guides' },
+  },
+  {
+    to: '/getting-started', icon: Terminal,
+    en: { label: 'Getting Started', desc: '15-minute hands-on walkthrough in qector_mega' },
+    fr: { label: 'Démarrage rapide', desc: 'Prise en main de qector_mega en 15 minutes' },
+  },
+  {
+    to: '/manual', icon: FileText,
+    en: { label: 'User Manual', desc: 'Decoders, typed errors, QM4 offline licensing' },
+    fr: { label: 'Manuel d’utilisation', desc: 'Décodeurs, erreurs typées, licences QM4 hors ligne' },
+  },
+  {
+    to: '/technical-reference', icon: Code2,
+    en: { label: 'Technical Reference & API', desc: 'Full 159-entry API index extracted from v5.0.0' },
+    fr: { label: 'Référence technique et API', desc: 'Index API complet de 159 entrées, extrait de la v5.0.0' },
+  },
+  {
+    to: '/changelog', icon: History,
+    en: { label: 'Changelog', desc: 'Mega v5.0.0 release & legacy v3 history' },
+    fr: { label: 'Journal des versions', desc: 'Version Mega v5.0.0 et historique v3' },
+  },
+  {
+    to: '/security', icon: Lock,
+    en: { label: 'Security & Provenance', desc: 'Zero telemetry, SBOMs, SHA256SUMS & disclosure' },
+    fr: { label: 'Sécurité et provenance', desc: 'Aucune télémétrie, SBOM, SHA256SUMS et divulgation' },
+  },
+  {
+    to: '/status', icon: Activity,
+    en: { label: 'Status', desc: 'Live PyPI v5.0.0 & endpoint status' },
+    fr: { label: 'État des services', desc: 'État en direct de PyPI v5.0.0 et des points d’accès' },
+  },
 ];
 
-const companyItemsEn: DropdownItem[] = [
-  { label: 'About QECTOR', to: '/about', desc: 'Architecture philosophy, milestones & transparency' },
-  { label: 'Guillaume Lessard', to: '/guillaume-lessard', desc: 'Founder & Lead Engineer · ORCID 0009-0000-3465-3753' },
-  { label: 'Enterprise & OEM', to: '/commercial', desc: 'Custom scopes, C ABI OEM & hosted deployments' },
-  { label: 'License Overview', to: '/license', desc: 'Proprietary wheels-only model & legacy v3 archive' },
-  { label: 'Contact Engineering', to: '/contact', desc: 'Direct inquiry via admin@qector.store' },
+const COMPANY: NavItem[] = [
+  {
+    to: '/about', icon: Building2,
+    en: { label: 'About QECTOR', desc: 'Architecture philosophy, milestones & transparency' },
+    fr: { label: 'À propos de QECTOR', desc: 'Philosophie d’architecture, jalons et transparence' },
+  },
+  {
+    to: '/guillaume-lessard', icon: UserRound,
+    en: { label: 'Guillaume Lessard', desc: 'Founder & Lead Engineer · ORCID 0009-0000-3465-3753' },
+    fr: { label: 'Guillaume Lessard', desc: 'Fondateur et ingénieur principal · ORCID 0009-0000-3465-3753' },
+  },
+  {
+    to: '/commercial', icon: Briefcase,
+    en: { label: 'Enterprise & OEM', desc: 'Custom scopes, C ABI OEM & hosted deployments' },
+    fr: { label: 'Entreprise et OEM', desc: 'Périmètres sur mesure, OEM ABI C et déploiements hébergés' },
+  },
+  {
+    to: '/license', icon: ScrollText,
+    en: { label: 'License Overview', desc: 'Proprietary wheels-only model & legacy v3 archive' },
+    fr: { label: 'Aperçu des licences', desc: 'Modèle propriétaire en roues binaires et archives v3' },
+  },
+  {
+    to: '/contact', icon: Mail,
+    en: { label: 'Contact Engineering', desc: 'Direct inquiry via admin@qector.store' },
+    fr: { label: 'Contacter l’ingénierie', desc: 'Demande directe à admin@qector.store' },
+  },
 ];
+
+const GROUPS = [
+  { name: 'platform', en: 'Platform', fr: 'Plateforme', items: PLATFORM },
+  { name: 'docs', en: 'Docs', fr: 'Docs', items: DOCS },
+  { name: 'company', en: 'Company', fr: 'Projet', items: COMPANY },
+] as const;
+
+const FRENCH_NOTE = 'Les pages sans version française s’ouvrent en anglais.';
 
 export default function Navigation() {
   const location = useLocation();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
-  const isFrench = normalizedPath === '/fr' || normalizedPath.startsWith('/fr/');
+  const isFrench = isFrenchPath(normalizedPath);
   const langSwitchTarget = isFrench ? (EN_PAIRS[normalizedPath] ?? '/') : (FR_PAIRS[normalizedPath] ?? '/fr');
+  const pricingPath = localized('/pricing', isFrench);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -79,13 +182,27 @@ export default function Navigation() {
         setOpenDropdown(null);
       }
     };
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('mousedown', onClickOutside);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mousedown', onClickOutside);
+      window.removeEventListener('scroll', onScroll);
     };
   }, []);
+
+  // The phone menu covers the page: keep the page behind it from scrolling.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
 
   const closeAll = () => {
     setOpenDropdown(null);
@@ -96,18 +213,24 @@ export default function Navigation() {
     setOpenDropdown((prev) => (prev === name ? null : name));
   };
 
-  const isActive = (to: string) => normalizedPath === (to.replace(/\/+$/, '') || '/');
+  /** A page is current under its English route and under its French twin. */
+  const isActive = (to: string) => normalizedPath === to || normalizedPath === FR_PAIRS[to];
+  // Evidence has its own entry in the bar: its page lights that one, not the Platform menu too.
+  const groupIsActive = (items: readonly NavItem[]) => items.some((i) => i.to !== '/evidence' && isActive(i.to));
+  const blogActive = normalizedPath.startsWith('/blog');
 
-  const renderDropdown = (name: string, label: string, items: DropdownItem[]) => {
+  const renderDropdown = (name: string, label: string, items: readonly NavItem[]) => {
     const isOpen = openDropdown === name;
-    const anyActive = items.some((i) => isActive(i.to));
     return (
-      <div onBlur={e => {
-        if (isOpen && !e.currentTarget.contains(e.relatedTarget)) setOpenDropdown(null);
-      }}>
+      <div
+        key={name}
+        onBlur={(e) => {
+          if (isOpen && !e.currentTarget.contains(e.relatedTarget)) setOpenDropdown(null);
+        }}
+      >
         <button
           aria-controls={isOpen ? 'menu-' + name : undefined}
-          onKeyDown={e => {
+          onKeyDown={(e) => {
             if (e.key === 'ArrowDown') {
               e.preventDefault();
               setOpenDropdown(name);
@@ -118,60 +241,58 @@ export default function Navigation() {
           onClick={() => toggleDropdown(name)}
           aria-expanded={isOpen}
           aria-haspopup="true"
-          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-            anyActive || isOpen
-              ? 'text-cyan-200 bg-cyan-300/10'
-              : 'text-slate-300 hover:text-slate-100 hover:bg-white/5'
-          }`}
+          data-active={groupIsActive(items)}
+          className="nav-link"
         >
           <span>{label}</span>
           <ChevronDown
             size={14}
             aria-hidden="true"
-            className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-cyan-300' : ''}`}
+            className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           />
         </button>
 
         {isOpen && (
-          <div id={'menu-' + name} className="desktop-panel"
-            onKeyDown={e => {
+          <div
+            id={'menu-' + name}
+            className="desktop-panel"
+            onKeyDown={(e) => {
               if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
               e.preventDefault();
               const links = Array.from(e.currentTarget.querySelectorAll('a'));
-              const index = links.findIndex(link => link === document.activeElement);
+              const index = links.findIndex((link) => link === document.activeElement);
               links[(index + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length].focus();
-            }}>
-            <ul className="space-y-1">
-              {items.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    onClick={closeAll}
-                    className={`block px-3.5 py-2.5 rounded-xl transition-colors ${
-                      isActive(item.to)
-                        ? 'bg-cyan-300/15 text-cyan-200'
-                        : 'hover:bg-white/5 text-slate-200'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold">{item.label}</span>
-                      {item.badge && (
-                        <span
-                          className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-full border ${
-                            item.badge === 'v3'
-                              ? 'text-gold-300 border-gold-400/30 bg-gold-400/10'
-                              : 'text-cyan-200 border-cyan-300/30 bg-cyan-300/10'
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-400 mt-0.5 leading-snug">{item.desc}</p>
-                  </Link>
-                </li>
-              ))}
+            }}
+          >
+            <ul>
+              {items.map((item) => {
+                const text = isFrench ? item.fr : item.en;
+                const Icon = item.icon;
+                return (
+                  <li key={item.to}>
+                    <Link
+                      to={localized(item.to, isFrench)}
+                      onClick={closeAll}
+                      aria-current={isActive(item.to) ? 'page' : undefined}
+                    >
+                      <span className="desktop-panel__icon" aria-hidden="true">
+                        <Icon size={17} />
+                      </span>
+                      <span className="desktop-panel__label">
+                        <span>{text.label}</span>
+                        {item.badge && (
+                          <span className={`nav-badge ${item.badge === 'v3' ? 'nav-badge--legacy' : ''}`}>
+                            {item.badge === 'v3' ? 'v3' : `v${MEGA_VERSION}`}
+                          </span>
+                        )}
+                      </span>
+                      <span className="desktop-panel__desc">{text.desc}</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
+            {isFrench && <p className="mt-3 px-1 text-xs text-slate-400">{FRENCH_NOTE}</p>}
           </div>
         )}
       </div>
@@ -179,19 +300,11 @@ export default function Navigation() {
   };
 
   return (
-    <header className="site-header fixed top-0 left-0 right-0 z-50 px-4 pt-3 transition-all duration-300">
-      <nav
-        ref={navRef}
-        aria-label="Main"
-        className="mx-auto relative"
-      >
-        <div className="flex items-center justify-between gap-4">
+    <header className="site-header fixed top-0 left-0 right-0 z-50" data-scrolled={scrolled}>
+      <nav ref={navRef} aria-label={isFrench ? 'Principale' : 'Main'} className="mx-auto relative">
+        <div className="site-header__bar flex items-center justify-between gap-4">
           {/* Brand */}
-          <Link
-            to={isFrench ? '/fr' : '/'}
-            onClick={closeAll}
-            className="flex items-center gap-2 group shrink-0"
-          >
+          <Link to={isFrench ? '/fr' : '/'} onClick={closeAll} className="flex items-center gap-2.5 group shrink-0">
             <picture>
               <source srcSet="/images/logo-80.webp 1x, /images/logo-160.webp 2x" type="image/webp" />
               <img
@@ -200,92 +313,68 @@ export default function Navigation() {
                 aria-hidden="true"
                 width={48}
                 height={48}
-                className="w-12 h-12 rounded-lg object-contain ring-1 ring-cyan-300/20 group-hover:ring-cyan-300/50 transition-all"
+                className="w-11 h-11 sm:w-12 sm:h-12 rounded-lg object-contain ring-1 ring-cyan-300/20 group-hover:ring-cyan-300/50 transition-shadow"
               />
             </picture>
-            <span className="text-xl font-bold tracking-tight">QECTOR</span>
+            <span className="text-xl font-bold tracking-tight text-slate-50">QECTOR</span>
             <span className="sr-only">Mega v{MEGA_VERSION}</span>
           </Link>
 
           {/* Desktop links */}
-          <div className="desktop-links hidden lg:flex items-center gap-1">
-            {renderDropdown('platform', isFrench ? 'Plateforme' : 'Platform', platformItemsEn)}
+          <div className="desktop-links hidden lg:flex items-center gap-0.5">
+            {renderDropdown('platform', isFrench ? 'Plateforme' : 'Platform', PLATFORM)}
             <Link
               to="/evidence"
               onClick={closeAll}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                isActive('/evidence')
-                  ? 'text-cyan-200 bg-cyan-300/10'
-                  : 'text-slate-300 hover:text-slate-100 hover:bg-white/5'
-              }`}
+              aria-current={isActive('/evidence') ? 'page' : undefined}
+              className="nav-link"
             >
               {isFrench ? 'Preuves' : 'Evidence'}
             </Link>
-            {renderDropdown('docs', 'Docs', docsItemsEn)}
-            <Link
-              to="/blog"
-              onClick={closeAll}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                normalizedPath.startsWith('/blog')
-                  ? 'text-cyan-200 bg-cyan-300/10'
-                  : 'text-slate-300 hover:text-slate-100 hover:bg-white/5'
-              }`}
-            >
+            {renderDropdown('docs', 'Docs', DOCS)}
+            <Link to="/blog" onClick={closeAll} data-active={blogActive} className="nav-link">
               Blog
             </Link>
-            {renderDropdown('company', isFrench ? 'Projet' : 'Company', companyItemsEn)}
+            {renderDropdown('company', isFrench ? 'Projet' : 'Company', COMPANY)}
             <Link
-              to={isFrench ? '/fr/pricing' : '/pricing'}
+              to={pricingPath}
               onClick={closeAll}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                isActive('/pricing') || isActive('/fr/pricing')
-                  ? 'text-cyan-200 bg-cyan-300/10'
-                  : 'text-slate-300 hover:text-slate-100 hover:bg-white/5'
-              }`}
+              aria-current={isActive('/pricing') ? 'page' : undefined}
+              className="nav-link"
             >
-              {isFrench ? 'Licences & Contact' : 'Licensing & Contact'}
+              {isFrench ? 'Licences et contact' : 'Licensing & Contact'}
             </Link>
           </div>
 
           {/* Right actions */}
           <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-            <Link
-              to={langSwitchTarget}
-              hrefLang={isFrench ? 'en' : 'fr'}
-              onClick={closeAll}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-300 hover:text-cyan-200 border border-slate-700/80 hover:border-cyan-300/40 transition-colors"
-            >
-              {isFrench ? 'EN' : 'FR'}
-              <span className="sr-only">{isFrench ? ' · Switch to English' : ' · Passer en français'}</span>
+            <Link to={langSwitchTarget} hrefLang={isFrench ? 'en' : 'fr'} onClick={closeAll} className="nav-lang">
+              <span aria-hidden="true">{isFrench ? 'EN' : 'FR'}</span>
+              <span className="sr-only">{isFrench ? 'Switch to English' : 'Passer en français'}</span>
             </Link>
-            <a
-              href={MEGA_LINKS.licensingMailto}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-300 to-teal-300 text-void hover:brightness-105 shadow-[0_0_20px_rgba(34,211,238,0.28)] transition-all"
-            >
+            <a href={MEGA_LINKS.licensingMailto} className="nav-cta">
               <Mail size={14} aria-hidden="true" />
-              <span>{isFrench ? 'Contact' : 'Contact'}</span>
+              <span>Contact</span>
             </a>
           </div>
 
           {/* Mobile controls */}
           <div className="flex lg:hidden items-center gap-2">
-            <Link
-              to={langSwitchTarget}
-              hrefLang={isFrench ? 'en' : 'fr'}
-              onClick={closeAll}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-300 border border-slate-700/80"
-            >
-              {isFrench ? 'EN' : 'FR'}
+            <Link to={langSwitchTarget} hrefLang={isFrench ? 'en' : 'fr'} onClick={closeAll} className="nav-lang">
+              <span aria-hidden="true">{isFrench ? 'EN' : 'FR'}</span>
+              <span className="sr-only">{isFrench ? 'Switch to English' : 'Passer en français'}</span>
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
-              aria-label={isFrench
-                ? (mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu')
-                : (mobileOpen ? 'Close navigation menu' : 'Open navigation menu')}
-              className="p-2 rounded-xl text-slate-200 hover:text-cyan-200 hover:bg-white/5 border border-slate-800"
+              aria-label={
+                isFrench
+                  ? mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'
+                  : mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
+              }
+              className="grid place-items-center w-11 h-11 rounded-lg text-slate-100 hover:text-cyan-200 hover:bg-white/5 border border-slate-700"
             >
               {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
@@ -294,70 +383,66 @@ export default function Navigation() {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div
-            id="mobile-menu"
-            className="lg:hidden mt-0 pt-4 border-t border-slate-800/90 space-y-5 pb-3 max-h-[78vh] overflow-y-auto"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 mb-2 px-2">
-                  QECTOR Mega v{MEGA_VERSION}
-                </p>
-                <ul className="space-y-1">
-                  {platformItemsEn.map((item) => (
-                    <li key={item.to}>
-                      <Link
-                        to={item.to}
-                        onClick={closeAll}
-                        className="flex items-center justify-between px-2 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/5"
-                      >
-                        <span>{item.label}</span>
-                        {item.badge && (
-                          <span className="text-[10px] font-mono text-slate-400">{item.badge}</span>
-                        )}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <p className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 mb-2 px-2">
-                  {isFrench ? 'Documentation & Projet' : 'Docs & Company'}
-                </p>
-                <ul className="space-y-1">
-                  <li>
-                    <Link to="/blog/" onClick={closeAll} className="block px-2 py-2 rounded-lg text-slate-200 hover:bg-white/5">Blog</Link>
-                  </li>
-                  {[...docsItemsEn, ...companyItemsEn].map((item) => (
-                    <li key={item.to}>
-                      <Link
-                        to={item.to}
-                        onClick={closeAll}
-                        className="block px-2 py-2 rounded-lg text-sm text-slate-200 hover:bg-white/5"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+          <div id="mobile-menu" className="lg:hidden">
+            {GROUPS.map((group, index) => {
+              const anyActive = GROUPS.some((g) => groupIsActive(g.items));
+              return (
+                <details
+                  key={group.name}
+                  className="mobile-group"
+                  open={groupIsActive(group.items) || (!anyActive && index === 0)}
+                >
+                  <summary>
+                    <span>{isFrench ? group.fr : group.en}</span>
+                    <ChevronDown size={18} aria-hidden="true" className="transition-transform duration-200" />
+                  </summary>
+                  <ul className="pb-2">
+                    {group.items.map((item) => (
+                      <li key={item.to}>
+                        <Link
+                          to={localized(item.to, isFrench)}
+                          onClick={closeAll}
+                          aria-current={isActive(item.to) ? 'page' : undefined}
+                          className="mobile-link"
+                        >
+                          <span>{(isFrench ? item.fr : item.en).label}</span>
+                          {item.badge === 'v3' && <span className="nav-badge nav-badge--legacy">v3</span>}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              );
+            })}
 
-            <div className="flex flex-wrap gap-3 pt-3 border-t border-slate-800/80 px-2">
-              <Link
-                to={isFrench ? '/fr/pricing' : '/pricing'}
-                onClick={closeAll}
-                className="btn-outline text-sm py-2.5 flex-1 text-center"
-              >
-                <Sparkles size={15} aria-hidden="true" />
-                {isFrench ? 'Licences & Contact' : 'Licensing & Contact'}
-              </Link>
-              <a
-                href={MEGA_LINKS.licensingMailto}
-                className="btn-cyan text-sm py-2.5 flex-1 text-center"
-              >
+            <ul className="mt-1.5 pt-1.5 border-t border-[#1c2736]">
+              <li>
+                <Link to="/blog/" onClick={closeAll} aria-current={blogActive ? 'page' : undefined} className="mobile-link font-semibold">
+                  Blog
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={pricingPath}
+                  onClick={closeAll}
+                  aria-current={isActive('/pricing') ? 'page' : undefined}
+                  className="mobile-link font-semibold"
+                >
+                  {isFrench ? 'Licences et contact' : 'Licensing & Contact'}
+                </Link>
+              </li>
+            </ul>
+
+            {isFrench && <p className="mt-3 px-2.5 text-xs text-slate-400">{FRENCH_NOTE}</p>}
+
+            <div className="flex flex-wrap gap-3 mt-4">
+              <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm py-2.5 whitespace-nowrap">
+                <Download size={15} aria-hidden="true" />
+                {isFrench ? `Roues v${MEGA_VERSION}` : `v${MEGA_VERSION} Wheels`}
+              </a>
+              <a href={MEGA_LINKS.licensingMailto} className="btn-cyan text-sm py-2.5 flex-1">
                 <Mail size={15} aria-hidden="true" />
-                admin@qector.store
+                {MEGA_LINKS.email}
               </a>
             </div>
           </div>

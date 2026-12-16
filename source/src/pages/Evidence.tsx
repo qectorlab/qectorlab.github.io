@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
 import CodeBlock from '../components/CodeBlock';
+import MetricsBand from '../components/MetricsBand';
 import {
   LEGACY_V3_ZENODO_RECORDS,
   MEGA_EVIDENCE_METRICS,
@@ -22,20 +23,20 @@ const VERIFICATION_TABLE = [
   {
     suite: 'Exact Matching vs PyMatching 2.4.0',
     hardware: 'Intel Xeon 2.00 GHz, Stim/sinter 1.16.0',
-    result: '98/98 circuit-noise points (d=3..99, up to 970,200 detectors) shot-for-shot LER parity; 1.58× median single-shot latency speedup (1.08–8.94×); p99.9 1.15–2.43× faster; 8 threads 3.4–4.6× with 1/6–1/3 PSS memory',
-    scope: '11 follow-up discordant shots all verified complementary-gap 0 equal-weight ties; DEM build 5.5–8.4× slower at d>=59',
+    result: '98/98 circuit-noise points (d\u00a0=\u00a03–99, up to 970,200 detectors) shot-for-shot LER parity; 1.58× median single-shot latency speedup (1.08–8.94×); p99.9 1.15–2.43× faster; 8 threads 3.4–4.6× with 1/6–1/3 PSS memory',
+    scope: '11 follow-up discordant shots all verified complementary-gap 0 equal-weight ties; DEM build 5.5–8.4× slower at d\u00a0≥\u00a059',
   },
   {
     suite: 'Correlated Matching',
     hardware: 'Intel Xeon 2.00 GHz, circuit noise p=0.5%',
-    result: '5.2×–15.4× fewer logical failures than plain matching at d=15..21; tied with PyMatching-correlated for d>=5 (|z|<=1.41), beats it at d=3; 1.38× median throughput (0.75–1.90×)',
+    result: '5.2×–15.4× fewer logical failures than plain matching at d\u00a0=\u00a015–21; tied with PyMatching-correlated for d\u00a0≥\u00a05 (|z|\u00a0≤\u00a01.41), beats it at d\u00a0=\u00a03; 1.38× median throughput (0.75–1.90×)',
     scope: 'Paired identical-shot Stim circuits',
   },
   {
     suite: 'qLDPC Gross Code [[144,12,12]] vs ldpc 2.4.1',
     hardware: 'Intel Xeon 2.00 GHz, 20,000 paired shots per point (p=5,6,7%)',
-    result: '12/12 paired wins (McNemar z = -3.30 to -8.00, p <= 0.0013), repeated in a second run 12/12 (z = -4.13 to -8.43); 2.0–2.5× faster OSD-0 & 2.5–5.3× faster OSD-CS4 on d<=9',
-    scope: 'Root cause proved: ldpc tanh(x/2) rounds to 1.0 in binary64 for x > 38.12 -> +inf/NaN (filed upstream as quantumgizmos/ldpc#126)',
+    result: '12/12 paired wins (McNemar z\u00a0=\u00a0-3.30 to -8.00, p\u00a0≤\u00a00.0013), repeated in a second run 12/12 (z\u00a0=\u00a0-4.13 to -8.43); 2.0–2.5× faster OSD-0 & 2.5–5.3× faster OSD-CS4 on d\u00a0≤\u00a09',
+    scope: 'Root cause proved: ldpc tanh(x/2) rounds to 1.0 in binary64 for x\u00a0>\u00a038.12 → +inf/NaN (filed upstream as quantumgizmos/ldpc#126)',
   },
   {
     suite: 'GPU Parity & Smoke Suite (r6)',
@@ -95,7 +96,10 @@ export default function Evidence() {
               <FileText size={16} aria-hidden="true" />
               78-Page Test Results Report (DOI)
             </a>
-            <a href={MEGA_LINKS.zenodoCommunity} className="btn-outline text-sm">QECTOR Research Archive <ExternalLink size={14} /></a>
+            <a href={MEGA_LINKS.zenodoCommunity} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              QECTOR Research Archive
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
             <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
               GitHub Release v{MEGA_VERSION} &amp; SHA256SUMS
               <ExternalLink size={14} aria-hidden="true" />
@@ -105,17 +109,7 @@ export default function Evidence() {
       </section>
 
       {/* Metrics Summary */}
-      <section className="section-padding pb-12">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {MEGA_EVIDENCE_METRICS.map((m) => (
-            <div key={m.label} className="card-surface">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 mb-1.5">{m.label}</div>
-              <div className="text-3xl font-extrabold text-slate-50 metric-num mb-1">{m.value}</div>
-              <p className="text-xs text-slate-300">{m.sublabel}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <MetricsBand metrics={MEGA_EVIDENCE_METRICS} heading="Headline r6 Measurements" detailed narrow className="pb-14" />
 
       {/* 5-Record v5.0.0 Zenodo Corpus */}
       <section className="section-padding pb-16">
@@ -126,7 +120,7 @@ export default function Evidence() {
               <span className="badge-v5">Current v5.0.0 Suite</span>
             </div>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="QECTOR Mega v5.0.0 Zenodo Evidence Corpus">
-              <table className="w-full text-sm text-left">
+              <table className="w-full min-w-[720px] text-sm text-left">
                 <thead>
                   <tr className="border-b border-slate-800 font-mono text-xs uppercase tracking-wider text-cyan-300">
                     <th className="py-3 pr-4">Record</th>
@@ -161,15 +155,15 @@ export default function Evidence() {
 
           {/* Measured Verification Table */}
           <div className="card-surface">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-300 mb-2">
+            <div className="kicker mb-2">
               <ShieldCheck size={15} aria-hidden="true" />
               r6 (e409dda) Measured Results &amp; Explicit Scope
             </div>
             <h2 className="text-2xl font-bold text-slate-100 mb-4">Verification Breakdown</h2>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="r6 Verification Breakdown">
-              <table className="w-full text-xs text-left">
+              <table className="w-full min-w-[820px] text-[13px] text-left">
                 <thead>
-                  <tr className="border-b border-slate-800 font-mono uppercase tracking-wider text-cyan-300">
+                  <tr className="border-b border-slate-800 font-mono text-xs uppercase tracking-wider text-cyan-300">
                     <th className="py-3 pr-4">Suite</th>
                     <th className="py-3 pr-4">Hardware / Baseline</th>
                     <th className="py-3 pr-4">Measured Result</th>
@@ -192,7 +186,7 @@ export default function Evidence() {
             <div className="mt-5 p-4 rounded-xl bg-gold-400/5 border border-gold-400/20 flex items-start gap-3 text-xs text-slate-300">
               <AlertTriangle size={16} className="text-gold-300 shrink-0 mt-0.5" aria-hidden="true" />
               <p className="leading-relaxed">
-                <strong className="text-gold-200">Honesty Note:</strong> All numbers above are measured on a single
+                <strong className="text-gold-200">Scope note:</strong> All numbers above are measured on a single
                 Xeon + Tesla T4 host (r6) and have not yet undergone independent third-party reproduction. No
                 finite-size-scaling threshold is claimed. See the{' '}
                 <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent">

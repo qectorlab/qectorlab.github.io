@@ -23,10 +23,10 @@ export default function PricingFR() {
 
       <section className="relative pt-14 pb-16 md:py-24">
         <div className="max-w-5xl mx-auto section-padding text-center">
-          <span className="eyebrow-pill mb-6">Roues compilées propriétaires · Licences Ed25519 QM4 hors ligne</span>
+          <span className="eyebrow-pill mb-6">QECTOR Mega v{MEGA_VERSION} · Roues propriétaires · Licences QM4 hors ligne</span>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] mb-6 text-slate-50">
             <NeuralReveal
-              text={`QECTOR Mega v${MEGA_VERSION} · Licences commerciales & Accès`}
+              text="Licences commerciales et accès"
               triggerOnView={false}
               className="text-slate-50"
             />
@@ -82,7 +82,7 @@ export default function PricingFR() {
               href={MEGA_LINKS.githubRelease}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-cyan-300/40 text-sm text-slate-100"
+              className="tile flex items-center justify-between gap-3 !p-3.5 text-sm text-slate-100"
             >
               <span className="inline-flex items-center gap-2 font-semibold">
                 <Download size={16} className="text-cyan-300" aria-hidden="true" />
@@ -94,7 +94,7 @@ export default function PricingFR() {
               href={MEGA_ZENODO_RECORDS[0].url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-cyan-300/40 text-sm text-slate-100"
+              className="tile flex items-center justify-between gap-3 !p-3.5 text-sm text-slate-100"
             >
               <span className="inline-flex items-center gap-2 font-semibold">
                 <FileText size={16} className="text-cyan-300" aria-hidden="true" />
@@ -106,7 +106,7 @@ export default function PricingFR() {
               href={MEGA_ZENODO_RECORDS[1].url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-cyan-300/40 text-sm text-slate-100"
+              className="tile flex items-center justify-between gap-3 !p-3.5 text-sm text-slate-100"
             >
               <span className="inline-flex items-center gap-2 font-semibold">
                 <ShieldCheck size={16} className="text-gold-300" aria-hidden="true" />
@@ -122,14 +122,21 @@ export default function PricingFR() {
           <h2 className="text-2xl font-bold text-slate-100 mb-5">12 capacités contrôlées hors ligne</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {CAPABILITY_GROUPS.map((cap) => (
-              <div key={cap.id} className="card-surface !p-5">
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <h3 className="font-mono text-sm font-bold text-cyan-200">{cap.name}</h3>
-                  <span className="text-[10px] font-mono uppercase text-slate-400">
-                    {cap.id === 'core' ? 'Inclus sans clé' : 'Jeton QM4'}
+              <div key={cap.id} className="card-surface !p-5 md:last:col-span-2">
+                <div className="flex flex-col-reverse items-start gap-2 mb-2.5">
+                  <h3 className="font-mono text-sm font-bold text-cyan-200 [overflow-wrap:anywhere]">{cap.name}</h3>
+                  <span
+                    className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                      cap.id === 'core'
+                        ? 'text-emerald-300 border-emerald-400/30 bg-emerald-400/10'
+                        : 'text-gold-300 border-gold-400/30 bg-gold-400/10'
+                    }`}
+                  >
+                    {cap.id === 'core' ? 'Community · inclus sans clé' : 'Commercial ou évaluation · jeton QM4'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">{cap.summary}</p>
+                <p className="text-[13px] text-slate-300 leading-relaxed mb-2.5">{cap.summaryFr}</p>
+                <p className="text-[11px] font-mono text-slate-400 leading-relaxed break-words">{cap.symbols}</p>
               </div>
             ))}
           </div>
@@ -140,9 +147,9 @@ export default function PricingFR() {
           <h2 className="text-2xl font-bold text-slate-100 mb-4">Questions fréquentes</h2>
           {FAQ_ITEMS_FR.map((item) => (
             <details key={item.q} className="faq-item card-surface !p-5 group">
-              <summary className="cursor-pointer font-semibold text-slate-100 text-sm list-none flex items-center justify-between gap-4">
+              <summary className="font-semibold text-slate-100 text-sm sm:text-base flex items-center justify-between gap-4">
                 <span>{item.q}</span>
-                <span className="text-cyan-300 font-mono text-lg shrink-0 group-open:rotate-45 transition-transform">+</span>
+                <span className="text-cyan-300 font-mono text-lg shrink-0 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
               </summary>
               <p className="mt-3 pt-3 border-t border-slate-800/80 text-sm text-slate-300 leading-relaxed">
                 {item.a}

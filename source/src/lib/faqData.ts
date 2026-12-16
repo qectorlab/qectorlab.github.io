@@ -14,7 +14,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: 'Does licence verification require internet access or phone home?',
-    a: 'Never. QECTOR Mega v5.0.0 verifies QM4.. tokens completely offline inside the compiled Rust core using Ed25519. There is no licence server, no activation callback, and no telemetry · it runs natively on air-gapped clusters and cryogenic control hosts.',
+    a: 'Never. QECTOR Mega v5.0.0 verifies QM4.. tokens completely offline inside the compiled Rust core using Ed25519. There is no licence server, no activation callback, and no telemetry. It runs natively on air-gapped clusters and cryogenic control hosts.',
   },
   {
     q: 'How do I activate a QM4 licence token?',
@@ -58,5 +58,9 @@ export const FAQ_ITEMS_FR: FaqItem[] = [
   {
     q: 'Qu’advient-il des clients existants de QECTOR Decoder v3 ?',
     a: 'Les licences payantes existantes de qector-decoder-v3 (1.0.x) demeurent régies par leurs conditions d’origine. Les roues, la documentation et les conditions archivées de la version v3 restent accessibles dans les sections d’archives. Écrivez à admin@qector.store pour un renouvellement, une réémission ou une migration vers v5.0.0.',
+  },
+  {
+    q: 'Quelles plateformes incluent la prise en charge GPU CUDA et OpenCL ?',
+    a: 'Les 5 roues Linux manylinux_2_35_x86_64 (CPython 3.9 à 3.13) sont compilées avec --features full : CUDA, OpenCL, MCP, gRPC et hôte FPGA. Les roues cp39-abi3 pour macOS ARM64 et Windows x64 fournissent la suite complète de décodeurs CPU, les adaptateurs Sinter et Qiskit et le serveur MCP.',
   },
 ];

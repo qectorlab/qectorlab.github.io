@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Copy, Check } from 'lucide-react';
+import { tokenize } from '../lib/highlight';
+import { useIsFrench } from '../lib/i18n';
 
 interface CodeBlockProps {
   code: string;
@@ -8,8 +10,15 @@ interface CodeBlockProps {
   className?: string;
 }
 
+/**
+ * A code sample with its file name, language and a copy button that is always
+ * visible (touch screens have no hover). Highlighting only wraps pieces of
+ * the text in spans, so selecting or copying gives the exact code.
+ */
 export default function CodeBlock({ code, language = 'python', filename, className = '' }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
+  const fr = useIsFrench();
+  const tokens = useMemo(() => tokenize(code, language), [code, language]);
 
   const handleCopy = async () => {
     try {
@@ -17,33 +26,46 @@ export default function CodeBlock({ code, language = 'python', filename, classNa
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt('Copy this code', code);
+      window.prompt(fr ? 'Copiez ce code' : 'Copy this code', code);
     }
   };
 
+  const copyLabel = fr ? 'Copier' : 'Copy';
+  const copiedLabel = fr ? 'Copié' : 'Copied';
+
   return (
-    <div className={`my-4 max-w-full min-w-0 border border-gridline rounded-xl overflow-hidden bg-void/50 ${className}`}>
-      {filename && (
-        <div className="flex items-center justify-between px-4 py-2 border-b border-gridline bg-surface/50 text-xs font-mono text-muted-foreground">
-          <span>{filename}</span>
-          <span className="uppercase text-[10px] bg-cyan-300/10 text-cyan-300 px-1.5 py-0.5 rounded border border-cyan-300/20">
-            {language}
-          </span>
-        </div>
-      )}
-      <div className="relative group">
-        <pre tabIndex={0} aria-label="Code" className="p-4 pr-14 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 overflow-x-auto overflow-y-auto font-mono text-sm leading-relaxed text-secondary bg-void/30 max-h-[400px]">
-          <code className={`language-${language}`}>{code}</code>
-        </pre>
-        <button
-          onClick={handleCopy}
-          className="absolute top-3 right-3 p-1.5 bg-surface border border-gridline rounded-lg text-secondary hover:text-cyan-300 hover:border-cyan-300/30 opacity-0 group-hover:opacity-100 focus:opacity-100 max-sm:opacity-100 transition-all duration-200"
-          aria-label={copied ? 'Copied' : 'Copy code'}
-        >
-          {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+    <div className={`code-block ${className}`}>
+      <div className="code-block__bar">
+        <span className="flex items-center gap-2.5 min-w-0">
+          {filename && <span className="truncate">{filename}</span>}
+          <span className="code-block__lang">{language}</span>
+        </span>
+        <button type="button" onClick={handleCopy} className="code-block__copy">
+          {copied ? (
+            <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+          ) : (
+            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+          )}
+          <span>{copied ? copiedLabel : copyLabel}</span>
+          {filename && <span className="sr-only"> {filename}</span>}
         </button>
-        <span className="sr-only" aria-live="polite">{copied ? 'Code copied to clipboard' : ''}</span>
       </div>
+      <pre tabIndex={0} aria-label={filename ? `${filename} (${language})` : `${language} code`}>
+        <code className={`language-${language}`}>
+          {tokens.map((token, index) =>
+            token.kind ? (
+              <span key={index} className={`tok-${token.kind}`}>
+                {token.text}
+              </span>
+            ) : (
+              token.text
+            ),
+          )}
+        </code>
+      </pre>
+      <span className="sr-only" aria-live="polite">
+        {copied ? (fr ? 'Code copié dans le presse-papiers' : 'Code copied to clipboard') : ''}
+      </span>
     </div>
   );
 }

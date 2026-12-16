@@ -130,7 +130,7 @@ export default function Docs() {
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-300/40 transition-colors flex flex-col justify-between"
+                  className="tile flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
@@ -150,7 +150,7 @@ export default function Docs() {
             <h2 className="text-2xl font-bold text-slate-100 mb-4">External Resources &amp; Distribution</h2>
             <p className="text-sm text-slate-300 mb-5">
               The December 13 manual documents the original Linux builds. The December 15 release adds portable wheels for
-              Windows and Apple silicon. Find all five records in the <a className="link-accent" href={MEGA_LINKS.zenodoCommunity}>QECTOR Research Archive</a>
+              Windows and Apple silicon. Find all five records in the <a className="link-accent" href={MEGA_LINKS.zenodoCommunity} target="_blank" rel="noopener noreferrer">QECTOR Research Archive</a>
               {' '}or <a className="link-accent" href="/release-links.csv" download>download the release links (CSV)</a>.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
@@ -158,7 +158,7 @@ export default function Docs() {
                 href={MEGA_LINKS.githubRepo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-300/40 transition-colors"
+                className="tile"
               >
                 <div className="font-semibold text-slate-100 mb-1">GitHub · qector-mega</div>
                 <div className="text-xs text-slate-400">Primary v5.0.0 repo &amp; scripts</div>
@@ -167,7 +167,7 @@ export default function Docs() {
                 href={MEGA_LINKS.githubRelease}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-300/40 transition-colors"
+                className="tile"
               >
                 <div className="font-semibold text-slate-100 mb-1">Release v{MEGA_VERSION}</div>
                 <div className="text-xs text-slate-400">7 cross-platform wheels &amp; SHA256SUMS</div>
@@ -176,7 +176,7 @@ export default function Docs() {
                 href={MEGA_LINKS.githubDiscussion}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-300/40 transition-colors"
+                className="tile"
               >
                 <div className="font-semibold text-slate-100 mb-1">Launch Discussion #1</div>
                 <div className="text-xs text-slate-400">Community thread &amp; Q&amp;A</div>
@@ -185,7 +185,7 @@ export default function Docs() {
                 href={MEGA_LINKS.pypiRelease}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-300/40 transition-colors"
+                className="tile"
               >
                 <div className="font-semibold text-slate-100 mb-1">PyPI · qector-mega {MEGA_VERSION}</div>
                 <div className="text-xs text-slate-400">Direct v5.0.0 wheel distribution</div>
@@ -209,7 +209,7 @@ export default function Docs() {
                 <Link
                   key={c.to}
                   to={c.to}
-                  className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-gold-400/40 transition-colors"
+                  className="tile hover:!border-gold-400/40"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span className="font-semibold text-slate-100 text-sm">{c.title}</span>

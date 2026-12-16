@@ -73,6 +73,14 @@ export function tokenize(src: string): InlineToken[] {
   return out;
 }
 
+/** Splits the text of a bold run into plain text and `code`: "**QECTOR Mega (`qector-mega`):**". */
+export function splitCode(src: string): InlineToken[] {
+  return src
+    .split(/(`[^`]+`)/)
+    .filter(Boolean)
+    .map((part) => (/^`[^`]+`$/.test(part) ? { kind: 'code', text: part.slice(1, -1) } : { kind: 'text', text: part }));
+}
+
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -81,7 +89,7 @@ function inlineHtml(src: string): string {
   return tokenize(src)
     .map((t) =>
       t.kind === 'bold'
-        ? `<strong>${esc(t.text)}</strong>`
+        ? `<strong>${splitCode(t.text).map((c) => (c.kind === 'code' ? `<code>${esc(c.text)}</code>` : esc(c.text))).join('')}</strong>`
         : t.kind === 'code'
           ? `<code>${esc(t.text)}</code>`
         : t.kind === 'link'

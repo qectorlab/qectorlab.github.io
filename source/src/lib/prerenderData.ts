@@ -127,10 +127,10 @@ const wrap = (inner: string) => `
 ${inner}
 </main>`;
 const h1 = (text: string) => `<h1 style="font-size:2.25rem;font-weight:800;margin:0 0 1rem;color:#f1f5f9;">${text}</h1>`;
-const h2 = (text: string) => `<h2 style="font-size:1.3rem;font-weight:700;margin:1.75rem 0 0.75rem;color:#67e8f9;">${text}</h2>`;
+const h2 = (text: string) => `<h2 style="font-size:1.3rem;font-weight:700;margin:1.75rem 0 0.75rem;color:#69ecd0;">${text}</h2>`;
 const p = (text: string) => `<p style="font-size:1.05rem;color:#b6c2d2;margin:0 0 1.25rem;">${text}</p>`;
 const ul = (items: string[]) => `<ul style="margin:0 0 1.25rem;padding-left:1.25rem;color:#b6c2d2;">${items.map((i) => `<li style="margin-bottom:0.4rem;">${i}</li>`).join('')}</ul>`;
-const pre = (code: string) => `<pre style="background:#0b1329;border:1px solid #1e2a45;border-radius:0.75rem;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:#67e8f9;overflow-x:auto;margin:0 0 1.25rem;">${code}</pre>`;
+const pre = (code: string) => `<pre style="background:#0b1329;border:1px solid #1e2a45;border-radius:0.75rem;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:#69ecd0;overflow-x:auto;margin:0 0 1.25rem;">${code}</pre>`;
 
 const NAV_LINKS = [
   ['/', 'Home'],
@@ -144,7 +144,7 @@ const NAV_LINKS = [
 ];
 const nav = () =>
   `<nav style="margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid #1e2a45;font-size:0.9rem;">${NAV_LINKS.map(
-    ([href, label]) => `<a href="${href}" style="color:#67e8f9;margin-right:1rem;text-decoration:none;">${label}</a>`,
+    ([href, label]) => `<a href="${href}" style="color:#69ecd0;margin-right:1rem;text-decoration:none;">${label}</a>`,
   ).join('')}</nav>`;
 const page = (inner: string) => wrap(inner + nav());
 
@@ -231,10 +231,10 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
           'Proprietary, closed-source compiled Rust/Python wheels for Linux, Windows, and macOS with published SHA256SUMS and verification scripts. Commercial, academic, evaluation, and OEM licences are issued directly via admin@qector.store with offline Ed25519 QM4 tokens.',
         ) +
         ul([
-          `Primary contact: <a href="${MEGA_LINKS.licensingMailto}" style="color:#67e8f9;">admin@qector.store</a>`,
-          `Download v${MEGA_VERSION} Wheels &amp; SHA256SUMS: <a href="${MEGA_LINKS.githubRelease}" style="color:#67e8f9;">GitHub Release v${MEGA_VERSION}</a>`,
-          `White Paper: <a href="${MEGA_ZENODO_RECORDS[0].url}" style="color:#67e8f9;">doi:${MEGA_ZENODO_RECORDS[0].doi}</a>`,
-          `78-Page Test Results Report: <a href="${MEGA_ZENODO_RECORDS[1].url}" style="color:#67e8f9;">doi:${MEGA_ZENODO_RECORDS[1].doi}</a>`,
+          `Primary contact: <a href="${MEGA_LINKS.licensingMailto}" style="color:#69ecd0;">admin@qector.store</a>`,
+          `Download v${MEGA_VERSION} Wheels &amp; SHA256SUMS: <a href="${MEGA_LINKS.githubRelease}" style="color:#69ecd0;">GitHub Release v${MEGA_VERSION}</a>`,
+          `White Paper: <a href="${MEGA_ZENODO_RECORDS[0].url}" style="color:#69ecd0;">doi:${MEGA_ZENODO_RECORDS[0].doi}</a>`,
+          `78-Page Test Results Report: <a href="${MEGA_ZENODO_RECORDS[1].url}" style="color:#69ecd0;">doi:${MEGA_ZENODO_RECORDS[1].doi}</a>`,
         ]),
     ),
     jsonLdExtra: [
@@ -282,7 +282,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     heading: `QECTOR Mega v${MEGA_VERSION} Evidence & Reports`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION} Evidence & Reports`) +
-        ul(MEGA_ZENODO_RECORDS.map((r) => `<strong>${r.title}</strong>: <a href="${r.url}" style="color:#67e8f9;">doi:${r.doi}</a> (${r.date})`)),
+        ul(MEGA_ZENODO_RECORDS.map((r) => `<strong>${r.title}</strong>: <a href="${r.url}" style="color:#69ecd0;">doi:${r.doi}</a> (${r.date})`)),
     ),
     jsonLdExtra: [
       techArticleNode(

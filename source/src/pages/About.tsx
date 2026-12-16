@@ -44,7 +44,7 @@ const PRINCIPLES = [
   },
   {
     title: 'Publish Limits Alongside Wins',
-    desc: 'We publish both our 1.58× Sparse Blossom speedup / 12/12 Gross-code wins and our exact limits: slower DEM construction at d>=59, higher build peak memory, soft-output overstatement above ~3 nats, and single-host testing.',
+    desc: 'We publish both our 1.58× Sparse Blossom speedup / 12/12 Gross-code wins and our exact limits: slower DEM construction at d\u00a0≥\u00a059, higher build peak memory, soft-output overstatement above ~3 nats, and single-host testing.',
   },
   {
     title: 'Proprietary Wheels, Transparent Provenance',

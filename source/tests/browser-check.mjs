@@ -117,7 +117,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       // route loader may be showing.
       await page.waitForFunction(() => document.documentElement.dataset.appReady === 'true' && document.querySelectorAll('#root').length === 1 && !document.querySelector('[data-page-loader]') && document.querySelector('#root footer'), null, { timeout: 8000 }).catch(() => issues.push('page never finished rendering'));
       // Interactive, not just painted: the menu control must respond.
-      const control = viewport.width < 1024 ? 'button[aria-controls="mobile-menu"]' : 'nav[aria-label="Main"] button[aria-haspopup="true"]';
+      const control = viewport.width < 1024 ? 'button[aria-controls="mobile-menu"]' : '.site-header nav button[aria-haspopup="true"]';
       const responded = await page.evaluate(async (selector) => {
         for (let attempt = 0; attempt < 30; attempt += 1) {
           const button = document.querySelector(selector);

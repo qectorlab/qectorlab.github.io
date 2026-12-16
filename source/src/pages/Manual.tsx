@@ -13,7 +13,7 @@ const TYPED_ERRORS = [
   ['TimeoutError', 'Decode call exceeded its declared latency budget (omitted from __all__ to avoid shadowing builtins).'],
   ['ResourceExhaustedError', 'Workspace, memory, or iteration resource limit exceeded.'],
   ['DecodeError / SearchExhaustedError', 'Decoder refused the shot cleanly instead of emitting an unfaithful correction (37 typed refusals in 6.5M r6 shots).'],
-  ['UnreachableError', 'Syndrome lies outside the column space im(H) over GF(2) · algebraically impossible to satisfy.'],
+  ['UnreachableError', 'Syndrome lies outside the column space im(H) over GF(2), so no correction can satisfy it.'],
   ['HardwareError', 'CUDA/OpenCL/FPGA device initialization or runtime fault.'],
   ['CancelledError / IonQError', 'Cancelled streaming/server job or IonQ preset-specific error.'],
 ];
@@ -169,7 +169,7 @@ export default function Manual() {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {CAPABILITY_GROUPS.map((c) => (
-                <div key={c.id} className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                <div key={c.id} className="tile !p-3.5">
                   <div className="font-mono text-xs font-bold text-cyan-200 mb-1">{c.name}</div>
                   <p className="text-xs text-slate-400 leading-relaxed">{c.summary}</p>
                 </div>

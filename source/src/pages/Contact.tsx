@@ -75,7 +75,7 @@ export default function Contact() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Dr. Ada Lovelace"
-                    className="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-300/60"
+                    className="field"
                   />
                 </div>
                 <div>
@@ -88,7 +88,7 @@ export default function Contact() {
                     value={org}
                     onChange={(e) => setOrg(e.target.value)}
                     placeholder="Quantum Systems Lab"
-                    className="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-300/60"
+                    className="field"
                   />
                 </div>
               </div>
@@ -101,7 +101,7 @@ export default function Contact() {
                   id="c-topic"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-300/60"
+                  className="field"
                 >
                   <option value={`QECTOR Mega v${MEGA_VERSION} Licensing & Evaluation`}>
                     QECTOR Mega v{MEGA_VERSION} Licensing &amp; Evaluation
@@ -129,7 +129,7 @@ export default function Contact() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Share target OS (Linux/Windows/macOS), hardware (CPU/CUDA/FPGA), code families, and intended deployment..."
-                  className="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-300/60"
+                  className="field"
                 />
               </div>
 

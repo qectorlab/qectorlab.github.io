@@ -58,7 +58,7 @@ export default function DecoderFR() {
               <h2 className="text-xl font-bold text-cyan-200 mb-2">Matching exact &amp; corrélé</h2>
               <p className="text-sm text-slate-300 leading-relaxed">
                 <code className="text-cyan-200">SparseBlossomDecoder</code> égale PyMatching 2.4.0 sur 98/98 points de
-                bruit de circuit (d=3..99) avec une accélération médiane de 1,58× (1,08–8,94×). Le matching corrélé
+                bruit de circuit (d&nbsp;=&nbsp;3–99) avec une accélération médiane de 1,58× (1,08–8,94×). Le matching corrélé
                 réduit les échecs de 5,2× à 15,4× à p=0,5 %.
               </p>
             </div>

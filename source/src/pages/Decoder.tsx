@@ -3,6 +3,7 @@ import { SEO } from '../lib/seo';
 import NeuralReveal from '../components/NeuralReveal';
 import SectionHeader from '../components/SectionHeader';
 import AlgorithmCard from '../components/AlgorithmCard';
+import MetricsBand from '../components/MetricsBand';
 import CodeBlock from '../components/CodeBlock';
 import {
   MEGA_EVIDENCE_METRICS,
@@ -20,14 +21,14 @@ const CORE_DECODERS = [
     title: 'SparseBlossomDecoder & BlossomDecoder',
     tag: 'core · Exact Graphlike MWPM',
     badge: { label: '98/98 Parity', color: 'cyan' as const },
-    desc: 'Exact minimum-weight perfect matching on circuit-noise detector graphs up to d=99 (970,200 detectors). Matches PyMatching 2.4.0 shot-for-shot across all 98 circuit-noise points (11 follow-up discordances all verified gap-0 equal-weight ties).',
+    desc: 'Exact minimum-weight perfect matching on circuit-noise detector graphs up to d\u00a0=\u00a099 (970,200 detectors). Matches PyMatching 2.4.0 shot-for-shot across all 98 circuit-noise points (11 follow-up discordances all verified gap-0 equal-weight ties).',
     proof: '1.58× median latency speedup (1.08–8.94×) · 1/6–1/3 multithread PSS',
   },
   {
     title: 'DemDecoder & Correlated Matching',
     tag: 'core · Stim DEM Native',
     badge: { label: '5.2–15.4× Lower LER', color: 'green' as const },
-    desc: 'Parses Stim detector error models natively with parallel-edge collapse and correlated matching. Cuts logical failures 5.2–15.4× vs plain matching at p=0.5%, d=15–21; tied with PyMatching-correlated for d>=5 and beats it at d=3.',
+    desc: 'Parses Stim detector error models natively with parallel-edge collapse and correlated matching. Cuts logical failures 5.2–15.4× vs plain matching at p\u00a0=\u00a00.5%, d\u00a0=\u00a015–21; tied with PyMatching-correlated for d\u00a0≥\u00a05 and beats it at d\u00a0=\u00a03.',
     proof: '1.38× median throughput (0.75–1.90×) · Sinter plugin included',
   },
   {
@@ -35,13 +36,13 @@ const CORE_DECODERS = [
     tag: 'core (0–4) · qldpc_advanced (5–8)',
     badge: { label: '12/12 vs ldpc', color: 'cyan' as const },
     desc: 'Log-domain belief propagation using tabulated φ(x) = -ln tanh(x/2) + ordered statistics / localized statistics decoding. Eliminates binary64 tanh overflow (ldpc#126) and beats ldpc 2.4.1 in 12/12 paired [[144,12,12]] Gross-code tests.',
-    proof: '2.0–2.5× faster (OSD-0), 2.5–5.3× faster (OSD-CS4) on d<=9',
+    proof: '2.0–2.5× faster (OSD-0), 2.5–5.3× faster (OSD-CS4) on d\u00a0≤\u00a09',
   },
   {
     title: 'SoftOutputDecoder (Complementary Gap)',
     tag: 'core · Post-Selection',
     badge: { label: '50× LER Drop', color: 'purple' as const },
-    desc: 'Computes exact complementary-gap confidence scores alongside MWPM corrections. At d=11, p=0.3%, discarding the least confident 1% of shots cuts LER from 2.5e-4 down to 5e-6.',
+    desc: 'Computes exact complementary-gap confidence scores alongside MWPM corrections. At d\u00a0=\u00a011, p\u00a0=\u00a00.3%, discarding the least confident 1% of shots cuts LER from 2.5e-4 down to 5e-6.',
     proof: 'Calibration caveat documented: overstates probability above ~3 nats',
   },
   {
@@ -70,7 +71,7 @@ const ADVANCED_FAMILIES = [
   {
     title: 'StreamingDecoder, SlidingWindow & MultiBlockTick',
     tag: 'streaming_realtime · Bounded-Latency Temporal',
-    desc: 'Windowed multi-round decoding within -6 to +13 failures per 10,000 shots of full space-time PyMatching (15/16 rows |z|<2). Includes 3D SpaceTimeDecoder and multi-block tick orchestration.',
+    desc: 'Windowed multi-round decoding within -6 to +13 failures per 10,000 shots of full space-time PyMatching (15/16 rows |z|\u00a0<\u00a02). Includes 3D SpaceTimeDecoder and multi-block tick orchestration.',
     muted: false,
   },
   {
@@ -83,10 +84,10 @@ const ADVANCED_FAMILIES = [
 
 const EXPLICIT_LIMITS = [
   'No finite-size-scaling threshold is claimed; all reported results are scoped to the r6 hardware & circuits in DOI 10.5281/zenodo.25176184.',
-  'DEM build time is 5.5–8.4× slower at d>=59 and peak build memory is 4.1–4.4× higher at d=21..51 compared to PyMatching 2.4.0.',
+  'DEM build time is 5.5–8.4× slower at d\u00a0≥\u00a059 and peak build memory is 4.1–4.4× higher at d\u00a0=\u00a021–51 compared to PyMatching 2.4.0.',
   'Union-Find is slow on full circuit DEMs (0.01–0.27× PyMatching); use SparseBlossomDecoder for circuit-level graphlike workloads.',
   'SoftOutputDecoder complementary gap overstates log-odds above ~3 nats (1.4–7.6× observed vs predicted from 4–14 nats).',
-  'HybridCascadeDecoder prefilter accepts ~0% of shots at d>=7; BeamSearch/UltraBeam perform poorly on qLDPC codes.',
+  'HybridCascadeDecoder prefilter accepts ~0% of shots at d\u00a0≥\u00a07; BeamSearch/UltraBeam perform poorly on qLDPC codes.',
   'IonQ and Pasqal decoders ship uncalibrated presets; ML decoders are experimental with no bundled pretrained weights; no independent third-party reproduction yet.',
 ];
 
@@ -162,17 +163,7 @@ export default function Decoder() {
       </section>
 
       {/* Metrics Strip */}
-      <section className="section-padding pb-14">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {MEGA_EVIDENCE_METRICS.map((m) => (
-            <div key={m.label} className="card-surface">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 mb-1.5">{m.label}</div>
-              <div className="text-3xl font-extrabold text-slate-50 metric-num mb-1">{m.value}</div>
-              <div className="text-xs text-slate-300">{m.sublabel}</div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <MetricsBand metrics={MEGA_EVIDENCE_METRICS} heading="Verified r6 Release Test Results" narrow className="pb-6" />
 
       {/* Core & GPU Decoder Families */}
       <section className="section-band section-padding">
@@ -180,7 +171,7 @@ export default function Decoder() {
           <SectionHeader
             eyebrow="Decoder Families"
             heading="Verified Core, qLDPC, and GPU Decoders"
-            description="Every decoder returns a Correction only after clearing the internal Rust GF(2) residual gate · or raises a typed NativeError subclass."
+            description="Every decoder returns a Correction only after clearing the internal Rust GF(2) residual gate, or raises a typed NativeError subclass."
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
@@ -204,8 +195,8 @@ export default function Decoder() {
             eyebrow="Specifications"
             heading="Technical Specifications (v5.0.0)"
           />
-          <div className="card-surface overflow-x-auto" tabIndex={0} role="region" aria-label="QECTOR Mega v5.0.0 technical specifications">
-            <table className="w-full text-sm text-left">
+          <div className="card-surface overflow-x-auto !py-3" tabIndex={0} role="region" aria-label="QECTOR Mega v5.0.0 technical specifications">
+            <table className="w-full min-w-[560px] text-sm text-left">
               <thead>
                 <tr className="border-b border-slate-800 text-xs font-mono uppercase tracking-wider text-cyan-300">
                   <th className="py-3 pr-6">Attribute</th>
@@ -227,7 +218,7 @@ export default function Decoder() {
                 </tr>
                 <tr>
                   <td className="py-3 pr-6 font-semibold text-slate-100">Runtime Requirements</td>
-                  <td className="py-3">Python {MEGA_PYTHON_RANGE}, NumPy &gt;= 1.24 (<code className="text-cyan-200">uint8</code> arrays only)</td>
+                  <td className="py-3">Python {MEGA_PYTHON_RANGE}, NumPy ≥ 1.24 (<code className="text-cyan-200">uint8</code> arrays only)</td>
                 </tr>
                 <tr>
                   <td className="py-3 pr-6 font-semibold text-slate-100">Ecosystem Adapters</td>
@@ -258,9 +249,9 @@ export default function Decoder() {
       <section className="section-feature section-padding">
         <div className="max-w-5xl mx-auto">
           <div className="card-surface border-gold-400/25">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gold-300 mb-3">
-              <AlertTriangle size={15} aria-hidden="true" />
-              Explicit Limitations &amp; Scope Boundaries (Published in White Paper &amp; Test Report)
+            <div className="kicker kicker-gold mb-3">
+              <AlertTriangle size={15} className="shrink-0" aria-hidden="true" />
+              Limits published in the white paper and test report
             </div>
             <h2 className="text-2xl font-bold text-slate-100 mb-4">What QECTOR Mega v{MEGA_VERSION} Does Not Claim</h2>
             <ul className="space-y-2.5 text-sm text-slate-300 list-disc pl-5">

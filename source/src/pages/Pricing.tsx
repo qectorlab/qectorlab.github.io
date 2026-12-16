@@ -38,11 +38,11 @@ export default function Pricing() {
       <section className="relative pt-14 pb-16 md:py-24 overflow-hidden">
         <div className="max-w-5xl mx-auto section-padding text-center">
           <span className="eyebrow-pill mb-6">
-            Proprietary Compiled Wheels · Offline Ed25519 QM4 Licensing
+            QECTOR Mega v{MEGA_VERSION} · Proprietary Wheels · Offline QM4 Licensing
           </span>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6 text-slate-50">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] mb-6 text-slate-50">
             <NeuralReveal
-              text={`QECTOR Mega v${MEGA_VERSION} · Commercial Licensing & Access`}
+              text="Commercial Licensing & Access"
               triggerOnView={false}
               className="text-slate-50"
             />
@@ -117,7 +117,7 @@ export default function Pricing() {
                   href={MEGA_LINKS.githubRelease}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-cyan-300/40 text-sm text-slate-100 transition-colors"
+                  className="tile flex items-center justify-between gap-3 !p-3.5 text-sm text-slate-100"
                 >
                   <span className="inline-flex items-center gap-2.5 font-semibold">
                     <Download size={16} className="text-cyan-300 shrink-0" aria-hidden="true" />
@@ -129,7 +129,7 @@ export default function Pricing() {
                   href={MEGA_ZENODO_RECORDS[0].url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-cyan-300/40 text-sm text-slate-100 transition-colors"
+                  className="tile flex items-center justify-between gap-3 !p-3.5 text-sm text-slate-100"
                 >
                   <span className="inline-flex items-center gap-2.5 font-semibold">
                     <FileText size={16} className="text-cyan-300 shrink-0" aria-hidden="true" />
@@ -141,7 +141,7 @@ export default function Pricing() {
                   href={MEGA_ZENODO_RECORDS[1].url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-cyan-300/40 text-sm text-slate-100 transition-colors"
+                  className="tile flex items-center justify-between gap-3 !p-3.5 text-sm text-slate-100"
                 >
                   <span className="inline-flex items-center gap-2.5 font-semibold">
                     <ShieldCheck size={16} className="text-gold-300 shrink-0" aria-hidden="true" />
@@ -177,9 +177,9 @@ export default function Pricing() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
             {CAPABILITY_GROUPS.map((cap) => (
-              <div key={cap.id} className="card-surface !p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <h3 className="font-mono text-sm font-bold text-cyan-200">{cap.name}</h3>
+              <div key={cap.id} className="card-surface !p-5 md:last:col-span-2">
+                <div className="flex flex-col-reverse items-start gap-2 mb-2.5">
+                  <h3 className="font-mono text-sm font-bold text-cyan-200 [overflow-wrap:anywhere]">{cap.name}</h3>
                   <span
                     className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                       cap.id === 'core'
@@ -190,7 +190,7 @@ export default function Pricing() {
                     {cap.tier}
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed mb-2.5">{cap.summary}</p>
+                <p className="text-[13px] text-slate-300 leading-relaxed mb-2.5">{cap.summary}</p>
                 <p className="text-[11px] font-mono text-slate-400 leading-relaxed break-words">
                   {cap.symbols}
                 </p>
@@ -225,14 +225,14 @@ export default function Pricing() {
         <div className="max-w-4xl mx-auto">
           <SectionHeader
             eyebrow="FAQ"
-            heading="Licensing &amp; Distribution Questions"
+            heading="Licensing & Distribution Questions"
           />
           <div className="space-y-3">
             {FAQ_ITEMS.map((item) => (
               <details key={item.q} className="faq-item card-surface !p-5 group">
-                <summary className="cursor-pointer font-semibold text-slate-100 text-sm sm:text-base list-none flex items-center justify-between gap-4">
+                <summary className="font-semibold text-slate-100 text-sm sm:text-base flex items-center justify-between gap-4">
                   <span>{item.q}</span>
-                  <span className="text-cyan-300 font-mono text-lg shrink-0 group-open:rotate-45 transition-transform">+</span>
+                  <span className="text-cyan-300 font-mono text-lg shrink-0 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
                 </summary>
                 <p className="mt-3 pt-3 border-t border-slate-800/80 text-sm text-slate-300 leading-relaxed">
                   {item.a}

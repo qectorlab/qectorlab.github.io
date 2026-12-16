@@ -10,7 +10,7 @@ const CASES = [
     audience: 'Surface-Code & Circuit-Level Teams',
     capability: 'core (no key) + accuracy_plus',
     title: 'High-Throughput Exact & Correlated Matching',
-    desc: 'Drop SparseBlossomDecoder or DemDecoder(enable_correlations=True) into Stim/Sinter pipelines: 98/98 LER parity vs PyMatching 2.4.0 (d=3..99), 1.58× median single-shot latency speedup, 5.2–15.4× lower LER with correlations, and 1/6–1/3 multithreaded PSS memory.',
+    desc: 'Drop SparseBlossomDecoder or DemDecoder(enable_correlations=True) into Stim/Sinter pipelines: 98/98 LER parity vs PyMatching 2.4.0 (d\u00a0=\u00a03–99), 1.58× median single-shot latency speedup, 5.2–15.4× lower LER with correlations, and 1/6–1/3 multithreaded PSS memory.',
   },
   {
     icon: Layers,

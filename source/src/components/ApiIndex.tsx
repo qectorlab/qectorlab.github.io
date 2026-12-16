@@ -71,7 +71,7 @@ export default function ApiIndex() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by symbol, method, or description (e.g. SparseBlossom, BPOSD, CUDA, license)..."
-            className="flex-1 min-w-[16rem] bg-surface border border-gridline rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder:text-muted-foreground focus:outline-none focus:border-cyan-300/60"
+            className="field flex-1 min-w-[16rem]"
           />
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Symbol kind">
             {['all', ...KINDS].map((k) => (

@@ -14,13 +14,129 @@ import {
   MEGA_WHEELS_COUNT,
   MEGA_ZENODO_RECORDS,
 } from '../lib/releases';
-import { CheckCircle2, Download, ExternalLink, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Download, ExternalLink, LifeBuoy, ShieldCheck } from 'lucide-react';
 
-const INSTALL_CODE = `# Install prebuilt QECTOR Mega v${MEGA_VERSION} wheel from PyPI (Linux, Windows, macOS)
-pip install ${MEGA_INSTALL_SPEC}
+const INSTALL_CODE = `# Install the prebuilt QECTOR Mega v${MEGA_VERSION} wheel from PyPI (Linux, Windows, macOS).
+# "python -m pip" installs into the interpreter you are about to use.
+python -m pip install ${MEGA_INSTALL_SPEC}
+
+# Or, in an environment managed by uv:
+uv pip install ${MEGA_INSTALL_SPEC}
 
 # Optional ecosystem tools for circuits, Sinter sweeps, and Qiskit
-pip install stim sinter qiskit`;
+python -m pip install stim sinter qiskit`;
+
+const PLATFORMS = [
+  {
+    name: 'Linux x86_64',
+    requires: 'glibc 2.35 or newer · CPython 3.9 to 3.13',
+    build: 'Full build: CPU decoders, CUDA, OpenCL, MCP, gRPC, FPGA host',
+    wheels: '5 wheels, one per CPython version',
+  },
+  {
+    name: 'Windows x64',
+    requires: 'CPython 3.9 or newer (abi3)',
+    build: 'Portable CPU build: decoders, Sinter and Qiskit adapters, MCP',
+    wheels: '1 wheel',
+  },
+  {
+    name: 'macOS 11+ on Apple silicon',
+    requires: 'CPython 3.9 or newer (abi3)',
+    build: 'Portable CPU build: decoders, Sinter and Qiskit adapters, MCP',
+    wheels: '1 wheel',
+  },
+];
+
+const DIAGNOSE_CODE = `python --version                 # Linux needs CPython 3.9 to 3.13
+python -m pip --version          # the path must be inside your environment
+ldd --version | head -n 1        # Linux: glibc 2.35 or newer`;
+
+const FIX_CODE = `# Environment created by uv (it has no pip of its own):
+uv venv --python 3.13
+uv pip install ${MEGA_INSTALL_SPEC}
+
+# Or a standard environment on a supported interpreter:
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install ${MEGA_INSTALL_SPEC}`;
+
+const TROUBLESHOOTING = [
+  {
+    id: 'no-matching-distribution',
+    q: '“No matching distribution found for qector-mega” (from versions: none)',
+    a: (
+      <>
+        <p>
+          The package is on PyPI, but none of the {MEGA_WHEELS_COUNT} wheels fits the interpreter that{' '}
+          <code className="text-cyan-200">pip</code> is running for. There is no source distribution to fall back on.
+          The usual causes:
+        </p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>
+            <strong className="text-slate-100">Python 3.14 on Linux.</strong> The Linux wheels cover CPython{' '}
+            {MEGA_PYTHON_RANGE} only.
+          </li>
+          <li>
+            <strong className="text-slate-100">A <code className="text-cyan-200">pip</code> from another Python.</strong>{' '}
+            An environment created by <code className="text-cyan-200">uv venv</code> contains no pip, so the{' '}
+            <code className="text-cyan-200">pip</code> command found on your <code className="text-cyan-200">PATH</code>{' '}
+            belongs to the system Python, even with the environment activated.
+          </li>
+          <li>
+            <strong className="text-slate-100">An older Linux.</strong> The wheels are tagged{' '}
+            <code className="text-cyan-200">manylinux_2_35</code>: glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and
+            later).
+          </li>
+          <li>
+            <strong className="text-slate-100">A platform without a wheel.</strong> Linux on ARM64, Alpine (musl) and
+            Intel Macs are not built for v{MEGA_VERSION}.
+          </li>
+        </ul>
+        <p>Check which of these applies:</p>
+        <CodeBlock code={DIAGNOSE_CODE} language="bash" />
+        <p>Then install into an environment on a supported interpreter:</p>
+        <CodeBlock code={FIX_CODE} language="bash" />
+      </>
+    ),
+  },
+  {
+    id: 'malformed-licence-key',
+    q: 'license_info() reports “malformed licence key”',
+    a: (
+      <>
+        <p>
+          <code className="text-cyan-200">QECTOR_LICENSE_KEY</code> (or the key file) holds something that is not a{' '}
+          <code className="text-gold-300">QM4.&lt;payload&gt;.&lt;sig&gt;</code> token, for example a legacy v3 token or
+          a placeholder. The engine falls back to the Community tier, so the 35 <code className="text-cyan-200">core</code>{' '}
+          classes keep working. Unset the variable, or replace it with your v{MEGA_VERSION} token:
+        </p>
+        <CodeBlock code="unset QECTOR_LICENSE_KEY" language="bash" />
+      </>
+    ),
+  },
+  {
+    id: 'list-typeerror',
+    q: 'TypeError: \'list\' object cannot be converted to \'PyArray<T, D>\'',
+    a: (
+      <p>
+        Decoders take NumPy arrays, not Python lists. Pass the syndrome as{' '}
+        <code className="text-cyan-200">np.array([...], dtype=np.uint8)</code>. A syndrome of the wrong length raises{' '}
+        <code className="text-gold-300">LengthMismatchError</code>.
+      </p>
+    ),
+  },
+  {
+    id: 'capability-not-included',
+    q: 'ConfigError: capability … is not included in the community licence',
+    a: (
+      <p>
+        The class or option you asked for belongs to a gated capability, for example OSD orders 5–8 in{' '}
+        <code className="text-cyan-200">qldpc_advanced</code>. The <Link to="/pricing" className="link-accent">capability
+        table</Link> lists what each one contains and how to request an evaluation token.
+      </p>
+    ),
+  },
+];
 
 const VERIFY_WHEELS_CODE = `# Download release wheels + SHA256SUMS from GitHub Releases:
 # ${MEGA_LINKS.githubRelease}
@@ -66,11 +182,9 @@ export default function Installer() {
             <NeuralReveal text={`Install QECTOR Mega v${MEGA_VERSION}`} triggerOnView={false} />
           </h1>
           <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
-            QECTOR Mega v{MEGA_VERSION} ships exclusively as {MEGA_WHEELS_COUNT} prebuilt Rust/Python binary wheels
-            (NumPy &gt;= 1.24) on PyPI and GitHub Releases, no source tarball or local Rust
-            compilation required. Linux x86_64 needs glibc 2.35+ and CPython {MEGA_PYTHON_RANGE}.
-            Windows x64 and macOS 11+ on Apple silicon use CPython 3.9+ via abi3. These portable builds
-            omit CUDA, OpenCL, FPGA and MLIR. The December 13 manual predates both builds and the PyPI release.
+            QECTOR Mega v{MEGA_VERSION} ships as {MEGA_WHEELS_COUNT} prebuilt Rust/Python binary wheels on PyPI and
+            GitHub Releases. There is no source tarball and nothing to compile; the only runtime dependency is
+            NumPy ≥ 1.24. The December 13 manual predates the two portable builds and the PyPI release.
           </p>
           <div className="flex flex-wrap gap-3">
             <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
@@ -91,13 +205,33 @@ export default function Installer() {
 
       <section className="section-padding pb-20">
         <div className="max-w-5xl mx-auto space-y-10">
+          {/* Supported platforms */}
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-4">Supported platforms</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {PLATFORMS.map((platform) => (
+                <div key={platform.name} className="card-surface !p-5">
+                  <h3 className="font-bold text-slate-100 mb-1.5">{platform.name}</h3>
+                  <p className="text-xs font-mono text-cyan-200 leading-relaxed mb-3">{platform.requires}</p>
+                  <p className="text-sm text-slate-300 leading-relaxed">{platform.build}</p>
+                  <p className="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-800/80">{platform.wheels}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-slate-400">
+              Not built for v{MEGA_VERSION}: CPython 3.14 on Linux, Linux on ARM64, Alpine (musl) and Intel Macs. On
+              those, <code className="text-cyan-200">pip</code> finds no wheel; see{' '}
+              <a href="#troubleshooting" className="link-accent">troubleshooting</a>.
+            </p>
+          </div>
+
           {/* Step 1 */}
           <div className="card-surface">
             <h2 className="text-2xl font-bold text-slate-100 mb-3">Install via PyPI</h2>
             <p className="text-sm text-slate-300 mb-4">
-              Install directly into a standard CPython ({MEGA_PYTHON_RANGE}) virtual environment. Note that there is no
-              CLI console script in <code className="text-cyan-200">qector_mega</code>; all decoders, Sinter plugins,
-              and servers are imported from Python.
+              Install into a virtual environment on a supported CPython. There is no command-line script in{' '}
+              <code className="text-cyan-200">qector_mega</code>: decoders, Sinter plugins and servers are all imported
+              from Python.
             </p>
             <CodeBlock code={INSTALL_CODE} language="bash" filename="install_pypi.sh" />
           </div>
@@ -105,7 +239,7 @@ export default function Installer() {
           {/* Step 2: SHA256SUMS & 7 Wheels */}
           <div className="card-surface">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h2 className="text-2xl font-bold text-slate-100">Alternative · Verify GitHub wheels first</h2>
+              <h2 className="text-2xl font-bold text-slate-100">Or verify the GitHub wheels first</h2>
               <span className="badge-v5">7 / 7 SHA-256 Verified</span>
             </div>
             <p className="text-sm text-slate-300 mb-4">
@@ -168,14 +302,36 @@ export default function Installer() {
             </div>
           </div>
 
+          {/* Troubleshooting */}
+          <div id="troubleshooting" className="card-surface">
+            <div className="kicker mb-2">
+              <LifeBuoy size={15} aria-hidden="true" />
+              Reproduced with the released wheel
+            </div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-4">Troubleshooting</h2>
+            <div className="space-y-3">
+              {TROUBLESHOOTING.map((item) => (
+                <details key={item.id} id={item.id} className="faq-item tile group">
+                  <summary className="font-semibold text-slate-100 text-sm sm:text-base flex items-center justify-between gap-4">
+                    <span className="[overflow-wrap:anywhere]">{item.q}</span>
+                    <span className="text-cyan-300 font-mono text-lg shrink-0 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+                  </summary>
+                  <div className="mt-3 pt-3 border-t border-slate-800/80 text-sm text-slate-300 leading-relaxed space-y-3">
+                    {item.a}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+
           {/* Legacy v3 Collapsible Section */}
           <details className="card-surface border-gold-400/20">
-            <summary className="cursor-pointer font-bold text-slate-100 flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2.5">
+            <summary className="font-bold text-slate-100 flex items-center justify-between gap-3">
+              <span className="flex flex-wrap items-center gap-2.5">
                 <span>Legacy v3 Installation (qector-decoder-v3=={LEGACY_V3_VERSION})</span>
                 <span className="badge-legacy">Archived v3</span>
               </span>
-              <span className="text-xs font-mono text-gold-300">Expand</span>
+              <span className="text-gold-300 font-mono text-lg shrink-0" aria-hidden="true">+</span>
             </summary>
             <div className="mt-4 pt-4 border-t border-slate-800 space-y-3 text-sm text-slate-300">
               <p>

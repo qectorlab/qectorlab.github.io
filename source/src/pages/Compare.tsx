@@ -7,14 +7,14 @@ import { AlertTriangle, ExternalLink } from 'lucide-react';
 const COMPARISON_ROWS = [
   {
     feature: 'Exact Graphlike MWPM',
-    qector: 'SparseBlossom & Blossom: 98/98 LER parity vs PyMatching 2.4.0 (d=3..99); 1.58× median speedup (1.08–8.94×); 1/6–1/3 multithread PSS',
-    pymatching: 'Fast C++ Sparse Blossom; faster DEM build (5.5–8.4× at d>=59) and lower build peak RAM (4.1–4.4× at d=21..51)',
+    qector: 'SparseBlossom & Blossom: 98/98 LER parity vs PyMatching 2.4.0 (d\u00a0=\u00a03–99); 1.58× median speedup (1.08–8.94×); 1/6–1/3 multithread PSS',
+    pymatching: 'Fast C++ Sparse Blossom; faster DEM build (5.5–8.4× at d\u00a0≥\u00a059) and lower build peak RAM (4.1–4.4× at d\u00a0=\u00a021–51)',
     ldpc: 'Not an MWPM decoder',
     fusion: 'Fast Rust parallel MWPM (partitioned fusion)',
   },
   {
     feature: 'Correlated Matching',
-    qector: 'DemDecoder(enable_correlations=True): 5.2–15.4× lower LER vs plain; tied with PyMatching-corr d>=5, beats d=3; 1.38× median throughput',
+    qector: 'DemDecoder(enable_correlations=True): 5.2–15.4× lower LER vs plain; tied with PyMatching-corr d\u00a0≥\u00a05, beats d=3; 1.38× median throughput',
     pymatching: 'Supported (PyMatching 2.4.0 correlated matching)',
     ldpc: 'N/A',
     fusion: 'Custom edge reweighting',

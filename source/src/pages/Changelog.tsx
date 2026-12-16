@@ -8,8 +8,8 @@ import { ExternalLink } from 'lucide-react';
 const V5_ITEMS = [
   'Flagship QECTOR Mega v5.0.0 release (~272,000 lines of Rust, PyO3 Python bindings, 32-symbol frozen C ABI).',
   '7 prebuilt proprietary closed-source wheels (SPDX: LicenseRef-Qector-Proprietary) published on PyPI and GitHub Releases with SHA256SUMS: 5 Linux manylinux_2_35_x86_64 wheels (cp39–cp313, --features full, 301-crate CycloneDX SBOM) + macOS 11+ arm64 and Windows x64 cp39-abi3 wheels (203-crate SBOM).',
-  'Type-enforced residual faithfulness in Rust (UnverifiedCorrection -> Correction): 0 unfaithful corrections across 6.5M decoded shots (658 decoder-matrix rows, 37 typed refusals).',
-  'SparseBlossomDecoder achieves 98/98 shot-for-shot LER parity with PyMatching 2.4.0 (d=3..99, up to 970,200 detectors) with 1.58× median single-shot latency speedup (1.08–8.94×) and 1/6–1/3 multithreaded PSS memory.',
+  'Type-enforced residual faithfulness in Rust (UnverifiedCorrection → Correction): 0 unfaithful corrections across 6.5M decoded shots (658 decoder-matrix rows, 37 typed refusals).',
+  'SparseBlossomDecoder achieves 98/98 shot-for-shot LER parity with PyMatching 2.4.0 (d\u00a0=\u00a03–99, up to 970,200 detectors) with 1.58× median single-shot latency speedup (1.08–8.94×) and 1/6–1/3 multithreaded PSS memory.',
   'BPOSDDecoder and BpLsdDecoder beat ldpc 2.4.1 in 12/12 paired [[144,12,12]] Gross-code comparisons (reproduced 12/12) via tabulated φ(x) = -ln tanh(x/2), eliminating binary64 tanh overflow (filed as quantumgizmos/ldpc#126).',
   'CUDABpOsdDecoder rewritten in r6 to f64 with uploaded CPU φ tables and no FMA contraction: 0/3.4M discordant shots vs CPU f64 on Tesla T4; 14/14 GPU checks pass; 110/110 licensed smoke tests.',
   '65 classes (35 in keyless Community core, 30 gated across 12 capabilities), 11 typed NativeError exceptions, 83 functions, 8 Sinter plugin decoders, Qiskit adapter, 13-tool native MCP server, and gRPC server.',
