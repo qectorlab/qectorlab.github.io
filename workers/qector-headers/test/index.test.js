@@ -74,3 +74,23 @@ test("does not cache or index the success page", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("revalidates HTML without bypassing immutable assets or changing API requests", async () => {
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (request, options) => {
+    requests.push([new URL(request.url).pathname, options?.cache]);
+    return originResponse();
+  };
+  try {
+    for (const path of ["/", "/fr/pricing/", "/404.html", "/assets/index-123.js", "/stripe/"]) {
+      await worker.fetch(new Request("https://qector.store" + path));
+    }
+    assert.deepEqual(requests, [
+      ["/", "no-cache"], ["/fr/pricing/", "no-cache"], ["/404.html", "no-cache"],
+      ["/assets/index-123.js", undefined], ["/stripe/", undefined],
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

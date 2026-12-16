@@ -76,7 +76,11 @@ export default {
       return fetch(request);
     }
 
-    const response = await fetch(request);
+    // Revalidate page HTML at the edge. Browser response headers alone leave
+    // cached HTML pointing at an earlier deployment until the origin TTL expires.
+    const page = /^(GET|HEAD)$/.test(request.method) &&
+      (url.pathname.endsWith("/") || url.pathname.endsWith(".html"));
+    const response = page ? await fetch(request, { cache: "no-cache" }) : await fetch(request);
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
       if (OVERWRITE.has(name) || !headers.has(name)) headers.set(name, value);
