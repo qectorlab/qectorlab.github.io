@@ -1,107 +1,227 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight, ExternalLink, Mail } from 'lucide-react';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
+import PageHero from '../components/PageHero';
+import SectionHeader from '../components/SectionHeader';
 import { MEGA_LINKS, MEGA_VERSION, MEGA_WHEELS_COUNT, MEGA_ZENODO_RECORDS } from '../lib/releases';
-import { ExternalLink, KeyRound, Lock, ShieldCheck } from 'lucide-react';
 
 const CONTROLS = [
   {
-    icon: Lock,
-    title: 'Zero Telemetry & Air-Gapped Execution',
-    desc: 'QECTOR Mega v5.0.0 makes zero outbound network calls during import, licence checks, or decoding. Quantum circuits, parity matrices, DEMs, and syndromes remain strictly inside your host environment.',
+    tag: 'Network',
+    title: 'The library makes no network call',
+    text: 'Importing, checking a licence and decoding all run on your machine. Circuits, error models, syndromes and corrections never leave it. The only code that opens a socket is a server you start yourself.',
   },
   {
-    icon: KeyRound,
-    title: 'Offline Ed25519 QM4 Verification',
-    desc: 'Capability tokens (QM4..) are verified offline in compiled Rust against an embedded Ed25519 public key. Private signing keys never leave controlled systems and no licence server exists.',
+    tag: 'Licence',
+    title: 'Tokens are verified offline',
+    text: 'A token is checked inside the compiled core against an embedded Ed25519 public key. There is no licence server to reach and none that could be unavailable.',
   },
   {
-    icon: ShieldCheck,
-    title: 'SHA256SUMS, CycloneDX SBOMs & Signed Provenance',
-    desc: `All ${MEGA_WHEELS_COUNT} prebuilt wheels ship with published SHA256SUMS on GitHub Releases, full CycloneDX SBOMs (301 Rust crates on Linux, 203 on macOS/Windows), and archived provenance (DOI ${MEGA_ZENODO_RECORDS[3].doi}).`,
+    tag: 'Supply chain',
+    title: 'Every wheel can be checked',
+    text: `All ${MEGA_WHEELS_COUNT} wheels have published SHA-256 digests and a CycloneDX bill of materials: 301 Rust crates in the Linux wheels, 203 in the Windows and macOS ones.`,
   },
+];
+
+const SERVER_RULES = [
+  'The MCP server speaks over standard input and output to the program that started it.',
+  'The gRPC server binds to the loopback address unless QECTOR_GRPC_INSECURE_BIND=1 is set.',
+  'Neither server has authentication, TLS or rate limiting of its own.',
+  'To expose one beyond the local machine, put it behind your own authenticated, encrypted gateway.',
 ];
 
 export default function Security() {
   return (
     <>
       <SEO
-        title={`Security & Provenance · QECTOR Mega v${MEGA_VERSION}`}
-        description="QECTOR Mega v5.0.0 security posture: zero telemetry, air-gapped Ed25519 QM4 verification, 7-wheel SHA256SUMS, CycloneDX SBOMs (DOI 25180612), and coordinated vulnerability disclosure."
+        title={`Security and provenance · QECTOR Mega v${MEGA_VERSION}`}
+        description="How to verify what you install: SHA-256 digests for the seven wheels, signed provenance for the Linux builds, offline licence checks, no telemetry, and how to report a vulnerability."
       />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
-        <div className="max-w-5xl mx-auto">
-          <span className="eyebrow-pill mb-5">Air-Gapped · Zero Telemetry · CycloneDX SBOMs</span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
-            <NeuralReveal text="Security & Provenance" triggerOnView={false} />
-          </h1>
-          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl">
-            Procurement and security summary for <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong>{' '}
-            and <code className="font-mono text-cyan-200">qector.store</code>.
-          </p>
+      <PageHero
+        narrow
+        eyebrow="Security and provenance"
+        title="Runs offline. Ships with the means to check it."
+        lead={
+          <>
+            A summary for security and procurement reviews of QECTOR Mega v{MEGA_VERSION}: what the software does on the
+            network (nothing), how to verify the files you install, where the servers’ boundary lies, and how to report
+            a vulnerability.
+          </>
+        }
+        actions={
+          <>
+            <a href={MEGA_ZENODO_RECORDS[3].url} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
+              Provenance and SBOM
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+            <a href="#disclosure" className="btn-outline text-sm">
+              Report a vulnerability
+            </a>
+          </>
+        }
+        facts={[
+          { label: 'Telemetry', value: 'None' },
+          { label: 'Licence check', value: 'Offline, Ed25519' },
+          { label: 'Wheels', value: `${MEGA_WHEELS_COUNT}, each with SHA-256 and SBOM` },
+          { label: 'Reports acknowledged', value: 'Within 5 business days' },
+        ]}
+      />
+
+      <section className="section-feature section-padding" aria-labelledby="security-controls">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="security-controls"
+            index="01"
+            eyebrow="By design"
+            heading="Three properties of the software."
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {CONTROLS.map((control) => (
+              <div key={control.title} className="concept">
+                <span className="concept__name">{control.tag}</span>
+                <h3>{control.title}</h3>
+                <p>{control.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="section-padding pb-20">
-        <div className="max-w-5xl mx-auto space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {CONTROLS.map((c) => {
-              const Icon = c.icon;
-              return (
-                <div key={c.title} className="card-surface">
-                  <Icon size={20} className="text-cyan-300 mb-3" aria-hidden="true" />
-                  <h2 className="text-lg font-bold text-slate-100 mb-2">{c.title}</h2>
-                  <p className="text-sm text-slate-300 leading-relaxed">{c.desc}</p>
-                </div>
-              );
-            })}
-          </div>
+      <section className="section-feature section-padding border-y border-slate-800/70 bg-[#060c16]/70" aria-labelledby="security-verify">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="security-verify"
+            index="02"
+            eyebrow="Verify"
+            heading="Check what you install."
+            description="Three checks, from the quickest to the most thorough."
+          />
+          <ol className="sources">
+            <li>
+              <span className="sources__n">1</span>
+              <div>
+                <strong className="sources__title">Compare the SHA-256 of each wheel</strong>
+                <p>
+                  The digests are in <code>SHA256SUMS</code> on{' '}
+                  <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="link-accent">
+                    GitHub Release v{MEGA_VERSION}
+                  </a>{' '}
+                  and in the table on the{' '}
+                  <Link to="/installer" className="link-accent">
+                    installation page
+                  </Link>
+                  , which can also check a wheel you choose, in your browser.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span className="sources__n">2</span>
+              <div>
+                <strong className="sources__title">Read the provenance of the Linux wheels</strong>
+                <p>
+                  The signed build provenance, the bills of materials and the release signatures of the five Linux
+                  wheels are archived at{' '}
+                  <a href={MEGA_ZENODO_RECORDS[3].url} target="_blank" rel="noopener noreferrer" className="link-accent">
+                    doi:{MEGA_ZENODO_RECORDS[3].doi}
+                  </a>
+                  .
+                </p>
+              </div>
+            </li>
+            <li>
+              <span className="sources__n">3</span>
+              <div>
+                <strong className="sources__title">Review the third-party components</strong>
+                <p>
+                  Every wheel contains <code>THIRD_PARTY_NOTICES.txt</code>, with the copyright and licence text of each
+                  open-source Rust crate compiled into it.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
 
-          <div className="card-surface space-y-3 text-sm text-slate-300">
-            <h2 className="text-xl font-bold text-slate-100">Supply-Chain &amp; Artifact Verification</h2>
-            <ul className="list-disc pl-5 space-y-2">
-              <li>
-                Verify all 7 prebuilt wheels against <code className="text-cyan-200">SHA256SUMS</code> on{' '}
-                <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="link-accent">
-                  GitHub Release v{MEGA_VERSION} <ExternalLink size={12} className="inline" aria-hidden="true" />
-                </a>{' '}
-                or inspect the full digest table on <Link to="/installer" className="link-accent">/installer/</Link>.
-              </li>
-              <li>
-                For the five Linux r6 wheels, inspect signed build provenance, CycloneDX SBOMs, and release signatures in{' '}
-                <a href={MEGA_ZENODO_RECORDS[3].url} target="_blank" rel="noopener noreferrer" className="link-accent font-mono text-xs">
-                  doi:{MEGA_ZENODO_RECORDS[3].doi}
-                </a>
-                .
-              </li>
-              <li>
-                Every wheel embeds <code className="text-cyan-200">THIRD_PARTY_NOTICES.txt</code> reproducing the exact
-                copyright and licence texts of all statically linked open-source Rust crates (301 Linux / 203 macOS &amp; Windows).
-              </li>
-              <li>
-                <code className="text-cyan-200">qector.store</code> uses a Content Security Policy (SHA-256 script hashes, zero
-                third-party ad/payment scripts, self-hosted fonts), HSTS preload, <code className="text-cyan-200">X-Frame-Options: DENY</code>,
-                and automated daily production header audits.
-              </li>
+      <section className="section-feature section-padding" aria-labelledby="security-servers">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="security-servers"
+            index="03"
+            eyebrow="Servers"
+            heading="The MCP and gRPC servers are for local use."
+            description="They are the only parts of the package that accept requests. Review this boundary before any deployment."
+          />
+          <div className="limits">
+            <h3>What to know before exposing a server</h3>
+            <ul>
+              {SERVER_RULES.map((rule) => (
+                <li key={rule}>{rule}</li>
+              ))}
             </ul>
           </div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/mcp-server" className="btn-outline text-sm">
+              Server documentation
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
 
-          <div className="card-surface border-cyan-300/25 space-y-2 text-sm text-slate-300">
-            <h2 className="text-xl font-bold text-slate-100">Coordinated Vulnerability Disclosure</h2>
-            <p>
-              Report security issues in <code className="text-cyan-200">qector_mega</code>, legacy v3 packages, or{' '}
-              <code className="text-cyan-200">qector.store</code> to{' '}
-              <a
-                href="mailto:admin@qector.store?subject=%5BSECURITY%5D%20QECTOR%20disclosure"
-                className="link-accent font-mono"
-              >
-                admin@qector.store
-              </a>{' '}
-              with subject <code className="text-cyan-200">[SECURITY] QECTOR disclosure</code> (also published at{' '}
-              <a href="/.well-known/security.txt" className="link-accent font-mono">/.well-known/security.txt</a>).
-              Reports are acknowledged within 5 business days.
-            </p>
+      <section className="section-feature section-padding border-y border-slate-800/70 bg-[#060c16]/70" aria-labelledby="security-site">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="security-site"
+            index="04"
+            eyebrow="This website"
+            heading="A static site with a strict content policy."
+          />
+          <div className="limits">
+            <h3>How qector.store is served</h3>
+            <ul>
+              <li>Static pages: no accounts, no payment forms and no advertising scripts.</li>
+              <li>Page statistics are aggregate and cookieless (Cloudflare Web Analytics). The <Link to="/privacy" className="link-accent">privacy policy</Link> has the details.</li>
+              <li>A Content Security Policy that allows only the site’s own scripts, two inline scripts identified by SHA-256 hash, and that analytics script. Fonts are self-hosted.</li>
+              <li>HSTS with preload, and <code>X-Frame-Options: DENY</code>.</li>
+              <li>A script audits the production headers against this policy.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="disclosure" className="section-feature section-padding scroll-mt-24" aria-labelledby="security-disclosure">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="security-disclosure"
+            index="05"
+            eyebrow="Disclosure"
+            heading="Reporting a vulnerability."
+            description={
+              <>
+                For issues in <code className="text-cyan-200">qector_mega</code>, the legacy v3 packages or this website.
+                The same address is published in{' '}
+                <a href="/.well-known/security.txt" className="link-accent">
+                  security.txt
+                </a>
+                .
+              </>
+            }
+          />
+          <div className="tier tier--free max-w-3xl">
+            <ul className="limits-list limits-list--yes">
+              <li>
+                Write to <strong>{MEGA_LINKS.email}</strong> with the subject <code>[SECURITY] QECTOR disclosure</code>.
+              </li>
+              <li>Say what is affected, how to reproduce it, and what an attacker could gain.</li>
+              <li>Reports are acknowledged within five business days.</li>
+            </ul>
+            <div className="tier__actions">
+              <a href="mailto:admin@qector.store?subject=%5BSECURITY%5D%20QECTOR%20disclosure" className="btn-cyan text-sm">
+                <Mail size={15} aria-hidden="true" />
+                Open a security report
+              </a>
+            </div>
           </div>
         </div>
       </section>

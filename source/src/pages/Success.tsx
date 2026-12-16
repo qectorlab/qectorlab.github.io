@@ -1,6 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
 import { MEGA_LINKS, MEGA_VERSION } from '../lib/releases';
 import { CheckCircle2, Mail } from 'lucide-react';
 
@@ -16,36 +15,34 @@ export default function Success() {
         noindex
       />
 
-      <section className="py-24 section-padding">
-        <div className="max-w-2xl mx-auto card-featured text-center space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-400/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 mx-auto">
-            <CheckCircle2 size={24} aria-hidden="true" />
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-50">
-            <NeuralReveal text="Thank You" triggerOnView={false} />
-          </h1>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Self-serve checkout has been retired in favour of direct licensing for{' '}
-            <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong>. If you completed a legacy order or
-            need your offline licence token reissued, email{' '}
-            <a href={MEGA_LINKS.mailto} className="link-accent font-mono">
-              admin@qector.store
-            </a>{' '}
-            with your receipt reference.
-          </p>
-          {sessionId && (
-            <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 font-mono text-xs text-cyan-200 break-all">
-              Reference: {sessionId}
+      <section className="page-hero section-padding">
+        <div className="page-hero__inner page-hero__inner--narrow">
+          <div className="page-hero__copy">
+            <p className="page-hero__eyebrow">Orders and tokens</p>
+            <h1>Checkout is closed. Licences are now issued by email.</h1>
+            <p className="page-hero__lead">
+              Online checkout was retired with QECTOR Mega v{MEGA_VERSION}. If you completed an order for the earlier
+              product, or need a licence token sent again, write to{' '}
+              <a href={MEGA_LINKS.mailto} className="link-accent">
+                {MEGA_LINKS.email}
+              </a>{' '}
+              with your receipt reference.
+            </p>
+            {sessionId && (
+              <p className="inspector__sig mt-5">
+                <CheckCircle2 size={14} className="inline mr-2 text-[#76e5d3]" aria-hidden="true" />
+                Your reference: {sessionId}
+              </p>
+            )}
+            <div className="page-hero__actions">
+              <a href={MEGA_LINKS.licensingMailto} className="btn-cyan text-sm">
+                <Mail size={15} aria-hidden="true" />
+                Email {MEGA_LINKS.email}
+              </a>
+              <Link to="/pricing" className="btn-outline text-sm">
+                How licensing works now
+              </Link>
             </div>
-          )}
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <a href={MEGA_LINKS.licensingMailto} className="btn-cyan text-sm">
-              <Mail size={15} aria-hidden="true" />
-              Contact admin@qector.store
-            </a>
-            <Link to="/pricing" className="btn-outline text-sm">
-              Mega v{MEGA_VERSION} Licensing
-            </Link>
           </div>
         </div>
       </section>

@@ -1,38 +1,35 @@
 import type { ReactNode } from 'react';
 
 interface ChangelogEntryProps {
+  /** Release name, such as "QECTOR Mega v5.0.0". */
   version: string;
-  /** Bullet list of changes for this release */
+  /** ISO date of the release. */
+  date: string;
+  /** What changed, one sentence per item. */
   items: string[];
-  /** Marks this as the current/latest release, shown with a badge and cyan border */
+  /** Marks the current release. */
   latest?: boolean;
-  /** Optional note shown under the heading, e.g. a link to exact release dates */
+  /** Links shown under the heading. */
   note?: ReactNode;
-  className?: string;
 }
 
-/**
- * ChangelogEntry
- * Standardized card for a single version/release entry: heading, optional
- * "LATEST" badge, optional note, and a bullet list of changes.
- */
-export default function ChangelogEntry({ version, items, latest = false, note, className = '' }: ChangelogEntryProps) {
+/** One release on the changelog: date at the left, heading, links and the list of changes. */
+export default function ChangelogEntry({ version, date, items, latest = false, note }: ChangelogEntryProps) {
   return (
-    <div className={`card-surface ${latest ? 'border-cyan-300/20' : ''} ${className}`}>
-      <div className="flex items-center gap-3 mb-4">
-        {latest && (
-          <span className="px-3 py-1 bg-cyan-300/10 border border-cyan-300/20 rounded-full text-xs font-bold text-cyan-300">
-            LATEST
-          </span>
-        )}
-        <h2 className="text-xl font-bold">{version}</h2>
+    <li>
+      <div className="timeline__when">
+        <time dateTime={date}>{date}</time>
+        <span className={latest ? 'badge-v5' : 'badge-legacy'}>{latest ? 'Current' : 'Archived'}</span>
       </div>
-      {note && <p className="text-muted-foreground text-xs mb-3">{note}</p>}
-      <ul className="space-y-2 text-secondary text-sm leading-relaxed list-disc pl-5 [overflow-wrap:anywhere]">
-        {items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    </div>
+      <div className="timeline__what">
+        <h3>{version}</h3>
+        {note && <div className="release__links">{note}</div>}
+        <ul className="release__items">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </li>
   );
 }

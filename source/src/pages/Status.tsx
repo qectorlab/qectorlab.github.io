@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
+import PageHero from '../components/PageHero';
 import { MEGA_LINKS, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
 import { AlertTriangle, CheckCircle2, CircleHelp, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
 
@@ -10,8 +10,8 @@ interface ProbeState {
   detail: string;
 }
 
-const CHECKING_PYPI: ProbeState = { status: 'checking', detail: 'Querying pypi.org/pypi/qector-mega/json…' };
-const CHECKING_HEALTH: ProbeState = { status: 'checking', detail: 'Checking /health.json…' };
+const CHECKING_PYPI: ProbeState = { status: 'checking', detail: 'Asking pypi.org for the latest release…' };
+const CHECKING_HEALTH: ProbeState = { status: 'checking', detail: 'Reading /health.json…' };
 
 const BADGES = {
   checking: { label: 'Checking', icon: RefreshCw, style: 'text-cyan-300 bg-cyan-300/10 border-cyan-300/30' },
@@ -88,76 +88,84 @@ export default function Status() {
     <>
       <SEO
         title={`Status · QECTOR Mega v${MEGA_VERSION}`}
-        description="Live status of QECTOR Mega v5.0.0 PyPI package index and site metadata. Installed wheels verify QM4 licences completely offline with zero network dependency."
+        description="Live checks of the qector-mega package on PyPI and of this site. The installed library works offline and depends on none of them."
       />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
-        <div className="max-w-4xl mx-auto">
-          <span className="eyebrow-pill mb-5">Air-Gapped Runtime · Live Distribution Checks</span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
-            <NeuralReveal text="Service Status" triggerOnView={false} />
-          </h1>
-          <p className="text-lg text-slate-300 leading-relaxed">
-            Installed <code className="font-mono text-cyan-200">qector_mega v{MEGA_VERSION}</code> wheels never depend
-            on any external service: decoding and Ed25519 <code className="font-mono text-gold-300">QM4..</code>{' '}
-            verification run entirely offline. The two checks below are made by your browser, now.
+      <PageHero
+        narrow
+        eyebrow="Status"
+        title="The software needs no service of ours to run."
+        lead={
+          <>
+            An installed copy of <code className="font-mono text-cyan-200">qector_mega</code> {MEGA_VERSION} decodes and
+            verifies its licence offline, so there is no QECTOR server whose outage could stop it. The two checks below
+            concern distribution only, and your browser runs them now.
+          </>
+        }
+        actions={
+          <button type="button" onClick={recheck} disabled={busy} className="btn-cyan text-sm disabled:opacity-60">
+            <RefreshCw size={15} className={busy ? 'animate-spin' : ''} aria-hidden="true" />
+            Check again
+          </button>
+        }
+        facts={[
+          { label: 'Decoding', value: 'Local, no network' },
+          { label: 'Licence check', value: 'Offline' },
+          { label: 'Checked here', value: 'PyPI index, site metadata' },
+          { label: 'Checked by', value: 'Your browser, on demand' },
+        ]}
+      />
+
+      <section className="section-padding pb-12">
+        <div className="max-w-6xl mx-auto">
+          <ul className="status" aria-live="polite">
+            <li>
+              <div>
+                <h2>Package on PyPI</h2>
+                <p>{pypi.detail}</p>
+              </div>
+              <StatusBadge status={pypi.status} />
+            </li>
+            <li>
+              <div>
+                <h2>Release metadata of this site</h2>
+                <p>{health.detail}</p>
+              </div>
+              <StatusBadge status={health.status} />
+            </li>
+            <li>
+              <div>
+                <h2>Licence verification</h2>
+                <p>Done inside the library, with no network. There is no licence server that could be down.</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase border text-emerald-300 bg-emerald-400/10 border-emerald-400/30 shrink-0 self-start sm:self-auto">
+                <ShieldCheck size={12} aria-hidden="true" />
+                Offline
+              </span>
+            </li>
+          </ul>
+          <p className="mt-5 text-sm text-slate-400 leading-relaxed max-w-3xl">
+            “Not checked” means this browser could not run the check, for example behind a filter. It says nothing about
+            the service itself.
           </p>
         </div>
       </section>
 
-      <section className="section-padding pb-20">
-        <div className="max-w-4xl mx-auto space-y-5">
-          <div className="space-y-5" aria-live="polite">
-            <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-bold text-slate-100">PyPI Package Index (qector-mega)</h2>
-                <p className="text-sm text-slate-400 mt-1 leading-relaxed">{pypi.detail}</p>
-              </div>
-              <StatusBadge status={pypi.status} />
-            </div>
-
-            <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-bold text-slate-100">qector.store Static Metadata (/health.json)</h2>
-                <p className="text-sm text-slate-400 mt-1 leading-relaxed">{health.detail}</p>
-              </div>
-              <StatusBadge status={health.status} />
-            </div>
-          </div>
-
-          <div className="card-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-slate-100">Offline Licence Verification (QM4 Ed25519)</h2>
-              <p className="text-sm text-slate-400 mt-1 leading-relaxed">
-                Verified locally in Rust. There is no licence server to be down, so this never depends on a network.
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase border text-emerald-300 bg-emerald-400/10 border-emerald-400/30 shrink-0 self-start sm:self-auto">
-              <ShieldCheck size={12} aria-hidden="true" />
-              Offline
-            </span>
-          </div>
-
-          <div>
-            <button type="button" onClick={recheck} disabled={busy} className="btn-outline text-sm disabled:opacity-60">
-              <RefreshCw size={14} className={busy ? 'animate-spin' : ''} aria-hidden="true" />
-              Check again
-            </button>
-          </div>
-
-          <div className="card-surface text-xs text-slate-300 space-y-2">
-            <div className="font-semibold text-slate-100 text-sm">Canonical Distribution &amp; Archive Links</div>
-            <div className="flex flex-wrap gap-4">
-              <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1">
-                GitHub Release v{MEGA_VERSION} <ExternalLink size={11} aria-hidden="true" />
-              </a>
-              <a href={MEGA_LINKS.pypiRelease} target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1">
-                PyPI qector-mega {MEGA_VERSION} <ExternalLink size={11} aria-hidden="true" />
-              </a>
-              <a href={MEGA_ZENODO_RECORDS[3].url} target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1">
-                Zenodo Provenance ({MEGA_ZENODO_RECORDS[3].doi}) <ExternalLink size={11} aria-hidden="true" />
-              </a>
-            </div>
+      <section className="section-feature section-padding border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="status-links">
+        <div className="max-w-6xl mx-auto">
+          <h2 id="status-links" className="sub-head">
+            Where the release is published
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            <a href={MEGA_LINKS.pypiRelease} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              PyPI <ExternalLink size={13} aria-hidden="true" />
+            </a>
+            <a href={MEGA_LINKS.githubRelease} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              GitHub release <ExternalLink size={13} aria-hidden="true" />
+            </a>
+            <a href={MEGA_ZENODO_RECORDS[3].url} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              Provenance on Zenodo <ExternalLink size={13} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>

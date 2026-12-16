@@ -9,7 +9,7 @@ QECTOR Mega v5.0.0 (released 2026-12-15, build r6 `e409dda`) enforces residual f
 - Residual faithfulness: 0 unfaithful corrections in 6,500,000 decoded shots.
 - Exact MWPM (`SparseBlossomDecoder`): 98/98 circuit-noise LER parity vs PyMatching 2.4.0 (`d=3..99`, up to 970,200 detectors); 1.58× median single-shot latency speedup (1.08–8.94×); 1/6–1/3 multithreaded PSS memory. (Tradeoff: DEM build 5.5–8.4× slower at `d>=59`.)
 - Correlated matching (`DemDecoder`): 5.2×–15.4× fewer logical failures than plain matching at `p=0.5%, d=15..21`; 1.38× median throughput vs PyMatching-correlated.
-- qLDPC Gross code `[[144,12,12]]`: `BPOSDDecoder` and `BpLsdDecoder` beat `ldpc 2.4.1` in 12/12 paired comparisons (reproduced 12/12) via tabulated `phi(x) = -ln tanh(x/2)` avoiding binary64 `tanh(x/2)` overflow (filed upstream as `quantumgizmos/ldpc#126`).
+- qLDPC Gross code `[[144,12,12]]`: `BPOSDDecoder` and `BpLsdDecoder` beat `ldpc 2.4.1` in 12/12 paired comparisons (reproduced 12/12) via tabulated `phi(x) = -ln tanh(x/2)` avoiding the saturation of `tanh(x/2)` to 1 in binary64 above x ≈ 38.12 (filed upstream as `quantumgizmos/ldpc#126`).
 - GPU f64 parity (Tesla T4 r6): `CUDABpOsdDecoder` achieves 0/3.4M discordant shots vs CPU f64; `CUDABatchDecoder` (UF) bit-identical to CPU; 14/14 GPU checks pass; 110/110 licensed smoke tests.
 - Soft output (`SoftOutputDecoder`): complementary gap cuts `d=11, p=0.3%` LER from `2.5e-4` to `5e-6` at 1% discard (caveat: overstates probability above ~3 nats).
 

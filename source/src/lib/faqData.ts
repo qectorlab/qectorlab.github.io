@@ -22,7 +22,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: 'What is included without a licence key (Community core tier)?',
-    a: '35 classes and all 83 top-level functions work out of the box with no key: SparseBlossomDecoder, BlossomDecoder, UnionFindDecoder, FastUnionFindDecoder, BatchDecoder, CPUBatchDecoder, DemDecoder, CssMatchingDecoder, SoftOutputDecoder, BPOSDDecoder and BpLsdDecoder (orders 0–4), LookupTableDecoder, HybridCascadeDecoder, TwoStageDecoder, AmbiguityClusterDecoder, ErasureBpOsdDecoder, code generators, and Sinter/Qiskit adapters.',
+    a: '35 classes and all 83 top-level functions work out of the box with no key: SparseBlossomDecoder, BlossomDecoder, UnionFindDecoder, FastUnionFindDecoder, BatchDecoder, CPUBatchDecoder, DemDecoder, CssMatchingDecoder, SoftOutputDecoder, BPOSDDecoder and BpLsdDecoder (orders 0–4), LookupTableDecoder, HybridCascadeDecoder, TwoStageDecoder, AmbiguityClusterDecoder, ErasureBpOsd, code generators, and Sinter/Qiskit adapters.',
   },
   {
     q: 'What happens to existing QECTOR Decoder v3 customers?',
@@ -53,7 +53,7 @@ export const FAQ_ITEMS_FR: FaqItem[] = [
   },
   {
     q: 'Qu’est-ce qui fonctionne sans clé de licence (palier Community core) ?',
-    a: '35 classes et les 83 fonctions de premier niveau fonctionnent sans clé : SparseBlossomDecoder, BlossomDecoder, UnionFindDecoder, FastUnionFindDecoder, BatchDecoder, CPUBatchDecoder, DemDecoder, CssMatchingDecoder, SoftOutputDecoder, BPOSDDecoder et BpLsdDecoder (ordres 0–4), LookupTableDecoder, HybridCascadeDecoder, TwoStageDecoder, AmbiguityClusterDecoder, ErasureBpOsdDecoder, générateurs de codes et adaptateurs Sinter/Qiskit.',
+    a: '35 classes et les 83 fonctions de premier niveau fonctionnent sans clé : SparseBlossomDecoder, BlossomDecoder, UnionFindDecoder, FastUnionFindDecoder, BatchDecoder, CPUBatchDecoder, DemDecoder, CssMatchingDecoder, SoftOutputDecoder, BPOSDDecoder et BpLsdDecoder (ordres 0–4), LookupTableDecoder, HybridCascadeDecoder, TwoStageDecoder, AmbiguityClusterDecoder, ErasureBpOsd, générateurs de codes et adaptateurs Sinter/Qiskit.',
   },
   {
     q: 'Qu’advient-il des clients existants de QECTOR Decoder v3 ?',

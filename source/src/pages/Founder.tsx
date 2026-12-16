@@ -1,95 +1,128 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
+import SectionHeader from '../components/SectionHeader';
 import { MEGA_LINKS, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
-import { ExternalLink, Mail } from 'lucide-react';
+import { ArrowRight, ExternalLink, Mail } from 'lucide-react';
 
 export default function Founder() {
   return (
     <>
       <SEO
-        title="Guillaume Lessard · Founder & Lead Engineer, QECTOR"
-        description="Guillaume Lessard (ORCID 0009-0000-3465-3753), founder and lead engineer of QECTOR / iD01t Productions. Creator of QECTOR Mega v5.0.0 quantum error correction engine in Rust and Python."
+        title="Guillaume Lessard · Founder of QECTOR"
+        description="Guillaume Lessard (ORCID 0009-0000-3465-3753) is the author of QECTOR Mega, a Rust decoding engine for quantum error correction. Published records and contact details."
       />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-4 flex justify-center md:justify-start">
-            <picture>
-              <source
-                type="image/webp"
-                srcSet="/images/guillaume-lessard-224.webp 224w, /images/guillaume-lessard.webp 400w"
-                sizes="(min-width: 640px) 256px, 224px"
-              />
-              <img
-                src="/images/guillaume-lessard.jpg"
-                alt="Guillaume Lessard, founder and lead engineer of QECTOR"
-                width={400}
-                height={400}
-                fetchPriority="high"
-                className="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl object-cover border border-cyan-300/30 shadow-[0_20px_50px_rgba(2,6,23,0.9)]"
-              />
-            </picture>
-          </div>
-          <div className="md:col-span-8">
-            <span className="eyebrow-pill mb-4">Founder &amp; Lead Engineer · Longueuil, Québec</span>
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4 text-slate-50">
-              <NeuralReveal text="Guillaume Lessard" triggerOnView={false} />
-            </h1>
-            <p className="text-lg text-slate-300 leading-relaxed mb-6">
-              Founder of iD01t Productions (established 2012) and author of{' '}
-              <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong>, a ~272,000-line Rust and Python
-              quantum error correction decoding engine with type-enforced residual faithfulness, f64 GPU parity,
-              overflow-free qLDPC BP-OSD/LSD, and offline Ed25519 licensing.
+      <section className="page-hero section-padding">
+        <div className="page-hero__inner page-hero__inner--narrow founder">
+          <picture>
+            <source
+              type="image/webp"
+              srcSet="/images/guillaume-lessard-224.webp 224w, /images/guillaume-lessard.webp 400w"
+              sizes="(min-width: 640px) 256px, 224px"
+            />
+            <img
+              src="/images/guillaume-lessard.jpg"
+              alt="Guillaume Lessard, founder and lead engineer of QECTOR"
+              width={400}
+              height={400}
+              fetchPriority="high"
+              className="founder__photo"
+            />
+          </picture>
+          <div className="page-hero__copy">
+            <p className="page-hero__eyebrow">Founder and lead engineer · Longueuil, Québec</p>
+            <h1>Guillaume Lessard</h1>
+            <p className="page-hero__lead">
+              Founder of iD01t Productions, established in 2012, and author of QECTOR Mega v{MEGA_VERSION}: about 272,000
+              lines of Rust and Python for decoding quantum error-correcting codes. He writes the engine, runs its
+              release tests and answers the licensing mail himself.
             </p>
-            <div className="flex flex-wrap gap-2.5 text-xs font-mono">
-              <a href={MEGA_LINKS.orcid} target="_blank" rel="noopener noreferrer" className="btn-outline !py-2 !px-3.5 text-xs">
-                ORCID 0009-0000-3465-3753 <ExternalLink size={12} aria-hidden="true" />
+            <div className="page-hero__actions">
+              <a href={MEGA_LINKS.licensingMailto} className="btn-cyan text-sm">
+                <Mail size={15} aria-hidden="true" />
+                {MEGA_LINKS.email}
               </a>
-              <a href={MEGA_LINKS.githubRepo} target="_blank" rel="noopener noreferrer" className="btn-outline !py-2 !px-3.5 text-xs">
-                GitHub · qector-mega <ExternalLink size={12} aria-hidden="true" />
+              <a href={MEGA_LINKS.orcid} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+                ORCID <ExternalLink size={13} aria-hidden="true" />
               </a>
-              <a href={MEGA_LINKS.bluesky} target="_blank" rel="noopener noreferrer" className="btn-outline !py-2 !px-3.5 text-xs">
-                Bluesky <ExternalLink size={12} aria-hidden="true" />
+              <a href={MEGA_LINKS.githubRepo} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+                GitHub <ExternalLink size={13} aria-hidden="true" />
               </a>
-              <a href={MEGA_LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="btn-outline !py-2 !px-3.5 text-xs">
-                LinkedIn <ExternalLink size={12} aria-hidden="true" />
+              <a href={MEGA_LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+                LinkedIn <ExternalLink size={13} aria-hidden="true" />
               </a>
-              <a href={MEGA_LINKS.licensingMailto} className="btn-cyan !py-2 !px-3.5 text-xs">
-                <Mail size={13} aria-hidden="true" /> admin@qector.store
+              <a href={MEGA_LINKS.bluesky} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+                Bluesky <ExternalLink size={13} aria-hidden="true" />
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section-padding pb-20">
-        <div className="max-w-5xl mx-auto space-y-8">
-          <div className="card-surface space-y-4">
-            <h2 className="text-2xl font-bold text-slate-100">Published QECTOR Mega v{MEGA_VERSION} Works (Zenodo)</h2>
-            <ul className="space-y-2.5 text-sm text-slate-300">
-              {MEGA_ZENODO_RECORDS.map((r) => (
-                <li key={r.doi} className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-slate-800/70 last:border-0">
-                  <span>
-                    <strong className="text-slate-100">{r.title}</strong> ({r.date}) · {r.scope}
-                  </span>
-                  <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-cyan-300 hover:underline shrink-0">
-                    doi:{r.doi}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="text-xs text-slate-400">
-              See all evidence, limits, and legacy v3 records on <Link to="/evidence" className="link-accent">/evidence/</Link>.
-            </p>
+      <section className="section-feature section-padding" aria-labelledby="founder-works">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="founder-works"
+            index="01"
+            eyebrow="Published work"
+            heading={`Five records for QECTOR Mega v${MEGA_VERSION}.`}
+            description="Each is archived on Zenodo with a permanent DOI, under ORCID 0009-0000-3465-3753."
+          />
+          <div className="data-table data-table--stack" tabIndex={0} role="region" aria-label="Published records">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Record</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">What it contains</th>
+                  <th scope="col">DOI</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MEGA_ZENODO_RECORDS.map((record) => (
+                  <tr key={record.doi}>
+                    <th scope="row">{record.title}</th>
+                    <td data-label="Date">{record.date}</td>
+                    <td data-label="What it contains">{record.scope}</td>
+                    <td data-label="DOI">
+                      <a href={record.url} target="_blank" rel="noopener noreferrer" className="link-accent">
+                        {record.doi}
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link to="/evidence" className="btn-outline text-sm">
+              Measurements and stated limits
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link to="/about" className="btn-outline text-sm">
+              About the project
+            </Link>
+          </div>
+        </div>
+      </section>
 
-          <div className="card-surface">
-            <h2 className="text-xl font-bold text-slate-100 mb-2">Book an Engineering or Licensing Call</h2>
-            <p className="text-sm text-slate-400 mb-5">
-              Speak directly with the author about QECTOR Mega v{MEGA_VERSION} evaluations, hardware integration, or C ABI OEM licensing.
-            </p>
-            <a href={MEGA_LINKS.callMailto} className="btn-outline">Request a call by email</a>
+      <section className="section-feature section-padding border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="founder-call">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="founder-call"
+            index="02"
+            eyebrow="Talk to the author"
+            heading="Ask for a call about evaluation, integration or licensing."
+            description="Send your time zone, two dates that suit you and the questions you want to cover."
+          />
+          <div className="flex flex-wrap gap-3">
+            <a href={MEGA_LINKS.callMailto} className="btn-cyan text-sm">
+              <Mail size={15} aria-hidden="true" />
+              Request a call by email
+            </a>
+            <Link to="/contact" className="btn-outline text-sm">
+              Other ways to reach us
+            </Link>
           </div>
         </div>
       </section>

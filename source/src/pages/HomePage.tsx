@@ -19,52 +19,52 @@ const QECSimulator = lazy(() => import('../components/QECSimulator'));
 // Same figures as MEGA_EVIDENCE_METRICS (lib/releases.ts), in French.
 const METRICS_FR: Metric[] = [
   {
-    label: 'Fidélité au syndrome',
+    label: 'Réponses refusées par le contrôle',
     value: '0 / 6,5 M',
-    sublabel: 'Corrections infidèles sur 658 lignes décodeur-matrice',
-    detail: 'Les essais ont compté 37 refus typés comme des échecs.',
+    sublabel: 'Corrections infidèles sur 6,5 millions de tirs décodés',
+    detail: 'Sur 658 combinaisons de décodeur et de charge. 37 décodages ont fini par un refus typé.',
   },
   {
-    label: 'Sparse Blossom face à PyMatching',
+    label: 'Face à PyMatching 2.4.0',
     value: '1,58×',
-    sublabel: 'Accélération médiane par tir face à PyMatching 2.4.0',
+    sublabel: 'Temps médian par tir plus court, mêmes tirs en échec',
     detail: 'Les deux décodeurs échouent sur les mêmes tirs aux 98 points d’essai, de la distance 3 à 99.',
   },
   {
-    label: 'Code qLDPC Gross [[144,12,12]]',
+    label: 'Face à ldpc 2.4.1',
     value: '12 / 12',
-    sublabel: 'Victoires appariées face à ldpc 2.4.1 (z = -3,30 à -8,00)',
-    detail: 'Une seconde exécution, sur de nouveaux échantillons, a reproduit les 12 victoires.',
+    sublabel: 'Comparaisons gagnées sur le code gross [[144, 12, 12]]',
+    detail: 'Mêmes tirs pour les deux bibliothèques. Une seconde série, sur de nouveaux échantillons, a reproduit les 12.',
   },
   {
-    label: 'Tesla T4 · parité f64',
+    label: 'GPU face au CPU',
     value: '0 / 3,4 M',
-    sublabel: 'Tirs discordants face au BP-OSD f64 sur CPU (r6)',
-    detail: 'Les 14 contrôles GPU ont réussi sur la Tesla T4. Les autres modèles de GPU étaient hors du périmètre d’essai.',
+    sublabel: 'Tirs où les deux ont rendu des corrections différentes',
+    detail: 'Mesuré sur une Tesla T4. Les autres modèles de GPU n’ont pas été essayés.',
   },
 ];
 
 // The Zenodo records are written in English; titles and scopes are translated here.
 const RECORDS_FR: Record<string, { title: string; scope: string }> = {
   '10.5281/zenodo.25178874': {
-    title: 'Livre blanc technique',
-    scope: 'Architecture, contrat de fidélité imposé par les types, résultats mesurés et limites de portée (29 p.)',
+    title: 'Livre blanc',
+    scope: 'Ce que le moteur garantit et pourquoi : la règle de fidélité, les preuves, les résultats mesurés et leurs limites. 29 pages.',
   },
   '10.5281/zenodo.25176184': {
     title: 'Résultats d’essais de la version (révision 3)',
-    scope: 'Rapport de vérification r6 de 78 pages : 6,5 M de tirs, 98 points d’appariement, code Gross qLDPC, parité GPU f64 sur Tesla T4',
+    scope: 'Toutes les mesures de la version : 6,5 millions de tirs, les 98 points d’appariement, le code gross et le GPU face au CPU. 78 pages.',
   },
   '10.5281/zenodo.25175013': {
     title: 'Manuel d’utilisation',
-    scope: 'Référence API complète (65 classes, 83 fonctions), erreurs typées, adaptateurs Sinter et Qiskit, licences QM4 hors ligne (52 p.)',
+    scope: 'Comment utiliser la bibliothèque : les 65 classes et 83 fonctions, les erreurs typées, les adaptateurs sinter et Qiskit, et les clés de licence. 52 pages.',
   },
   '10.5281/zenodo.25180612': {
-    title: 'Provenance Linux signée et SBOM',
-    scope: 'Manifestes signés, SBOM CycloneDX et résultats bruts pour les cinq roues Linux r6 uniquement.',
+    title: 'Provenance signée des roues Linux',
+    scope: 'Registres de compilation signés, nomenclatures logicielles et résultats bruts des cinq roues Linux.',
   },
   '10.5281/zenodo.25227313': {
     title: 'Roues Python pour Linux, Windows et macOS',
-    scope: 'Les sept roues de la version et SHA256SUMS. Les deux versions CPU portables sont postérieures à la signature Linux.',
+    scope: 'Les sept roues de la version avec leurs empreintes SHA-256. Les versions Windows et macOS ont été compilées après la signature Linux.',
   },
 };
 
@@ -281,13 +281,13 @@ export default function HomePage({ fr = false }: { fr?: boolean }) {
         </div>
       </section>
 
-      {/* 05 · Free core, licensed extensions */}
+      {/* 05 · Core without a key, extensions with a token */}
       <section className="section-feature section-padding" aria-labelledby="home-licence">
         <div className="max-w-7xl mx-auto">
           <SectionHeader
             id="home-licence"
             index="05"
-            eyebrow={t('Free core, licensed extensions', 'Cœur gratuit, extensions sous licence')}
+            eyebrow={t('Core without a key, extensions with a token', 'Cœur sans clé, extensions avec jeton')}
             heading={t('35 classes run with no key. The rest unlock offline.', '35 classes sans clé. Le reste se déverrouille hors ligne.')}
             description={t(
               'A licence is a token signed with Ed25519 and checked against public keys compiled into the library. No network call is made, and the check runs once, when a decoder is built.',

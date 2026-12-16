@@ -6,8 +6,8 @@ export default function HomeFR() {
   return (
     <>
       <SEO
-        title={`QECTOR Mega v${MEGA_VERSION} · Décodage QEC vérifié pour Python`}
-        description="QECTOR Mega v5.0.0 · Moteur Rust/Python de correction d’erreurs quantiques avec fidélité algébrique vérifiée (0/6,5 M), 65 classes, parité GPU f64 et licences Ed25519 QM4 hors ligne."
+        title={`QECTOR Mega v${MEGA_VERSION} · Décodeurs de correction d’erreurs quantiques pour Python`}
+        description="Un moteur de décodage en Rust pour la correction d’erreurs quantiques, utilisé depuis Python. Une correction n’est renvoyée que si elle reproduit le syndrome : 0 infidèle sur 6,5 millions de tirs."
         lang="fr"
         alternates={[
           { lang: 'en', href: 'https://qector.store/' },

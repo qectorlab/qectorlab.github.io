@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import NeuralReveal from './NeuralReveal';
+import PageHero from './PageHero';
 import { alternatesFor, splitCode, tokenize, type LegalDoc } from '../lib/legal';
 
 function Inline({ text }: { text: string }) {
@@ -19,10 +19,10 @@ function Inline({ text }: { text: string }) {
         if (t.kind === 'code') return <code key={i} className="font-mono text-[0.9em] text-cyan-200">{t.text}</code>;
         if (t.kind === 'link') {
           const href = t.href ?? '#';
-          if (href.startsWith('/') && !href.endsWith('.txt')) return <Link key={i} to={href} className="text-cyan-300 hover:underline">{t.text}</Link>;
+          if (href.startsWith('/') && !href.endsWith('.txt')) return <Link key={i} to={href} className="link-accent">{t.text}</Link>;
           const external = href.startsWith('http');
           return (
-            <a key={i} href={href} className="text-cyan-300 hover:underline [overflow-wrap:anywhere]" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            <a key={i} href={href} className="link-accent [overflow-wrap:anywhere]" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
               {t.text}
             </a>
           );
@@ -39,74 +39,79 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
     <>
       <SEO title={doc.seoTitle} description={doc.description} lang={doc.lang} alternates={alternatesFor(doc)} />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
-        <div className="max-w-3xl mx-auto">
-          <span className="eyebrow-pill mb-5">{doc.badge}</span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] mb-5 text-slate-50">
-            <NeuralReveal text={doc.title} />
-          </h1>
-          <p className="text-lg text-slate-300 leading-relaxed">
-            <Inline text={doc.intro} />
-          </p>
-          <p className="text-sm text-slate-400 mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            {doc.version && <span>{doc.version}</span>}
-            <Link to={doc.twin} hrefLang={fr ? 'en' : 'fr'} className="link-accent">
+      <PageHero
+        narrow
+        eyebrow={doc.badge}
+        title={doc.title}
+        lead={<Inline text={doc.intro} />}
+        actions={
+          <>
+            <Link to={doc.twin} hrefLang={fr ? 'en' : 'fr'} className="btn-outline text-sm">
               {fr ? 'English version' : 'Version française'}
             </Link>
-          </p>
-        </div>
-      </section>
+            {doc.version && <span className="legal__version">{doc.version}</span>}
+          </>
+        }
+      />
 
       <section className="section-padding pb-24">
-        <div className="max-w-3xl mx-auto space-y-8">
-          <nav aria-label={fr ? 'Sommaire' : 'Contents'} className="card-surface">
-            <h2 className="kicker !text-slate-400 mb-3">{fr ? 'Sommaire' : 'Contents'}</h2>
-            <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm list-none pl-0">
+        <div className="legal max-w-6xl mx-auto">
+          <nav aria-label={fr ? 'Sommaire' : 'Contents'} className="legal__toc">
+            <h2>{fr ? 'Sommaire' : 'Contents'}</h2>
+            <ol>
               {doc.sections.map((s) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} className="text-secondary hover:text-cyan-300">{s.heading}</a>
+                  <a href={`#${s.id}`}>{s.heading}</a>
                 </li>
               ))}
-            </ul>
+            </ol>
           </nav>
 
-          {doc.sections.map((s) => (
-            <div key={s.id} id={s.id} className={`card-surface ${s.accent ? 'border-cyan-300/25' : ''}`}>
-              <h2 className="text-xl font-bold mb-4">{s.heading}</h2>
-              {s.paras?.map((p, i) => (
-                <p key={i} className="text-secondary text-sm leading-relaxed mb-3 last:mb-0">
-                  <Inline text={p} />
-                </p>
-              ))}
-              {s.bullets && (
-                <ul className="space-y-2 text-secondary text-sm leading-relaxed list-disc pl-5 mt-2">
-                  {s.bullets.map((b, i) => (
-                    <li key={i}><Inline text={b} /></li>
-                  ))}
-                </ul>
-              )}
-              {s.table && (
-                <div className="overflow-x-auto mt-3" tabIndex={0} role="region" aria-label={s.heading}>
-                  <table className="w-full text-sm text-left">
-                    <thead>
-                      <tr className="border-b border-gridline">
-                        <th className="py-2 pr-4 font-semibold text-slate-100">{s.table.head[0]}</th>
-                        <th className="py-2 font-semibold text-slate-100">{s.table.head[1]}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {s.table.rows.map(([a, b], i) => (
-                        <tr key={i} className="border-b border-gridline/50 align-top">
-                          <td className="py-2 pr-4 text-slate-100 md:whitespace-nowrap"><Inline text={a} /></td>
-                          <td className="py-2 text-secondary"><Inline text={b} /></td>
+          <div className="legal__body">
+            {doc.sections.map((s) => (
+              <section key={s.id} id={s.id} className={`legal__section scroll-mt-28${s.accent ? ' legal__section--accent' : ''}`}>
+                <h2>{s.heading}</h2>
+                {s.paras?.map((p, i) => (
+                  <p key={i}>
+                    <Inline text={p} />
+                  </p>
+                ))}
+                {s.bullets && (
+                  <ul>
+                    {s.bullets.map((b, i) => (
+                      <li key={i}>
+                        <Inline text={b} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {s.table && (
+                  <div className="data-table data-table--stack" tabIndex={0} role="region" aria-label={s.heading}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">{s.table.head[0]}</th>
+                          <th scope="col">{s.table.head[1]}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          ))}
+                      </thead>
+                      <tbody>
+                        {s.table.rows.map(([a, b], i) => (
+                          <tr key={i}>
+                            <th scope="row">
+                              <Inline text={a} />
+                            </th>
+                            <td data-label={s.table?.head[1]}>
+                              <Inline text={b} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
         </div>
       </section>
     </>

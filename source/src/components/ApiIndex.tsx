@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import api from '../content/api-5.0.0.json';
+import SectionHeader from './SectionHeader';
 
 // API index generated from the shipped qector_mega 5.0.0 wheel stubs
 // (qector_mega.pyi, sinter_plugin.py, qiskit_adapter.py).
@@ -46,20 +47,24 @@ export default function ApiIndex() {
   };
 
   return (
-    <section className="section-padding pb-24" aria-labelledby="api-index">
+    <section className="section-feature section-padding border-t border-slate-800/70 bg-[#060c16]/70 scroll-mt-24" aria-labelledby="api-index">
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-wrap items-center gap-3 mb-3">
-          <h2 id="api-index" className="text-3xl font-bold">
-            Complete API Index
-          </h2>
-          <span className="badge-v5">qector_mega v{api.version}</span>
-        </div>
-        <p className="text-secondary text-sm mb-6 max-w-3xl">
-          Extracted directly from the machine-checked type stubs shipped in the{' '}
-          <code className="font-mono text-cyan-200">{api.package} {api.version}</code> wheels ({api.generated}):{' '}
-          {counts.class ?? 0} classes, {counts.exception ?? 0} typed exceptions, {counts.function ?? 0} functions, and{' '}
-          {counts.module ?? 0} ecosystem submodules ({items.length} entries total).
-        </p>
+        <SectionHeader
+          id="api-index"
+          index="04"
+          eyebrow="API index"
+          heading={`${items.length} entries from the ${api.version} wheels.`}
+          description={
+            <>
+              Generated on {api.generated} from the type stubs inside{' '}
+              <code className="font-mono text-cyan-200">
+                {api.package} {api.version}
+              </code>
+              : {counts.class ?? 0} classes, {counts.exception ?? 0} exceptions, {counts.function ?? 0} functions and{' '}
+              {counts.module ?? 0} submodules. Filter by name, method or description.
+            </>
+          }
+        />
 
         <div className="flex flex-wrap gap-3 mb-6">
           <label className="sr-only" htmlFor="api-q">
@@ -70,7 +75,7 @@ export default function ApiIndex() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter by symbol, method, or description (e.g. SparseBlossom, BPOSD, CUDA, license)..."
+            placeholder="Filter, for example: SparseBlossom, BPOSD, CUDA, license"
             className="field flex-1 min-w-[16rem]"
           />
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Symbol kind">
@@ -96,7 +101,7 @@ export default function ApiIndex() {
           {shown.map((i) => (
             <li
               key={i.name}
-              className="bg-[#091126]/65 border border-slate-800/90 hover:border-cyan-300/30 rounded-2xl p-4 transition-colors"
+              className="api-item"
             >
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
+import { ArrowRight, ExternalLink } from 'lucide-react';
+import PageHero from '../components/PageHero';
 import CodeBlock from '../components/CodeBlock';
 import { MEGA_INSTALL_SPEC, MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
 import step1 from '../content/tutorial/step1.py?raw';
@@ -25,9 +26,9 @@ interface Step {
 const STEPS: Step[] = [
   {
     n: '01',
-    title: 'Install & Check Offline Licence State',
+    title: 'Install, and read the licence state',
     summary:
-      'Install the prebuilt wheel and confirm the compiled Rust core loads cleanly. The 35-class core capability runs immediately with no licence key.',
+      'Install the wheel and check that the compiled extension loads. With no key the tier is “community”, and the 35 core classes are ready to use.',
     pre: `pip install ${MEGA_INSTALL_SPEC}`,
     code: step1,
     filename: 'step1_check.py',
@@ -37,9 +38,9 @@ license_info: {'valid': True, 'error': None, 'tier': 'community', 'features': ['
   },
   {
     n: '02',
-    title: 'First Checked Decode (H·c = s mod 2)',
+    title: 'Decode one syndrome, and check the answer',
     summary:
-      'Build a distance-5 repetition code, pass a uint8 NumPy syndrome array (Python lists raise TypeError), and verify that UnionFindDecoder and SparseBlossomDecoder both satisfy the residual faithfulness invariant.',
+      'Build a distance-5 repetition code and pass its syndrome as a NumPy uint8 array (a Python list raises TypeError). Two decoders return a correction, and each one reproduces the syndrome.',
     code: step2,
     filename: 'step2_first_decode.py',
     output: `UnionFindDecoder [0 0 1 0 0]
@@ -47,9 +48,9 @@ SparseBlossomDecoder [0 0 1 0 0]`,
   },
   {
     n: '03',
-    title: 'Decode a Stim Surface-Code DEM (Correlated MWPM)',
+    title: 'Decode a surface code from Stim',
     summary:
-      'Feed a Stim Detector Error Model straight into DemDecoder.from_dem_str() with correlated matching enabled and score predicted logical observables directly in batch.',
+      'Give DemDecoder the detector error model that Stim prints, switch correlated matching on, and count how many of 2,000 shots end in a logical error.',
     pre: 'pip install stim',
     code: step3,
     filename: 'step3_stim_dem.py',
@@ -58,18 +59,18 @@ SparseBlossomDecoder [0 0 1 0 0]`,
   },
   {
     n: '04',
-    title: 'Non-Graphlike Decoding with Overflow-Free BP-OSD',
+    title: 'Decode a code that matching cannot handle',
     summary:
-      'Any check matrix with qubit degree > 2 is a hypergraph. Use BPOSDDecoder or BpLsdDecoder (orders 0–4 included in Community core) with tabulated φ(x) = -ln tanh(x/2) that never overflows in binary64.',
+      'When a qubit sits in more than two checks, matching no longer applies. BPOSDDecoder runs belief propagation, then OSD, and always returns a correction when one exists. Orders 0 to 4 need no key.',
     code: step4,
     filename: 'step4_bposd.py',
     output: 'H shape=(8, 17), syndrome weight=4, correction weight=2, syndrome faithful',
   },
   {
     n: '05',
-    title: 'Scale Sweeps with the Built-In Sinter Plugin',
+    title: 'Run a sweep with sinter',
     summary:
-      'Pass custom_decoders=qector_decoders() from qector_mega.sinter_plugin into sinter.collect() to decode bit-packed shots natively across workers (8 registered decoders).',
+      'Pass custom_decoders=qector_decoders() to sinter.collect and name a decoder such as qector_sparse. sinter then samples, decodes and counts errors across worker processes.',
     pre: 'pip install sinter stim',
     code: step5,
     filename: 'step5_sinter.py',
@@ -85,70 +86,103 @@ export default function GettingStarted() {
   return (
     <>
       <SEO
-        title={`Getting Started · QECTOR Mega v${MEGA_VERSION}`}
-        description="15-minute hands-on tutorial for QECTOR Mega v5.0.0: install qector-mega==5.0.0, checked decoding, Stim DemDecoder with correlations, overflow-free BP-OSD, and Sinter."
+        title={`Getting started · QECTOR Mega v${MEGA_VERSION}`}
+        description="A 15-minute tutorial for QECTOR Mega v5.0.0 in five runnable scripts, each shown with the output it printed. No licence key is needed."
       />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
-        <div className="max-w-4xl mx-auto">
-          <span className="eyebrow-pill mb-5">15-Minute Hands-On Guide · qector_mega v{MEGA_VERSION}</span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
-            <NeuralReveal text="Getting Started" triggerOnView={false} />
-          </h1>
-          <p className="text-lg text-slate-300 leading-relaxed">
-            Five runnable steps covering the Community <code className="font-mono text-cyan-200">core</code> workflow
-            in <code className="font-mono text-cyan-200">qector_mega {MEGA_VERSION}</code>, no licence key required.
-            Requires Python 3.9–3.13 and NumPy ≥ 1.24. Every script below was run against the released wheel, and
-            its output is shown under it.
-          </p>
-          <p className="mt-4 text-sm text-slate-400">
-            If <code className="font-mono text-cyan-200">pip</code> answers “No matching distribution found”, see{' '}
+      <PageHero
+        narrow
+        eyebrow="Tutorial"
+        title="Five scripts, fifteen minutes, no licence key."
+        lead={
+          <>
+            Each step is a complete script with the output it printed against the released wheel. You need CPython 3.9
+            to 3.13 and NumPy 1.24 or later. If <code className="font-mono text-cyan-200">pip</code> answers “No
+            matching distribution found”, see{' '}
             <Link to="/installer#troubleshooting" className="link-accent">
               installation troubleshooting
             </Link>
             .
-          </p>
+          </>
+        }
+        actions={
+          <>
+            <a href="#step-01" className="btn-cyan text-sm">
+              Start with step 1
+              <ArrowRight size={15} aria-hidden="true" />
+            </a>
+            <Link to="/how-it-works" className="btn-outline text-sm">
+              How it works first
+            </Link>
+          </>
+        }
+        facts={[
+          { label: 'Steps', value: '5, each runnable alone' },
+          { label: 'Licence key', value: 'Not needed' },
+          { label: 'Also installs', value: 'stim and sinter, from step 3' },
+          { label: 'Outputs', value: 'Printed by the 5.0.0 wheel' },
+        ]}
+      />
+
+      <section className="section-padding pb-8" aria-label="Steps of the tutorial">
+        <div className="max-w-6xl mx-auto">
+          <ol className="jump">
+            {STEPS.map((step) => (
+              <li key={step.n}>
+                <a href={`#step-${step.n}`}>
+                  {step.n} · {step.title}
+                </a>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section className="section-padding pb-20">
-        <div className="max-w-4xl mx-auto space-y-8">
-          {STEPS.map((s) => (
-            <div key={s.n} className="card-surface">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
-                <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-300/15 text-cyan-200 border border-cyan-300/30 whitespace-nowrap">
-                  Step {s.n}
-                </span>
-                <h2 className="text-xl font-bold text-slate-100">{s.title}</h2>
-              </div>
-              <p className="text-sm text-slate-300 leading-relaxed mb-4">{s.summary}</p>
-              {s.pre && <CodeBlock code={s.pre} language="bash" />}
-              <CodeBlock code={s.code.trim()} language="python" filename={s.filename} />
-              <CodeBlock code={s.output} language="output" className="!mb-0" />
-              {s.outputNote && <p className="mt-2.5 text-xs text-slate-400">{s.outputNote}</p>}
-            </div>
-          ))}
+      <section className="section-padding pb-16">
+        <div className="max-w-6xl mx-auto">
+          <ol className="tutorial">
+            {STEPS.map((step) => (
+              <li key={step.n} id={`step-${step.n}`} className="scroll-mt-28">
+                <div className="tutorial__intro">
+                  <span className="tutorial__n">{step.n}</span>
+                  <h2>{step.title}</h2>
+                  <p>{step.summary}</p>
+                  {step.outputNote && <p className="tutorial__note">{step.outputNote}</p>}
+                </div>
+                <div className="tutorial__code">
+                  {step.pre && <CodeBlock code={step.pre} language="bash" />}
+                  <CodeBlock code={step.code.trim()} language="python" filename={step.filename} />
+                  <CodeBlock code={step.output} language="output" className="!mb-0" />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-          <div className="card-featured flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-bold text-slate-50 mb-1">Next: Read the 52-Page User Manual</h2>
-              <p className="text-sm text-slate-300">
-                Dive into typed exceptions, SoftOutputDecoder complementary gaps, GPU f64 parity, and QM4 activation.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <a
-                href={MEGA_ZENODO_RECORDS[2].url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-cyan text-sm"
-              >
-                User Manual PDF (DOI)
-              </a>
-              <Link to="/technical-reference" className="btn-outline text-sm">
-                API Index (159)
-              </Link>
-            </div>
+      <section className="section-feature section-padding border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="tutorial-next">
+        <div className="max-w-6xl mx-auto">
+          <h2 id="tutorial-next" className="sub-head">
+            Where to go next
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Link to="/manual" className="concept concept--link">
+              <span className="concept__name">Manual</span>
+              <h3>Data types, errors and batches</h3>
+              <p>What to pass in, what comes back, and the symptoms people meet first.</p>
+            </Link>
+            <Link to="/how-it-works#decoders" className="concept concept--link">
+              <span className="concept__name">Decoders</span>
+              <h3>Choose a decoder for your code</h3>
+              <p>Fifteen decoder families, with what is proved about each and the capability it needs.</p>
+            </Link>
+            <a href={MEGA_ZENODO_RECORDS[2].url} target="_blank" rel="noopener noreferrer" className="concept concept--link">
+              <span className="concept__name">
+                PDF <ExternalLink size={12} className="inline" aria-hidden="true" />
+              </span>
+              <h3>The 52-page user manual</h3>
+              <p>Sixteen executed examples, the full API index and the benchmarking method.</p>
+            </a>
           </div>
         </div>
       </section>

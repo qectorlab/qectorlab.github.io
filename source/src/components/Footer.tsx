@@ -106,8 +106,8 @@ export default function Footer() {
 
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
               {fr
-                ? 'Moteur de décodage QEC en Rust et Python : fidélité au syndrome imposée par le système de types (0 correction infidèle sur 6,5 M de tirs), parité GPU f64 et licences Ed25519 QM4 vérifiées hors ligne.'
-                : 'Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), GPU f64 parity, and offline Ed25519 QM4 licensing.'}
+                ? 'Des décodeurs pour la correction d’erreurs quantiques, écrits en Rust et utilisés depuis Python. Une correction n’est renvoyée que si elle reproduit le syndrome.'
+                : 'Decoders for quantum error correction, written in Rust and used from Python. A correction is returned only when it reproduces the syndrome.'}
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">

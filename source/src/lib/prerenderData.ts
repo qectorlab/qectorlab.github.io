@@ -8,7 +8,6 @@ import {
   MEGA_INSTALL_SPEC,
   MEGA_LINKS,
   MEGA_PYTHON_RANGE,
-  MEGA_PYTHON_RANGE_FR,
   MEGA_RELEASE_DATE,
   MEGA_VERSION,
   MEGA_WHEELS_COUNT,
@@ -103,7 +102,7 @@ const softwareNode = {
   '@type': 'SoftwareApplication',
   name: `QECTOR Mega v${MEGA_VERSION}`,
   description:
-    'Proprietary Rust-core Python quantum error correction engine with 65 classes, 83 functions, type-enforced residual faithfulness (0/6.5M unfaithful), GPU f64 parity, and offline Ed25519 QM4 licensing.',
+    'A proprietary Rust decoding engine for quantum error correction, used from Python: 65 classes and 83 functions. A correction is returned only if it reproduces the syndrome (0 unfaithful in 6.5 million test shots).',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Linux, macOS, Windows',
   programmingLanguage: 'Python, Rust',
@@ -156,9 +155,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       ['fr', 'https://qector.store/fr/'],
       ['x-default', 'https://qector.store/'],
     ],
-    title: `QECTOR Mega v${MEGA_VERSION} · Verified Quantum Error Correction for Python`,
+    title: `QECTOR Mega v${MEGA_VERSION} · Quantum error correction decoders for Python`,
     description:
-      'QECTOR Mega v5.0.0 · Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing.',
+      'A Rust decoding engine for quantum error correction, used from Python. A correction is returned only if it reproduces the syndrome: 0 unfaithful in 6.5 million test shots.',
     heading: `QECTOR Mega v${MEGA_VERSION}`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION}`) +
@@ -176,9 +175,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       ['fr', 'https://qector.store/fr/'],
       ['x-default', 'https://qector.store/'],
     ],
-    title: `QECTOR Mega v${MEGA_VERSION} · Décodage QEC vérifié pour Python`,
+    title: `QECTOR Mega v${MEGA_VERSION} · Décodeurs de correction d’erreurs quantiques pour Python`,
     description:
-      'QECTOR Mega v5.0.0 · Moteur Rust/Python de correction d’erreurs quantiques avec fidélité algébrique vérifiée (0/6,5 M), 65 classes, parité GPU f64 et licences Ed25519 QM4 hors ligne.',
+      'Un moteur de décodage en Rust pour la correction d’erreurs quantiques, utilisé depuis Python. Une correction n’est renvoyée que si elle reproduit le syndrome : 0 infidèle sur 6,5 millions de tirs.',
     heading: `QECTOR Mega v${MEGA_VERSION}`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION}`) +
@@ -192,9 +191,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       ['fr', 'https://qector.store/fr/decoder/'],
       ['x-default', 'https://qector.store/decoder/'],
     ],
-    title: `QECTOR Mega v${MEGA_VERSION} · Rust/Python QEC Decoding Engine`,
+    title: `The decoding engine · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'QECTOR Mega v5.0.0: 65 classes, 83 functions, 12 offline capabilities, type-enforced residual faithfulness (0/6.5M), SparseBlossom, overflow-free BP-OSD/LSD, CUDA f64 parity, and 32-symbol C ABI.',
+      'What QECTOR Mega v5.0.0 contains: matching, Union-Find, BP-OSD, soft output, streaming and GPU decoders in 65 classes, what each family is for, and the limits of the release.',
     heading: `QECTOR Mega v${MEGA_VERSION}`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION}`) +
@@ -209,8 +208,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       ['fr', 'https://qector.store/fr/decoder/'],
       ['x-default', 'https://qector.store/decoder/'],
     ],
-    title: `QECTOR Mega v${MEGA_VERSION} · Moteur QEC Rust/Python`,
-    description: `QECTOR Mega v${MEGA_VERSION} : 65 classes, 83 fonctions, 12 capacités hors ligne, fidélité algébrique vérifiée (0/6,5 M), Python ${MEGA_PYTHON_RANGE_FR}.`,
+    title: `Le moteur de décodage · QECTOR Mega v${MEGA_VERSION}`,
+    description:
+      'Ce que contient QECTOR Mega v5.0.0 : appariement, Union-Find, BP-OSD, sortie souple, flux et GPU en 65 classes, l’usage de chaque famille et les limites de la version.',
     heading: `QECTOR Mega v${MEGA_VERSION}`,
     body: page(h1(`QECTOR Mega v${MEGA_VERSION}`) + p('65 classes, 83 fonctions, 7 roues binaires propriétaires, parité GPU f64 et licences QM4 hors ligne.')),
   },
@@ -221,9 +221,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       ['fr', 'https://qector.store/fr/pricing/'],
       ['x-default', 'https://qector.store/pricing/'],
     ],
-    title: `QECTOR Mega v${MEGA_VERSION} · Commercial Licensing & Access`,
+    title: `Licensing · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'QECTOR Mega v5.0.0 commercial licensing and access: proprietary closed-source compiled Rust/Python wheels for Linux, Windows, and macOS with offline Ed25519 QM4 tokens. Contact admin@qector.store.',
+      'How licensing works for QECTOR Mega v5.0.0: 35 classes run with no key, a signed offline token unlocks the rest, and terms are agreed by email at admin@qector.store.',
     heading: `QECTOR Mega v${MEGA_VERSION} · Commercial Licensing & Access`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION} · Commercial Licensing & Access`) +
@@ -255,9 +255,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       ['fr', 'https://qector.store/fr/pricing/'],
       ['x-default', 'https://qector.store/pricing/'],
     ],
-    title: `QECTOR Mega v${MEGA_VERSION} · Licences commerciales et accès`,
+    title: `Licences · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Licences commerciales et accès à QECTOR Mega v5.0.0 : roues binaires Rust/Python propriétaires pour Linux, Windows et macOS, jetons Ed25519 QM4 hors ligne. Contactez admin@qector.store.',
+      'Le fonctionnement des licences de QECTOR Mega v5.0.0 : 35 classes sans clé, un jeton signé vérifié hors ligne pour le reste, et des conditions convenues par courriel à admin@qector.store.',
     heading: `QECTOR Mega v${MEGA_VERSION} · Licences commerciales & Accès`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION} · Licences commerciales & Accès`) +
@@ -276,9 +276,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
   },
   {
     path: '/evidence',
-    title: `Evidence & Reports · QECTOR Mega v${MEGA_VERSION}`,
+    title: `Evidence and reports · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'QECTOR Mega v5.0.0 five-record Zenodo evidence corpus (DOIs 25178874, 25176184, 25175013, 25180612, 25227313), 78-page r6 Release Test Results Report, and legacy v3 archive.',
+      'The measurements behind QECTOR Mega v5.0.0, each with its source: charts on identical shots, five archived records with permanent DOIs, what was tested and what was not.',
     heading: `QECTOR Mega v${MEGA_VERSION} Evidence & Reports`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION} Evidence & Reports`) +
@@ -293,17 +293,17 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
   },
   {
     path: '/installer',
-    title: `Installation & SHA256SUMS · QECTOR Mega v${MEGA_VERSION}`,
+    title: `Install QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Install QECTOR Mega v5.0.0 from PyPI or verified GitHub Release wheels. 7 prebuilt closed-source wheels for Linux x86_64, Windows x64, and macOS ARM64 with published SHA256SUMS.',
+      'Install qector-mega 5.0.0 with one pip command on Linux, Windows or macOS, check the result, verify the SHA-256 digest of the wheel, and fix the common installation errors.',
     heading: `Install QECTOR Mega v${MEGA_VERSION}`,
     body: page(h1(`Install QECTOR Mega v${MEGA_VERSION}`) + pre(INSTALL_CMD)),
   },
   {
     path: '/docs',
-    title: `Documentation Hub · QECTOR Mega v${MEGA_VERSION}`,
+    title: `Documentation · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Official documentation hub for QECTOR Mega v5.0.0: installation, User Manual (DOI 25175013), White Paper (DOI 25178874), 78-page Test Report (DOI 25176184), and 159-symbol API index.',
+      'Start here for QECTOR Mega v5.0.0: a 15-minute tutorial, a plain-language guide to how the engine works, the manual, the API index and the archived reports.',
     heading: 'Documentation Hub',
     body: page(h1('Documentation Hub') + p(`Official v${MEGA_VERSION} manuals, Zenodo DOIs, API index, and archived v3 companion references.`)),
   },
@@ -320,41 +320,41 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
   },
   {
     path: '/manual',
-    title: `User Manual · QECTOR Mega v${MEGA_VERSION}`,
+    title: `User manual · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Web companion to the 52-page QECTOR Mega v5.0.0 User Manual (DOI 10.5281/zenodo.25175013): residual faithfulness contract, typed NativeError exceptions, 12 capabilities, SoftOutput, Sinter, and QM4 offline licensing.',
+      'The working rules of QECTOR Mega v5.0.0 on one page: input types, the exceptions and what to do about each, batches and threads, soft output, and troubleshooting.',
     heading: `QECTOR Mega v${MEGA_VERSION} User Manual`,
     body: page(h1(`QECTOR Mega v${MEGA_VERSION} User Manual`) + p('Web companion to DOI 10.5281/zenodo.25175013.')),
   },
   {
     path: '/technical-reference',
-    title: `Technical Reference & API Index · QECTOR Mega v${MEGA_VERSION}`,
+    title: `Technical reference and API index · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Complete QECTOR Mega v5.0.0 technical reference and searchable 159-entry API index extracted directly from the shipped qector_mega 5.0.0 wheel stubs.',
+      'Six entry points, the environment variables, and a searchable index of the 159 public names in the qector-mega 5.0.0 wheels.',
     heading: 'Technical Reference',
     body: page(h1('Technical Reference') + p('159 public entries extracted from qector_mega 5.0.0 type stubs.')),
   },
   {
     path: '/getting-started',
-    title: `Getting Started · QECTOR Mega v${MEGA_VERSION}`,
+    title: `Getting started · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      '15-minute hands-on tutorial for QECTOR Mega v5.0.0: install qector-mega==5.0.0, checked decoding, Stim DemDecoder with correlations, overflow-free BP-OSD, and Sinter.',
+      'A 15-minute tutorial for QECTOR Mega v5.0.0 in five runnable scripts, each shown with the output it printed. No licence key is needed.',
     heading: 'Getting Started',
     body: page(h1('Getting Started') + p('Five runnable steps for qector_mega 5.0.0.')),
   },
   {
     path: '/compare',
-    title: `Compare QECTOR Mega v${MEGA_VERSION} vs PyMatching, ldpc & fusion-blossom`,
+    title: `QECTOR Mega v${MEGA_VERSION} compared with PyMatching, ldpc and fusion-blossom`,
     description:
-      'Honest feature and r6 measured comparison of QECTOR Mega v5.0.0 against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom, including both verified speedups/accuracy wins and documented limitations.',
+      'QECTOR Mega v5.0.0 next to PyMatching 2.4.0, ldpc 2.4.1 and fusion-blossom: results on identical shots, where each library is the better choice, and the limits of the comparison.',
     heading: `How QECTOR Mega v${MEGA_VERSION} Compares`,
     body: page(h1(`How QECTOR Mega v${MEGA_VERSION} Compares`) + p('Candid r6 comparison against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom.')),
   },
   {
     path: '/commercial',
-    title: `Enterprise & C ABI OEM Licensing · QECTOR Mega v${MEGA_VERSION}`,
+    title: `Commercial and OEM licensing · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Enterprise, SaaS, and 32-symbol C ABI OEM licensing for QECTOR Mega v5.0.0. Air-gapped offline QM4 Ed25519 tokens, written agreements, and direct engineering support via admin@qector.store.',
+      'Using QECTOR Mega v5.0.0 in a business, in a hosted service or inside a product: the kinds of agreement, the records to review first, and what to send to admin@qector.store.',
     heading: 'Enterprise & OEM Licensing',
     body: page(h1('Enterprise & OEM Licensing') + p('Direct commercial, SaaS, and 32-symbol frozen C ABI OEM licensing via admin@qector.store.')),
   },
@@ -365,9 +365,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
       ['fr', 'https://qector.store/fr/license/'],
       ['x-default', 'https://qector.store/license/'],
     ],
-    title: `License Overview · QECTOR Mega v${MEGA_VERSION}`,
+    title: `Licence overview · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'QECTOR Mega v5.0.0 licensing overview: proprietary closed-source wheels-only distribution (LicenseRef-Qector-Proprietary), offline Ed25519 QM4 tokens, direct licensing via admin@qector.store, plus archived legacy v3 PolyForm terms.',
+      'What the QECTOR Mega v5.0.0 licence is: proprietary compiled wheels, what a key does and does not grant, where the key is read from, and the archived terms of the v3 line.',
     heading: `QECTOR Mega v${MEGA_VERSION} License`,
     body: page(h1(`QECTOR Mega v${MEGA_VERSION} License`) + p('Proprietary closed-source wheels-only licensing via admin@qector.store; legacy v3 archive retained below.')),
   },
@@ -380,24 +380,24 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     ],
     title: `Licence · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Aperçu de licence QECTOR Mega v5.0.0 : logiciel propriétaire en roues binaires (LicenseRef-Qector-Proprietary), jetons Ed25519 QM4 hors ligne via admin@qector.store, et archive PolyForm v3.',
+      'La licence de QECTOR Mega v5.0.0 : des roues compilées propriétaires, ce qu’une clé accorde ou non, où la clé est lue, et les conditions archivées de la série v3.',
     heading: `Licence QECTOR Mega v${MEGA_VERSION}`,
     body: page(h1(`Licence QECTOR Mega v${MEGA_VERSION}`) + p('Logiciel propriétaire en roues binaires, licences directes via admin@qector.store.')),
   },
   ...LEGAL_DOCS.map(legalRoute),
   {
     path: '/about',
-    title: `About QECTOR · QECTOR Mega v${MEGA_VERSION}`,
+    title: 'About QECTOR',
     description:
-      'About QECTOR and iD01t Productions: Guillaume Lessard (ORCID 0009-0000-3465-3753), QECTOR Mega v5.0.0 engineering philosophy, transparency statement, and project milestones.',
+      'QECTOR is the work of Guillaume Lessard under iD01t Productions in Longueuil, Québec: the rules behind the software, what is claimed and what is not, and the dates of the project.',
     heading: 'About QECTOR',
     body: page(h1('About QECTOR') + p(`Built by Guillaume Lessard / iD01t Productions. Flagship release: QECTOR Mega v${MEGA_VERSION} (${MEGA_RELEASE_DATE}).`)),
   },
   {
     path: '/guillaume-lessard',
-    title: 'Guillaume Lessard · Founder & Lead Engineer, QECTOR',
+    title: 'Guillaume Lessard · Founder of QECTOR',
     description:
-      'Guillaume Lessard (ORCID 0009-0000-3465-3753), founder and lead engineer of QECTOR / iD01t Productions. Creator of QECTOR Mega v5.0.0 quantum error correction engine in Rust and Python.',
+      'Guillaume Lessard (ORCID 0009-0000-3465-3753) is the author of QECTOR Mega, a Rust decoding engine for quantum error correction. Published records and contact details.',
     heading: 'Guillaume Lessard',
     body: page(h1('Guillaume Lessard') + p('Founder and lead engineer of QECTOR / iD01t Productions, Longueuil, Québec. ORCID 0009-0000-3465-3753.')),
     jsonLdExtra: [
@@ -419,23 +419,24 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
   {
     path: '/changelog',
     title: `Changelog · QECTOR Mega v${MEGA_VERSION}`,
-    description: 'Complete release history for QECTOR Mega v5.0.0 (2026-12-15) and archived legacy QECTOR Decoder v3 releases.',
+    description:
+      'What changed in each release: QECTOR Mega v5.0.0, published on 2026-12-15, and the archived releases of QECTOR Decoder v3.',
     heading: 'Changelog',
     body: page(h1('Changelog') + h2(`QECTOR Mega v${MEGA_VERSION} (${MEGA_RELEASE_DATE})`) + p('7 prebuilt wheels, 5 Zenodo DOIs, r6 verification.')),
   },
   {
     path: '/contact',
-    title: `Contact Engineering · QECTOR Mega v${MEGA_VERSION}`,
+    title: 'Contact · QECTOR',
     description:
-      'Contact QECTOR directly at admin@qector.store for QECTOR Mega v5.0.0 commercial licensing, academic evaluation tokens, C ABI OEM agreements, or technical inquiries.',
+      'Write to admin@qector.store about licences, evaluation tokens, embedding rights or technical questions. The engineer who wrote the code answers, usually within one business day.',
     heading: 'Contact QECTOR',
     body: page(h1('Contact QECTOR') + p(`Direct engineering & commercial licensing contact: ${MEGA_LINKS.email}`)),
   },
   {
     path: '/security',
-    title: `Security & Provenance · QECTOR Mega v${MEGA_VERSION}`,
+    title: `Security and provenance · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'QECTOR Mega v5.0.0 security posture: zero telemetry, air-gapped Ed25519 QM4 verification, 7-wheel SHA256SUMS, CycloneDX SBOMs (DOI 25180612), and coordinated vulnerability disclosure.',
+      'How to verify what you install: SHA-256 digests for the seven wheels, signed provenance for the Linux builds, offline licence checks, no telemetry, and how to report a vulnerability.',
     heading: 'Security & Provenance',
     body: page(h1('Security & Provenance') + p('Zero telemetry, offline QM4 Ed25519 verification, 7-wheel SHA256SUMS, CycloneDX SBOMs.')),
   },
@@ -443,23 +444,23 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     path: '/status',
     title: `Status · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Live status of QECTOR Mega v5.0.0 PyPI package index and site metadata. Installed wheels verify QM4 licences completely offline with zero network dependency.',
+      'Live checks of the qector-mega package on PyPI and of this site. The installed library works offline and depends on none of them.',
     heading: 'Service Status',
     body: page(h1('Service Status') + p('Live PyPI and static metadata checks. Installed software runs 100% offline.')),
   },
   {
     path: '/use-cases',
-    title: `Use Cases · QECTOR Mega v${MEGA_VERSION}`,
+    title: `Use cases · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'How quantum hardware teams, qLDPC researchers, surface-code labs, real-time control engineers, and C ABI OEMs use QECTOR Mega v5.0.0.',
+      'Six jobs and the decoder for each: surface-code sweeps, qLDPC codes, post-selection, streaming, GPU batches and embedding, with the measured result and one limit to know first.',
     heading: 'Use Cases',
     body: page(h1('Use Cases') + p('Surface codes, qLDPC Gross codes, soft-output post-selection, streaming/FPGA, and 32-symbol C ABI OEM.')),
   },
   {
     path: '/mcp-server',
-    title: `MCP & gRPC Servers · QECTOR Mega v${MEGA_VERSION}`,
+    title: `MCP and gRPC servers · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Built-in 13-tool native MCP stdio server (run_mcp_server) and gRPC decode server inside QECTOR Mega v5.0.0, plus legacy v3 Claude Plugin and Workbench server references.',
+      'The MCP server with 13 tools and the gRPC service built into QECTOR Mega v5.0.0: how to start them, which tools answer without a licence, and what to know before exposing one.',
     heading: 'Native MCP & gRPC Servers',
     body: page(h1('Native MCP & gRPC Servers') + p('Built-in 13-tool MCP stdio server and gRPC decode service inside qector_mega 5.0.0.')),
   },
@@ -489,9 +490,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
   },
   {
     path: '/blog',
-    title: 'QEC Field Notes · QECTOR Blog',
+    title: 'Field notes on quantum error correction · QECTOR',
     description:
-      '26 technical field notes on QECTOR Mega v5.0.0, qLDPC Gross-code BP-OSD, f64 CUDA parity, Sparse Blossom, syndrome faithfulness, DEMs, and reproducible QEC engineering.',
+      '26 articles on decoding: six on QECTOR Mega v5.0.0 and its release tests, and twenty on the foundations, from codes and noise models to matching and belief propagation.',
     heading: 'QEC Field Notes',
     body: page(h1('QEC Field Notes') + blogPosts.map((post) => `<a href="/blog/${post.id}">${post.title}</a>`).join('<br/>')),
     jsonLdExtra: [

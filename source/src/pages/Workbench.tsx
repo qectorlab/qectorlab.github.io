@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
+import { AlertTriangle, Download, ExternalLink } from 'lucide-react';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
-import { MEGA_LINKS, MEGA_VERSION, WORKBENCH_RELEASES } from '../lib/releases';
-import { Download, ExternalLink, Info, Monitor } from 'lucide-react';
+import PageHero from '../components/PageHero';
+import SectionHeader from '../components/SectionHeader';
+import { MEGA_VERSION, WORKBENCH_RELEASES } from '../lib/releases';
 
 const CODE_FAMILIES = [
   'repetition',
@@ -17,7 +18,22 @@ const CODE_FAMILIES = [
   'color_code',
 ];
 
+const WORKSPACES = [
+  ['Code Explorer', 'Build a code from one of ten families and inspect its checks.'],
+  ['Decoder Lab', 'Decode a syndrome with a chosen decoder and see the correction.'],
+  ['Benchmark', 'Measure throughput and logical error rate on your machine.'],
+  ['Batch and Streaming', 'Decode many shots, or rounds as they arrive.'],
+  ['Hardware and Diagnostics', 'See what the host offers and check the installation.'],
+  ['Console', 'Run commands directly; the Linux build adds a history.'],
+];
+
+const DOWNLOADS = [
+  { label: 'Windows x64', release: WORKBENCH_RELEASES.windows },
+  { label: 'Linux x64', release: WORKBENCH_RELEASES.linux },
+];
+
 export default function Workbench() {
+  const version = WORKBENCH_RELEASES.windows.version;
   return (
     <>
       <SEO
@@ -25,87 +41,114 @@ export default function Workbench() {
         description="QECTOR Workbench v1.0.7 portable desktop GUI for Windows x64 and Linux x64 with an 85-tool MCP server and bundled qector-decoder-v3 1.0.0 backend."
       />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex flex-wrap items-center gap-2.5 mb-5">
-            <span className="badge-legacy">Targets Legacy v3 (qector-decoder-v3 1.0.0)</span>
-            <span className="eyebrow-pill">Workbench v{WORKBENCH_RELEASES.windows.version} · Portable GUI + 85-Tool MCP</span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
-            <NeuralReveal text="QECTOR Workbench" triggerOnView={false} />
-          </h1>
-          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-6">
-            Free portable desktop application and headless <code className="font-mono text-cyan-200">--mcp</code>{' '}
-            server (85 tools, 19 named decoder kinds, 10 quantum code families) for Windows x64 and Linux x64.
-          </p>
+      <PageHero
+        narrow
+        eyebrow="Workbench · legacy v3"
+        title="A desktop application for exploring decoders."
+        lead={
+          <>
+            QECTOR Workbench {version} is a free, portable program for Windows and Linux: one file, nothing to install.
+            It runs on the earlier <code className="font-mono text-cyan-200">qector-decoder-v3</code> engine, not on
+            QECTOR Mega.
+          </>
+        }
+        actions={
+          <>
+            <a href="#workbench-download" className="btn-cyan text-sm">
+              <Download size={16} aria-hidden="true" />
+              Download {version}
+            </a>
+            <Link to="/decoder" className="btn-outline text-sm">
+              QECTOR Mega v{MEGA_VERSION}
+            </Link>
+          </>
+        }
+        facts={[
+          { label: 'Version', value: `${version}, released ${WORKBENCH_RELEASES.windows.releaseDate}` },
+          { label: 'Platforms', value: 'Windows x64, Linux x64' },
+          { label: 'Engine', value: 'qector-decoder-v3 1.0.0' },
+          { label: 'MCP mode', value: '85 tools with --mcp' },
+        ]}
+      />
 
-          <div className="p-4 rounded-2xl bg-cyan-300/10 border border-cyan-300/30 flex items-start gap-3 text-xs text-slate-200 mb-6">
-            <Info size={16} className="text-cyan-300 shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="leading-relaxed">
-              <strong>Version Note:</strong> Workbench v{WORKBENCH_RELEASES.windows.version} bundles the legacy{' '}
-              <code className="text-cyan-200">qector-decoder-v3 1.0.0</code> backend. For the flagship{' '}
-              <strong>QECTOR Mega v{MEGA_VERSION}</strong> Python/Rust engine (65 classes, f64 GPU parity, native
-              13-tool MCP &amp; gRPC), see <Link to="/decoder" className="link-accent">/decoder/</Link> and{' '}
-              <Link to="/mcp-server" className="link-accent">/mcp-server/</Link>.
+      <section className="section-padding pb-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="note">
+            <AlertTriangle size={18} aria-hidden="true" />
+            <p>
+              <strong>This is a legacy tool.</strong> Its decoders, class names and results are those of version 3. For
+              the current engine, with 65 decoder classes and its own MCP server, see{' '}
+              <Link to="/decoder" className="link-accent">
+                QECTOR Mega
+              </Link>{' '}
+              and the{' '}
+              <Link to="/mcp-server" className="link-accent">
+                server documentation
+              </Link>
+              .
             </p>
           </div>
         </div>
       </section>
 
-      <section className="section-padding pb-20">
-        <div className="max-w-5xl mx-auto space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[
-              { label: 'Windows x64 Portable', rel: WORKBENCH_RELEASES.windows },
-              { label: 'Linux x64 Portable', rel: WORKBENCH_RELEASES.linux },
-            ].map(({ label, rel }) => (
-              <div key={label} className="card-surface space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-                    <Monitor size={18} className="text-cyan-300" aria-hidden="true" />
-                    {label}
-                  </h2>
-                  <span className="font-mono text-xs text-cyan-300">v{rel.version}</span>
-                </div>
-                <p className="text-xs text-slate-400">
-                  Released {rel.releaseDate} · Backend: {rel.backend}
+      <section id="workbench-download" className="section-feature section-padding scroll-mt-24" aria-labelledby="workbench-download-h">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="workbench-download-h"
+            index="01"
+            eyebrow="Download"
+            heading="One portable file per platform."
+            description="Compare the SHA-256 of the file you downloaded with the digest below before running it."
+          />
+          <div className="tiers">
+            {DOWNLOADS.map(({ label, release }) => (
+              <div key={label} className="tier">
+                <span className="badge-legacy">{label}</span>
+                <h3>{release.artifact}</h3>
+                <p>
+                  Version {release.version}, released {release.releaseDate}.
                 </p>
-                <div className="text-xs font-mono text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl p-3 break-all">
-                  <div>{rel.artifact}</div>
-                  <div className="text-[11px] text-cyan-300/90 mt-1">SHA-256: {rel.sha256}</div>
-                </div>
-                <div className="flex flex-wrap gap-3 pt-1">
-                  <a href={rel.downloadUrl} target="_blank" rel="noopener noreferrer" className="btn-cyan !py-2 !px-4 text-xs">
-                    <Download size={14} aria-hidden="true" />
+                <code className="inspector__sig">SHA-256: {release.sha256}</code>
+                <div className="tier__actions">
+                  <a href={release.downloadUrl} target="_blank" rel="noopener noreferrer" className="btn-cyan text-sm">
+                    <Download size={15} aria-hidden="true" />
                     Download
                   </a>
-                  <a href={rel.url} target="_blank" rel="noopener noreferrer" className="btn-outline !py-2 !px-4 text-xs">
-                    Release Notes <ExternalLink size={12} aria-hidden="true" />
+                  <a href={release.url} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+                    Release notes
+                    <ExternalLink size={14} aria-hidden="true" />
                   </a>
                 </div>
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="card-surface space-y-3">
-            <h2 className="text-xl font-bold text-slate-100">Workspaces &amp; 10 Code Families</h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Includes Code Explorer, Decoder Lab, Benchmark, Batch &amp; Streaming, Hardware, Diagnostics,
-              Documentation, Lab &amp; Personal Info, and Console (Linux adds History). Launch headless MCP mode via{' '}
-              <code className="text-cyan-200">--mcp</code> (stdio JSON-RPC 2.0, protocol 2024-11-05).
-            </p>
-            <div className="flex flex-wrap gap-2 pt-2">
-              {CODE_FAMILIES.map((f) => (
-                <span key={f} className="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-900 border border-slate-800 text-cyan-200">
-                  {f}
-                </span>
-              ))}
-            </div>
-            <p className="text-xs text-slate-400 pt-2">
-              Commercial inquiries for QECTOR Mega v{MEGA_VERSION}:{' '}
-              <a href={MEGA_LINKS.licensingMailto} className="link-accent">admin@qector.store</a>.
-            </p>
+      <section className="section-feature section-padding border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="workbench-inside">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="workbench-inside"
+            index="02"
+            eyebrow="Inside"
+            heading="Six workspaces and ten code families."
+            description="Started with --mcp, the same program runs without a window as an MCP server over standard input and output."
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {WORKSPACES.map(([name, text]) => (
+              <div key={name} className="concept">
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </div>
+            ))}
           </div>
+          <ul className="jump mt-6" aria-label="Code families">
+            {CODE_FAMILIES.map((family) => (
+              <li key={family}>
+                <code className="jump__tag">{family}</code>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

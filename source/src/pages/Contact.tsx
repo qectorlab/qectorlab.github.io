@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { SEO } from '../lib/seo';
-import NeuralReveal from '../components/NeuralReveal';
+import { Link } from 'react-router-dom';
+import PageHero from '../components/PageHero';
+import SectionHeader from '../components/SectionHeader';
 import CopyTextButton from '../components/CopyEmailButton';
 import { INQUIRY_CHECKLIST } from '../lib/pricing';
 import { MEGA_LINKS, MEGA_VERSION } from '../lib/releases';
@@ -24,22 +26,23 @@ export default function Contact() {
   return (
     <>
       <SEO
-        title={`Contact Engineering · QECTOR Mega v${MEGA_VERSION}`}
-        description="Contact QECTOR directly at admin@qector.store for QECTOR Mega v5.0.0 commercial licensing, academic evaluation tokens, C ABI OEM agreements, or technical inquiries."
+        title="Contact · QECTOR"
+        description="Write to admin@qector.store about licences, evaluation tokens, embedding rights or technical questions. The engineer who wrote the code answers, usually within one business day."
       />
 
-      <section className="pt-14 pb-12 md:py-20 section-padding">
-        <div className="max-w-5xl mx-auto">
-          <span className="eyebrow-pill mb-5">Direct Engineering Contact · 1 Business Day Typical Response</span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 text-slate-50">
-            <NeuralReveal text="Contact QECTOR" triggerOnView={false} />
-          </h1>
-          <p className="text-lg text-slate-300 leading-relaxed max-w-3xl mb-6">
-            Licensing, academic evaluations, C ABI OEM inquiries, and technical questions for{' '}
-            <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> go straight to lead engineer
-            Guillaume Lessard at <code className="font-mono text-cyan-200">{MEGA_LINKS.email}</code>.
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
+      <PageHero
+        narrow
+        eyebrow="Contact"
+        title="One address, answered by the engineer who wrote the code."
+        lead={
+          <>
+            Licensing, evaluation tokens, embedding rights and technical questions about QECTOR Mega v{MEGA_VERSION} all
+            go to <code className="font-mono text-cyan-200">{MEGA_LINKS.email}</code>. There is no sales team and no
+            ticket queue.
+          </>
+        }
+        actions={
+          <>
             <a href={MEGA_LINKS.licensingMailto} className="btn-cyan text-sm">
               <Mail size={16} aria-hidden="true" />
               Email {MEGA_LINKS.email}
@@ -47,127 +50,142 @@ export default function Contact() {
             <CopyTextButton text={MEGA_LINKS.email} />
             <a href={MEGA_LINKS.githubDiscussion} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
               <MessageSquare size={15} aria-hidden="true" />
-              GitHub Discussion #1
+              Public discussion
               <ExternalLink size={13} aria-hidden="true" />
             </a>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+        facts={[
+          { label: 'Usual reply', value: 'One business day' },
+          { label: 'Based in', value: 'Longueuil, Québec (Eastern Time)' },
+          { label: 'Languages', value: 'English, French' },
+          { label: 'Security reports', value: <Link to="/security#disclosure" className="link-accent">See the disclosure policy</Link> },
+        ]}
+      />
 
-      <section className="section-padding pb-20">
-        <div className="max-w-5xl mx-auto space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <form onSubmit={handleSubmit} className="lg:col-span-7 card-surface space-y-4">
-              <h2 className="text-xl font-bold text-slate-100">Compose Licensing or Technical Email</h2>
-              <p className="text-xs text-slate-400">
-                Submitting opens your local mail client addressed to <code className="text-cyan-200">{MEGA_LINKS.email}</code>.
-                Review the draft there before sending.
-              </p>
-
+      <section className="section-feature section-padding" aria-labelledby="contact-write">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="contact-write"
+            index="01"
+            eyebrow="Write to us"
+            heading="Draft your message here, send it from your own mail."
+            description="The form sends nothing by itself. It opens your mail program with the message filled in, so you can review it before it leaves."
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <form onSubmit={handleSubmit} className="lg:col-span-7 form-card">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="c-name" className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label htmlFor="c-name" className="form-label">
                     Your name
                   </label>
-                  <input
-                    id="c-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Dr. Ada Lovelace"
-                    className="field"
-                  />
+                  <input id="c-name" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="field" />
                 </div>
                 <div>
-                  <label htmlFor="c-org" className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Organization / Hardware team
+                  <label htmlFor="c-org" className="form-label">
+                    Organisation or team
                   </label>
-                  <input
-                    id="c-org"
-                    type="text"
-                    value={org}
-                    onChange={(e) => setOrg(e.target.value)}
-                    placeholder="Quantum Systems Lab"
-                    className="field"
-                  />
+                  <input id="c-org" type="text" autoComplete="organization" value={org} onChange={(e) => setOrg(e.target.value)} className="field" />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="c-topic" className="block text-xs font-semibold text-slate-300 mb-1.5">
+                <label htmlFor="c-topic" className="form-label">
                   Subject
                 </label>
-                <select
-                  id="c-topic"
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  className="field"
-                >
-                  <option value={`QECTOR Mega v${MEGA_VERSION} Licensing & Evaluation`}>
-                    QECTOR Mega v{MEGA_VERSION} Licensing &amp; Evaluation
-                  </option>
-                  <option value={`QECTOR Mega v${MEGA_VERSION} Enterprise / C ABI OEM`}>
-                    Enterprise, SaaS, or 32-Symbol C ABI OEM
-                  </option>
-                  <option value={`QECTOR Mega v${MEGA_VERSION} Academic Evaluation Token`}>
-                    Academic / University Evaluation Token
-                  </option>
-                  <option value="Legacy QECTOR Decoder v3 Support / Migration">
-                    Legacy v3 Support, Renewal, or Migration
-                  </option>
-                  <option value="[SECURITY] QECTOR disclosure">Security Disclosure</option>
+                <select id="c-topic" value={topic} onChange={(e) => setTopic(e.target.value)} className="field">
+                  <option value={`QECTOR Mega v${MEGA_VERSION} Licensing & Evaluation`}>Licence or evaluation token</option>
+                  <option value={`QECTOR Mega v${MEGA_VERSION} Enterprise / C ABI OEM`}>Enterprise, hosted service or C ABI embedding</option>
+                  <option value={`QECTOR Mega v${MEGA_VERSION} Academic Evaluation Token`}>Academic evaluation token</option>
+                  <option value={`QECTOR Mega v${MEGA_VERSION} Technical Question`}>Technical question</option>
+                  <option value="Legacy QECTOR Decoder v3 Support / Migration">Legacy v3: support, renewal or migration</option>
+                  <option value="[SECURITY] QECTOR disclosure">Security report</option>
                 </select>
               </div>
 
               <div>
-                <label htmlFor="c-msg" className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Deployment &amp; platform details
+                <label htmlFor="c-msg" className="form-label">
+                  Your message
                 </label>
                 <textarea
                   id="c-msg"
-                  rows={5}
+                  rows={6}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share target OS (Linux/Windows/macOS), hardware (CPU/CUDA/FPGA), code families, and intended deployment..."
+                  placeholder="Operating system, hardware (CPU, CUDA, FPGA), the codes you decode, and what you plan to do with the software."
                   className="field"
                 />
               </div>
 
               <button type="submit" className="btn-cyan text-sm">
                 <Mail size={15} aria-hidden="true" />
-                Open in Mail Client
+                Open in my mail program
               </button>
             </form>
 
-            <div className="lg:col-span-5 card-surface space-y-5">
-              <div>
-                <h2 className="text-lg font-bold text-slate-100 mb-2">Helpful Details to Include</h2>
-                <ul className="space-y-2.5">
-                  {INQUIRY_CHECKLIST.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
-                      <CheckCircle2 size={14} className="text-cyan-300 shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="pt-4 border-t border-slate-800 space-y-2 text-xs text-slate-400">
-                <div className="font-semibold text-slate-200">Official Channels</div>
-                <div>Email: <a href={MEGA_LINKS.mailto} className="link-accent font-mono">{MEGA_LINKS.email}</a></div>
-                <div>GitHub: <a href={MEGA_LINKS.githubRepo} target="_blank" rel="noopener noreferrer" className="link-accent">GuillaumeLessard/qector-mega</a></div>
-                <div>Bluesky: <a href={MEGA_LINKS.bluesky} target="_blank" rel="noopener noreferrer" className="link-accent">@id01t.bsky.social</a></div>
-                <div>Location: Longueuil, Québec, Canada (ET / UTC-5)</div>
-              </div>
+            <div className="lg:col-span-5 tier">
+              <span className="badge-v5">For a licence request, include</span>
+              <ul className="tier__list">
+                {INQUIRY_CHECKLIST.map((item) => (
+                  <li key={item}>
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="card-surface">
-            <h2 className="text-xl font-bold text-slate-100 mb-2">Request a technical call</h2>
-            <p className="text-sm text-slate-400 mb-5">
-              Include your time zone, two available dates and the integration questions you want to discuss.
-            </p>
-            <a href={MEGA_LINKS.callMailto} className="btn-outline">Request a call by email</a>
+      <section className="section-feature section-padding border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="contact-other">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="contact-other"
+            index="02"
+            eyebrow="Other routes"
+            heading="A call, a public question, or a security report."
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="concept">
+              <span className="concept__name">Call</span>
+              <h3>Ask for a technical call</h3>
+              <p>Send your time zone, two dates that suit you and the integration questions you want to cover.</p>
+              <a href={MEGA_LINKS.callMailto} className="link-accent concept__link">
+                Request a call by email
+              </a>
+            </div>
+            <div className="concept">
+              <span className="concept__name">Public</span>
+              <h3>Ask in the open</h3>
+              <p>Questions that could help other users are welcome in the discussion thread of the release repository.</p>
+              <a href={MEGA_LINKS.githubDiscussion} target="_blank" rel="noopener noreferrer" className="link-accent concept__link">
+                Open the discussion
+              </a>
+            </div>
+            <div className="concept">
+              <span className="concept__name">Security</span>
+              <h3>Report a vulnerability</h3>
+              <p>
+                Use the subject <code>[SECURITY] QECTOR disclosure</code>. Reports are acknowledged within five business
+                days.
+              </p>
+              <Link to="/security#disclosure" className="link-accent concept__link">
+                Disclosure policy
+              </Link>
+            </div>
           </div>
+          <p className="mt-6 text-sm text-slate-400">
+            Also on{' '}
+            <a href={MEGA_LINKS.githubRepo} target="_blank" rel="noopener noreferrer" className="link-accent">
+              GitHub
+            </a>{' '}
+            and{' '}
+            <a href={MEGA_LINKS.bluesky} target="_blank" rel="noopener noreferrer" className="link-accent">
+              Bluesky
+            </a>
+            .
+          </p>
         </div>
       </section>
     </>

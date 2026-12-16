@@ -179,7 +179,7 @@ export default function HowItWorks() {
             description="No single decoder suits every code. Start from your input, then use the table to see what is proved about each family beyond faithfulness, which holds for all of them."
           />
           <DecoderChooser />
-          <div className="data-table data-table--wide mt-6" tabIndex={0} role="region" aria-label="Decoder families">
+          <div className="data-table data-table--stack data-table--wide mt-6" tabIndex={0} role="region" aria-label="Decoder families">
             <table>
               <caption>
                 Decoder families in QECTOR Mega {MEGA_VERSION}. “Verified” means measured against a reference on identical
@@ -201,10 +201,10 @@ export default function HowItWorks() {
                       {row.name}
                       <span className="data-table__sub">{row.classes}</span>
                     </th>
-                    <td>{row.use}</td>
-                    <td>{row.guarantee}</td>
-                    <td>{row.status}</td>
-                    <td>
+                    <td data-label="Use it for">{row.use}</td>
+                    <td data-label="Proved beyond faithfulness">{row.guarantee}</td>
+                    <td data-label="Status">{row.status}</td>
+                    <td data-label="Capability">
                       <code>{row.licence}</code>
                     </td>
                   </tr>
@@ -225,7 +225,7 @@ export default function HowItWorks() {
             heading="Eight typed errors, each with a next step."
             description="Every refusal is a Python exception that subclasses NativeError, itself a ValueError. Each one tells you whether a retry can succeed."
           />
-          <div className="data-table" tabIndex={0} role="region" aria-label="Typed errors">
+          <div className="data-table data-table--stack" tabIndex={0} role="region" aria-label="Typed errors">
             <table>
               <thead>
                 <tr>
@@ -240,8 +240,8 @@ export default function HowItWorks() {
                     <th scope="row">
                       <code>{row.name}</code>
                     </th>
-                    <td>{row.when}</td>
-                    <td>{row.action}</td>
+                    <td data-label="Raised when">{row.when}</td>
+                    <td data-label="What to do">{row.action}</td>
                   </tr>
                 ))}
               </tbody>

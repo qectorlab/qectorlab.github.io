@@ -6,8 +6,8 @@ export default function Home() {
   return (
     <>
       <SEO
-        title={`QECTOR Mega v${MEGA_VERSION} · Verified Quantum Error Correction for Python`}
-        description="QECTOR Mega v5.0.0 · Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing."
+        title={`QECTOR Mega v${MEGA_VERSION} · Quantum error correction decoders for Python`}
+        description="A Rust decoding engine for quantum error correction, used from Python. A correction is returned only if it reproduces the syndrome: 0 unfaithful in 6.5 million test shots."
         alternates={[
           { lang: 'en', href: 'https://qector.store/' },
           { lang: 'fr', href: 'https://qector.store/fr/' },

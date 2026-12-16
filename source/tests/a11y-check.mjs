@@ -11,8 +11,11 @@ import { extname, join, resolve } from 'node:path';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const dist = process.argv[2] ? resolve(process.argv[2]) : resolve(import.meta.dirname, '../dist');
+const distArg = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
+const dist = distArg ? resolve(distArg) : resolve(import.meta.dirname, '../dist');
 const verbose = process.argv.includes('--verbose');
+// Longest time one page may take, scroll and scan included.
+const ROUTE_LIMIT_MS = 90000;
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png',
   '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8' };
@@ -46,7 +49,11 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
   await context.route((url) => !url.href.startsWith(origin), (route) => route.abort());
   for (const route of routes) {
     const page = await context.newPage();
+    // A page that never settles must fail this route, not stall the whole run.
+    let timer;
+    const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`no result after ${ROUTE_LIMIT_MS / 1000} s`)), ROUTE_LIMIT_MS); });
     try {
+      await Promise.race([limit, (async () => {
       await page.goto(`${origin}${route === '/' ? '/' : `${route}/`}`, { waitUntil: 'load', timeout: 30000 });
       await page.waitForFunction(() => document.documentElement.dataset.appReady && document.querySelector('#root footer') && !document.querySelector('[data-page-loader]'), null, { timeout: 8000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready);
@@ -69,11 +76,15 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         for (const n of v.nodes) if (entry.examples.length < (verbose ? 12 : 4) && !entry.examples.some((e) => e.html === n.html)) entry.examples.push({ ...n, page: `${viewport.width}px ${route}` });
         byRule.set(v.id, entry);
       }
+      })()]);
+      if (verbose) console.log(`  checked ${viewport.width}px ${route}`);
     } catch (error) {
       errors += 1;
-      console.log(`  could not check ${route}: ${error.message.split('\n')[0]}`);
+      console.log(`  could not check ${viewport.width}px ${route}: ${error.message.split('\n')[0]}`);
+    } finally {
+      clearTimeout(timer);
     }
-    await page.close();
+    await Promise.race([page.close(), new Promise((r) => setTimeout(r, 5000))]).catch(() => {});
   }
   await context.close();
 }

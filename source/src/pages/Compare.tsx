@@ -6,64 +6,80 @@ import { CorrelatedMatchingChart, GrossCodeChart, GrossCodeTable, LatencyChart }
 import { MEGA_VERSION, MEGA_ZENODO_RECORDS } from '../lib/releases';
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 
+// The open-source columns describe each project as its own documentation does.
 const COMPARISON_ROWS = [
   {
-    feature: 'Exact Graphlike MWPM',
-    qector: 'SparseBlossom & Blossom: 98/98 LER parity vs PyMatching 2.4.0 (d\u00a0=\u00a03–99); 1.58× median speedup (1.08–8.94×); 1/6–1/3 multithread PSS',
-    pymatching: 'Fast C++ Sparse Blossom; faster DEM build (5.5–8.4× at d\u00a0≥\u00a059) and lower build peak RAM (4.1–4.4× at d\u00a0=\u00a021–51)',
-    ldpc: 'Not an MWPM decoder',
-    fusion: 'Fast Rust parallel MWPM (partitioned fusion)',
+    feature: 'Exact matching',
+    qector: 'Yes. Fails the same shots as PyMatching 2.4.0 at 98 of 98 points; median time per shot 1.08 to 8.94 times lower (median 1.58).',
+    pymatching: 'Yes, the reference implementation. Builds a decoder faster and with less memory.',
+    ldpc: 'No.',
+    fusion: 'Yes, with parallel fusion of partitions.',
   },
   {
-    feature: 'Correlated Matching',
-    qector: 'DemDecoder(enable_correlations=True): 5.2–15.4× lower LER vs plain; tied with PyMatching-corr d\u00a0≥\u00a05, beats d=3; 1.38× median throughput',
-    pymatching: 'Supported (PyMatching 2.4.0 correlated matching)',
-    ldpc: 'N/A',
-    fusion: 'Custom edge reweighting',
+    feature: 'Correlated matching',
+    qector: 'Yes, with enable_correlations=True. Tied with PyMatching’s correlated mode from d = 5.',
+    pymatching: 'Yes.',
+    ldpc: 'Not applicable.',
+    fusion: 'Through custom edge weights.',
   },
   {
-    feature: 'qLDPC / Hypergraphs (BP-OSD & BP-LSD)',
-    qector: 'BPOSDDecoder & BpLsdDecoder: 12/12 paired wins vs ldpc 2.4.1 on [[144,12,12]] Gross code (reproduced 12/12); tabulated φ(x) avoids binary64 tanh overflow',
-    pymatching: 'Requires graphlike decomposition (hyperedges split)',
-    ldpc: 'Reference C++/Python BP-OSD & BP-LSD (binary64 tanh(x/2) overflow above x ≈ 38.12 filed as ldpc#126)',
-    fusion: 'Graphlike matching only',
+    feature: 'qLDPC codes (BP-OSD, BP+LSD)',
+    qector: 'Yes. Fewer failures than ldpc 2.4.1 in 12 of 12 comparisons on the gross code.',
+    pymatching: 'No: an error that trips more than two checks must be split first.',
+    ldpc: 'Yes, the reference implementation. Its messages can saturate above x ≈ 38.12 (issue #126).',
+    fusion: 'No.',
   },
   {
-    feature: 'Residual Faithfulness Enforcement',
-    qector: 'Type-enforced in Rust (UnverifiedCorrection → Correction): 0/6.5M unfaithful, 37 typed refusals',
-    pymatching: 'Exact on graphlike graphs',
-    ldpc: 'OSD guarantees residual solve unless NaN/overflow occurs',
-    fusion: 'Exact on matching graphs',
+    feature: 'A check on every answer',
+    qector: 'One gate for all decoders; a typed error instead of an unfaithful correction. 0 unfaithful in 6.5 million shots.',
+    pymatching: 'Faithful by construction on matching graphs.',
+    ldpc: 'OSD solves the syndrome exactly when its inputs are finite.',
+    fusion: 'Faithful by construction on matching graphs.',
   },
   {
-    feature: 'GPU Acceleration',
-    qector: 'CUDA f64 BP-OSD (0/3.4M discordant vs CPU on Tesla T4), bit-identical CUDA UF, OpenCL (Linux full wheel)',
-    pymatching: 'CPU only',
-    ldpc: 'CPU only',
-    fusion: 'CPU / multi-threaded Rust',
+    feature: 'GPU',
+    qector: 'CUDA and OpenCL decoders in the Linux wheels; same corrections as the CPU on one Tesla T4.',
+    pymatching: 'CPU only.',
+    ldpc: 'CPU only.',
+    fusion: 'CPU, multi-threaded.',
   },
   {
-    feature: 'Soft Output, Streaming, Servers & C ABI',
-    qector: 'SoftOutputDecoder, Streaming/SlidingWindow/SpaceTime, 8 Sinter decoders, Qiskit, 13-tool MCP, gRPC, 32-symbol frozen C ABI',
-    pymatching: 'Sinter integration, complementary gap',
-    ldpc: 'Sinter via custom wrapper',
-    fusion: 'Rust/Python bindings, web visualizer',
+    feature: 'Soft output and streaming',
+    qector: 'Complementary gap, sliding-window and streaming decoders, a sinter plugin with 8 decoder names.',
+    pymatching: 'Complementary gap; sinter support.',
+    ldpc: 'sinter through a wrapper.',
+    fusion: 'A web visualiser; Rust and Python bindings.',
   },
   {
-    feature: 'Licence & Distribution',
-    qector: 'Proprietary closed-source wheels (LicenseRef-Qector-Proprietary); 35 core classes keyless; offline QM4 commercial tokens',
-    pymatching: 'Apache-2.0 (open source)',
-    ldpc: 'MIT (open source)',
-    fusion: 'MIT (open source)',
+    feature: 'Licence',
+    qector: 'Proprietary compiled wheels. 35 classes run with no key; the rest need a token.',
+    pymatching: 'Apache-2.0, open source.',
+    ldpc: 'MIT, open source.',
+    fusion: 'MIT, open source.',
   },
 ];
+
+const CHOOSE = {
+  open: [
+    'You need to read, change or redistribute the source code.',
+    'You rebuild large matching decoders often: PyMatching builds one 5.5 to 8.4 times faster at d ≥ 59.',
+    'Memory while building is your limit: QECTOR Mega peaks at 4.1 to 4.4 times PyMatching’s at d = 21 to 51.',
+    'Your results already match your needs and no decoder here adds what you are missing.',
+  ],
+  qector: [
+    'You decode many shots per decoder and want lower time per shot with the same failures.',
+    'You work on qLDPC codes at error rates where belief-propagation messages grow large.',
+    'You want one library for matching, BP-OSD, soft output, streaming and GPU, with one rule for every answer.',
+    'You need a commercial agreement, support from the author, or the C interface inside a product.',
+  ],
+};
 
 export default function Compare() {
   return (
     <>
       <SEO
-        title={`Compare QECTOR Mega v${MEGA_VERSION} vs PyMatching, ldpc & fusion-blossom`}
-        description="Honest feature and r6 measured comparison of QECTOR Mega v5.0.0 against PyMatching 2.4.0, ldpc 2.4.1, and fusion-blossom, including both verified speedups/accuracy wins and documented limitations."
+        title={`QECTOR Mega v${MEGA_VERSION} compared with PyMatching, ldpc and fusion-blossom`}
+        description="QECTOR Mega v5.0.0 next to PyMatching 2.4.0, ldpc 2.4.1 and fusion-blossom: results on identical shots, where each library is the better choice, and the limits of the comparison."
       />
 
       <PageHero
@@ -136,8 +152,8 @@ export default function Compare() {
         </div>
       </section>
 
-      <section className="section-feature section-padding pb-20" aria-labelledby="compare-table">
-        <div className="max-w-6xl mx-auto space-y-8">
+      <section className="section-feature section-padding" aria-labelledby="compare-table">
+        <div className="max-w-6xl mx-auto">
           <SectionHeader
             id="compare-table"
             index="03"
@@ -145,52 +161,68 @@ export default function Compare() {
             heading="What each library covers."
             description="A summary across four libraries. The open-source columns describe each project as its own documentation does."
           />
-          <div className="card-surface overflow-x-auto" tabIndex={0} role="region" aria-label="Decoder comparison matrix">
-            <table className="w-full text-xs text-left">
+          <div className="data-table data-table--wide data-table--stack" tabIndex={0} role="region" aria-label="Comparison of four decoding libraries">
+            <table>
               <thead>
-                <tr className="border-b border-slate-800 font-mono uppercase tracking-wider text-cyan-300">
-                  <th className="py-3 pr-4">Dimension</th>
-                  <th className="py-3 pr-4 text-cyan-200">QECTOR Mega v{MEGA_VERSION}</th>
-                  <th className="py-3 pr-4">PyMatching 2.4.0</th>
-                  <th className="py-3 pr-4">ldpc 2.4.1</th>
-                  <th className="py-3">fusion-blossom</th>
+                <tr>
+                  <th scope="col">Feature</th>
+                  <th scope="col">QECTOR Mega v{MEGA_VERSION}</th>
+                  <th scope="col">PyMatching 2.4.0</th>
+                  <th scope="col">ldpc 2.4.1</th>
+                  <th scope="col">fusion-blossom</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70 text-slate-300">
+              <tbody>
                 {COMPARISON_ROWS.map((row) => (
-                  <tr key={row.feature} className="align-top">
-                    <td className="py-3.5 pr-4 font-semibold text-slate-100">{row.feature}</td>
-                    <td className="py-3.5 pr-4 text-slate-100 leading-relaxed">{row.qector}</td>
-                    <td className="py-3.5 pr-4 leading-relaxed">{row.pymatching}</td>
-                    <td className="py-3.5 pr-4 leading-relaxed">{row.ldpc}</td>
-                    <td className="py-3.5 leading-relaxed">{row.fusion}</td>
+                  <tr key={row.feature}>
+                    <th scope="row">{row.feature}</th>
+                    <td data-label={`QECTOR Mega v${MEGA_VERSION}`}>{row.qector}</td>
+                    <td data-label="PyMatching 2.4.0">{row.pymatching}</td>
+                    <td data-label="ldpc 2.4.1">{row.ldpc}</td>
+                    <td data-label="fusion-blossom">{row.fusion}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
 
-          <div className="card-surface border-gold-400/25 flex items-start gap-3 text-sm text-slate-300">
-            <AlertTriangle size={18} className="text-gold-300 shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="space-y-2">
-              <div className="font-bold text-slate-100">When to Choose an Open-Source Alternative</div>
-              <p className="leading-relaxed">
-                Choose <strong className="text-slate-100">PyMatching 2.4.0</strong> if you need Apache-2.0 source code,
-                rapid repeated DEM construction at very large distances (<code className="text-cyan-200">d &gt;= 59</code>,
-                where QECTOR Mega’s DEM build is 5.5–8.4× slower), or lowest build-time peak memory. Choose{' '}
-                <strong className="text-slate-100">QECTOR Mega v{MEGA_VERSION}</strong> when you want one verified Rust
-                engine combining 1.58× median MWPM decode latency, 1/6–1/3 multithreaded RSS, overflow-free qLDPC
-                BP-OSD/LSD, Tesla T4 f64 GPU parity, streaming, and commercial support/C ABI OEM licensing.
-              </p>
-              <div className="flex flex-wrap gap-4 pt-1 text-xs">
-                <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="link-accent inline-flex items-center gap-1">
-                  Full r6 benchmark tables (DOI {MEGA_ZENODO_RECORDS[1].doi}) <ExternalLink size={12} aria-hidden="true" />
-                </a>
-                <Link to="/pricing" className="link-accent">
-                  Request evaluation / commercial licensing →
-                </Link>
-              </div>
+      <section className="section-feature section-padding pb-20 border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="compare-choose">
+        <div className="max-w-6xl mx-auto">
+          <SectionHeader
+            id="compare-choose"
+            index="04"
+            eyebrow="Which to choose"
+            heading="When an open-source decoder is the better choice."
+            description="PyMatching, ldpc and fusion-blossom are good software. These are the cases where each side fits."
+          />
+          <div className="tiers">
+            <div className="tier">
+              <span className="badge-legacy">Choose an open-source decoder when</span>
+              <ul className="limits-list">
+                {CHOOSE.open.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
+            <div className="tier tier--free">
+              <span className="badge-v5">Choose QECTOR Mega when</span>
+              <ul className="limits-list limits-list--yes">
+                {CHOOSE.qector.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href={MEGA_ZENODO_RECORDS[1].url} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
+              Every table of the test results
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+            <Link to="/pricing" className="btn-outline text-sm">
+              How licensing works
+            </Link>
           </div>
         </div>
       </section>

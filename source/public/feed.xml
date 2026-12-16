@@ -32,35 +32,35 @@
   </entry>
 
   <entry>
-    <title>QECTOR Mega v5.0.0: Type-Enforced Faithfulness Across 6.5M Shots</title>
+    <title>How QECTOR Mega makes an unfaithful answer impossible to return</title>
     <id>https://qector.store/blog/21QectorMegaV5Architecture/</id>
     <link href="https://qector.store/blog/21QectorMegaV5Architecture/" rel="alternate" type="text/html" />
     <updated>2026-12-15T00:00:00Z</updated>
-    <summary type="text">How QECTOR Mega v5.0.0 enforces H·c = s (mod 2) in Rust’s type system, ships 7 cross-platform wheels, and scopes its r6 verification.</summary>
+    <summary type="text">The one rule every decoder in version 5 obeys, how the Rust type system enforces it, and what 6.5 million test shots showed.</summary>
   </entry>
 
   <entry>
-    <title>Why Tabulated φ(x) Beats tanh(x/2) on the [[144,12,12]] Gross Code</title>
+    <title>Why belief propagation breaks at 38.12, and how to avoid it</title>
     <id>https://qector.store/blog/22QldpcGrossCodeOverflow/</id>
     <link href="https://qector.store/blog/22QldpcGrossCodeOverflow/" rel="alternate" type="text/html" />
     <updated>2026-12-15T00:00:00Z</updated>
-    <summary type="text">Mathematical proof of binary64 tanh(x/2) overflow above x ≈ 38.12 (ldpc#126) and 12/12 paired Gross-code wins in QECTOR Mega v5.0.0.</summary>
+    <summary type="text">A rounding effect in tanh makes a textbook formula lose all information on the gross code. The cause, the fix, and what it changed in 12 comparisons.</summary>
   </entry>
 
   <entry>
-    <title>Eliminating 4,743 GPU Discordances: f64 CUDA BP-OSD Parity on Tesla T4</title>
+    <title>The GPU gave different answers on 4,743 shots: the cause and the fix</title>
     <id>https://qector.store/blog/23CudaF64GpuParity/</id>
     <link href="https://qector.store/blog/23CudaF64GpuParity/" rel="alternate" type="text/html" />
     <updated>2026-12-15T00:00:00Z</updated>
-    <summary type="text">How the r6 f64 CUDA rewrite with uploaded CPU φ tables and disabled FMA reached 0/3.4M discordant shots vs CPU f64.</summary>
+    <summary type="text">Why two correct programs can disagree in the last digit, how the GPU kernel was made identical to the CPU decoder, and what that costs in speed.</summary>
   </entry>
 
   <entry>
-    <title>Sparse Blossom Parity (d=3..99), Correlated Matching &amp; Soft Output</title>
+    <title>Matching in version 5: the same answers as PyMatching, and three additions</title>
     <id>https://qector.store/blog/24SparseBlossomSoftOutput/</id>
     <link href="https://qector.store/blog/24SparseBlossomSoftOutput/" rel="alternate" type="text/html" />
     <updated>2026-12-15T00:00:00Z</updated>
-    <summary type="text">98/98 PyMatching 2.4.0 LER parity, 1.58× median speedup, 5.2–15.4× correlated matching gain, and SoftOutputDecoder calibration limits.</summary>
+    <summary type="text">Where sparse blossom equals PyMatching and where it is slower, what correlated matching, soft output and streaming add, and an experiment to run.</summary>
   </entry>
 
   <entry>

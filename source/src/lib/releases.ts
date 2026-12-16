@@ -63,8 +63,8 @@ export const MEGA_ZENODO_RECORDS: ZenodoRecord[] = [
   {
     doi: '10.5281/zenodo.25178874',
     url: 'https://doi.org/10.5281/zenodo.25178874',
-    title: 'Technical White Paper',
-    scope: 'Architecture, type-enforced faithfulness contract, measured results, and scope boundaries (29 pp.)',
+    title: 'White paper',
+    scope: 'What the engine guarantees and why: the faithfulness rule, the proofs, the measured results and their limits. 29 pages.',
     date: '2026-12-14',
     access: 'open',
     pages: '29 pages',
@@ -72,8 +72,8 @@ export const MEGA_ZENODO_RECORDS: ZenodoRecord[] = [
   {
     doi: '10.5281/zenodo.25176184',
     url: 'https://doi.org/10.5281/zenodo.25176184',
-    title: 'Release Test Results (revision 3)',
-    scope: '78-page r6 verification report: 6.5M shots, 98 matching points, qLDPC Gross code, Tesla T4 f64 GPU parity',
+    title: 'Release test results (revision 3)',
+    scope: 'Every measurement of the release: 6.5 million shots, the 98 matching points, the gross code, and the GPU against the CPU. 78 pages.',
     date: '2026-12-13',
     access: 'open',
     pages: '78 pages',
@@ -81,8 +81,8 @@ export const MEGA_ZENODO_RECORDS: ZenodoRecord[] = [
   {
     doi: '10.5281/zenodo.25175013',
     url: 'https://doi.org/10.5281/zenodo.25175013',
-    title: 'User Manual',
-    scope: 'Complete API reference (65 classes, 83 functions), typed errors, Sinter/Qiskit adapters, offline QM4 licensing (52 pp.)',
+    title: 'User manual',
+    scope: 'How to use the library: the 65 classes and 83 functions, the typed errors, the sinter and Qiskit adapters, and licence keys. 52 pages.',
     date: '2026-12-13',
     access: 'open',
     pages: '52 pages',
@@ -90,8 +90,8 @@ export const MEGA_ZENODO_RECORDS: ZenodoRecord[] = [
   {
     doi: '10.5281/zenodo.25180612',
     url: 'https://doi.org/10.5281/zenodo.25180612',
-    title: 'Signed Linux Provenance & SBOM',
-    scope: 'Signed manifests, CycloneDX SBOMs and raw results for the five Linux r6 wheels only.',
+    title: 'Signed provenance for the Linux wheels',
+    scope: 'Signed build records, bills of materials and raw results for the five Linux wheels.',
     date: '2026-12-15',
     access: 'open',
   },
@@ -99,7 +99,7 @@ export const MEGA_ZENODO_RECORDS: ZenodoRecord[] = [
     doi: '10.5281/zenodo.25227313',
     url: 'https://doi.org/10.5281/zenodo.25227313',
     title: 'Python wheels for Linux, Windows and macOS',
-    scope: 'All seven release wheels and SHA256SUMS. The two portable CPU builds postdate the Linux signature.',
+    scope: 'All seven release wheels with their SHA-256 digests. The Windows and macOS builds were made after the Linux signature.',
     date: '2026-12-15',
     access: 'open',
   },
@@ -181,28 +181,28 @@ export const MEGA_WHEELS: WheelArtifact[] = [
 // Measured verification highlights from r6 (e409dda) · Release Test Results v3 (DOI 10.5281/zenodo.25176184)
 export const MEGA_EVIDENCE_METRICS = [
   {
-    label: 'Residual Faithfulness',
+    label: 'Answers that failed their check',
     value: '0 / 6.5M',
-    sublabel: 'Unfaithful corrections across 658 decoder-matrix rows',
-    detail: 'The tests counted 37 typed refusals as failures.',
+    sublabel: 'Unfaithful corrections in 6.5 million decoded shots',
+    detail: 'Across 658 combinations of decoder and workload. 37 decodes ended in a typed refusal instead.',
   },
   {
-    label: 'Sparse Blossom vs PyMatching',
+    label: 'Against PyMatching 2.4.0',
     value: '1.58×',
-    sublabel: 'Median single-shot speedup over PyMatching 2.4.0',
-    detail: 'Both decoders failed on the same shots at 98 test points, from distance 3 to 99.',
+    sublabel: 'Lower median time per shot, same failing shots',
+    detail: 'Both decoders failed the same shots at 98 test points, from distance 3 to 99.',
   },
   {
-    label: 'qLDPC Gross Code [[144,12,12]]',
+    label: 'Against ldpc 2.4.1',
     value: '12 / 12',
-    sublabel: 'Paired wins vs ldpc 2.4.1 (z = -3.30 to -8.00)',
-    detail: 'A second run with fresh samples repeated all 12 wins.',
+    sublabel: 'Comparisons won on the [[144, 12, 12]] gross code',
+    detail: 'Same shots for both libraries. A second run with fresh samples repeated all 12.',
   },
   {
-    label: 'Tesla T4 · f64 parity',
+    label: 'GPU against CPU',
     value: '0 / 3.4M',
-    sublabel: 'Discordant shots vs CPU f64 BP-OSD (r6)',
-    detail: 'All 14 GPU checks passed on the Tesla T4. Other GPU models were outside the test scope.',
+    sublabel: 'Shots where the two returned different corrections',
+    detail: 'Measured on one Tesla T4. Other GPU models were not tested.',
   },
 ] as const;
 

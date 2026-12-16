@@ -23,13 +23,13 @@ Linux requires CPython 3.9 to 3.13. Windows x64 and macOS arm64 require CPython 
 
 ## Twelve Offline Capabilities (Ed25519 QM4 Tokens)
 
-- `core` (no key, 35 classes): `SparseBlossomDecoder`, `BlossomDecoder`, `UnionFindDecoder`, `FastUnionFindDecoder`, `BatchDecoder`, `CPUBatchDecoder`, `DemDecoder`, `CssMatchingDecoder`, `SoftOutputDecoder`, `BPOSDDecoder` & `BpLsdDecoder` (orders 0–4), `LookupTableDecoder`, `HybridCascadeDecoder`, `TwoStageDecoder`, `AmbiguityClusterDecoder`, `ErasureBpOsdDecoder`, code generators, Sinter (`qector_mega.sinter_plugin.qector_decoders()`), Qiskit (`qector_mega.qiskit_adapter.decode_syndrome_register`).
+- `core` (no key, 35 classes): `SparseBlossomDecoder`, `BlossomDecoder`, `UnionFindDecoder`, `FastUnionFindDecoder`, `BatchDecoder`, `CPUBatchDecoder`, `DemDecoder`, `CssMatchingDecoder`, `SoftOutputDecoder`, `BPOSDDecoder` & `BpLsdDecoder` (orders 0–4), `LookupTableDecoder`, `HybridCascadeDecoder`, `TwoStageDecoder`, `AmbiguityClusterDecoder`, `ErasureBpOsd`, code generators, Sinter (`qector_mega.sinter_plugin.qector_decoders()`), Qiskit (`qector_mega.qiskit_adapter.decode_syndrome_register`).
 - `qldpc_advanced`: orders 5–8, `RelayBpDecoder`, `TensorNetworkDecoder`, `BeamSearchDecoder`, `UltraBeamDecoder`.
 - `accuracy_plus`: `DemBeliefMatchingDecoder`.
 - `streaming_realtime`: `StreamingDecoder`, `SlidingWindowDecoder`, `SpaceTimeDecoder`, `MultiBlockTick`.
 - `gpu`: `CUDABatchDecoder`, `CUDABpOsdDecoder`, `DenseCudaPredecoder`, `OpenCLBatchDecoder` (Linux full wheel).
 - `vendor_ionq`: `IonQSuperionDecoder`, `IonQBeamDecoder`, `AutoDecoder`.
-- `vendor_pasqal`: `PasqalDecoder`, `ErasureBeamSearchDecoder`, `RydbergDemBuilder`, `RydbergDem`, `NeutralAtomNoiseModel`, `ZonedSchedule`, `ErrorBudget`.
+- `vendor_pasqal`: `PasqalDecoder`, `ErasureBeamSearch`, `RydbergDemBuilder`, `RydbergDem`, `NeutralAtomNoiseModel`, `ZonedSchedule`, `ErrorBudget`.
 - `ml`: `NeuralPredecoder`, `GNNPredecoder`, `HybridDecoder`, `RLDecoder` (experimental, no pretrained weights).
 - `servers`: `run_mcp_server()` (13 tools), `start_grpc_server` / `run_grpc_server`.
 - `fpga`: `FpgaHost`.

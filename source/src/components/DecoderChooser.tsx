@@ -46,7 +46,7 @@ predictions = dec.decode_batch_to_observables(detectors)`,
       guarantee: 'Exact matching in each pass.',
       measured:
         'Correlated matching fails 5.2 to 15.4 times fewer shots than plain matching at p = 0.5 %, d = 15 to 21, and is tied with PyMatching’s correlated mode from d = 5.',
-      licence: 'Free core, no key',
+      licence: 'Core, no key',
     },
     fr: {
       question: 'Un modèle d’erreurs de détecteurs Stim',
@@ -55,7 +55,7 @@ predictions = dec.decode_batch_to_observables(detectors)`,
       guarantee: 'Appariement exact à chaque passe.',
       measured:
         'L’appariement corrélé échoue 5,2 à 15,4 fois moins souvent que l’appariement simple à p = 0,5 %, d = 15 à 21, et fait jeu égal avec le mode corrélé de PyMatching à partir de d = 5.',
-      licence: 'Cœur gratuit, sans clé',
+      licence: 'Cœur, sans clé',
     },
   },
   {
@@ -72,7 +72,7 @@ correction = dec.decode(syndrome)  # uint8 array in, array out`,
       guarantee: 'Minimum weight, proved.',
       measured:
         'Fails exactly the shots PyMatching 2.4.0 fails at 98 circuit-noise points, d = 3 to 99. Median latency is 1.08 to 8.94 times lower (median 1.58).',
-      licence: 'Free core, no key',
+      licence: 'Core, no key',
     },
     fr: {
       question: 'Une matrice où chaque bit touche au plus deux contrôles',
@@ -81,7 +81,7 @@ correction = dec.decode(syndrome)  # uint8 array in, array out`,
       guarantee: 'Poids minimal, démontré.',
       measured:
         'Échoue exactement sur les mêmes tirs que PyMatching 2.4.0 en 98 points de bruit de circuit, d = 3 à 99. La latence médiane est 1,08 à 8,94 fois plus basse (médiane 1,58).',
-      licence: 'Cœur gratuit, sans clé',
+      licence: 'Cœur, sans clé',
     },
   },
   {
@@ -101,7 +101,7 @@ correction = dec.decode(syndrome)`,
       guarantee: 'Complete: always answers a reachable syndrome, proved.',
       measured:
         'Fails fewer shots than ldpc 2.4.1 in 12 of 12 paired comparisons on the [[144, 12, 12]] gross code, on the same shots with the same settings.',
-      licence: 'Free core up to order 4; orders 5 to 8 need a token',
+      licence: 'Core up to order 4; orders 5 to 8 need a token',
     },
     fr: {
       question: 'Tout le reste : codes qLDPC, hyperarêtes',
@@ -110,7 +110,7 @@ correction = dec.decode(syndrome)`,
       guarantee: 'Complet : répond toujours à un syndrome atteignable, démontré.',
       measured:
         'Échoue moins souvent que ldpc 2.4.1 dans 12 comparaisons appariées sur 12 sur le code « gross » [[144, 12, 12]], sur les mêmes tirs et avec les mêmes réglages.',
-      licence: 'Cœur gratuit jusqu’à l’ordre 4 ; ordres 5 à 8 avec jeton',
+      licence: 'Cœur jusqu’à l’ordre 4 ; ordres 5 à 8 avec jeton',
     },
   },
   {

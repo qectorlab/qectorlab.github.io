@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { SEO } from '../lib/seo';
 import { blogPosts } from '../lib/blogData';
 import { EmbeddedPostContext } from '../lib/embeddedPost';
-import { MEGA_LINKS, MEGA_VERSION } from '../lib/releases';
+import { MEGA_VERSION } from '../lib/releases';
 import ArticleAids from '../components/ArticleAids';
 import { ArrowLeft, ArrowRight, Calendar, Clock, Info } from 'lucide-react';
 
@@ -56,9 +56,10 @@ export default function BlogPost() {
     return (
       <section className="py-24 section-padding text-center">
         <SEO title="Article Not Found · QECTOR Blog" description="Requested article not found." noindex />
-        <h1 className="text-3xl font-bold text-slate-100 mb-4">Article Not Found</h1>
+        <h1 className="text-3xl font-bold text-slate-100 mb-4">Article not found</h1>
+        <p className="text-slate-300 mb-6">No field note has this address. The index lists all {blogPosts.length}.</p>
         <Link to="/blog" className="btn-cyan text-sm">
-          Back to Blog
+          Back to the field notes
         </Link>
       </section>
     );
@@ -78,41 +79,47 @@ export default function BlogPost() {
       <section className="pt-12 pb-24 section-padding">
         <div className="mx-auto max-w-3xl xl:max-w-none xl:grid xl:grid-cols-[minmax(0,48rem)_15rem] xl:justify-center xl:gap-14">
           <div className="min-w-0">
-            <Link to="/blog" className="link-accent inline-flex items-center gap-2 text-xs font-mono mb-6">
-              <ArrowLeft size={14} aria-hidden="true" />
-              All QEC Field Notes
-            </Link>
-
-            <div className="flex flex-wrap items-center gap-3 mb-4">
-              <span className={post.release === 'v5.0.0' ? 'badge-v5' : 'badge-legacy'}>{post.category}</span>
-              <span className="text-xs font-mono text-slate-400 inline-flex items-center gap-1">
-                <Calendar size={12} aria-hidden="true" />
-                {post.date}
-              </span>
-              <span className="text-xs font-mono text-slate-400 inline-flex items-center gap-1">
-                <Clock size={12} aria-hidden="true" />
-                {post.readTime}
-              </span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-50 mb-4 leading-tight">
-              {post.title}
-            </h1>
-            <p className="text-lg text-slate-300 leading-relaxed mb-6">{post.description}</p>
+            <header className="post-head">
+              <Link to="/blog" className="post-head__back">
+                <ArrowLeft size={14} aria-hidden="true" />
+                All field notes
+              </Link>
+              <div className="post-head__meta">
+                <span className={post.release === 'v5.0.0' ? 'badge-v5' : 'badge-legacy'}>{post.category}</span>
+                <span>
+                  <Calendar size={12} aria-hidden="true" />
+                  {post.date}
+                </span>
+                <span>
+                  <Clock size={12} aria-hidden="true" />
+                  {post.readTime}
+                </span>
+                {position >= 0 && (
+                  <span>
+                    Note {position + 1} of {readingOrder.length}
+                  </span>
+                )}
+              </div>
+              <h1>{post.title}</h1>
+              <p className="post-head__lead">{post.description}</p>
+            </header>
 
             {post.release === 'v3' && (
-              <div className="mb-8 p-4 rounded-xl bg-gold-400/5 border border-gold-400/25 flex items-start gap-3 text-sm text-slate-200">
-                <Info size={16} className="text-gold-300 shrink-0 mt-0.5" aria-hidden="true" />
-                <p className="leading-relaxed">
-                  <strong className="text-gold-200">From the v3 archive.</strong> This note was written in August 2026
-                  alongside the v3 manual (DOI 10.5281/zenodo.21941046), and its code targets{' '}
-                  <code className="text-slate-100">qector-decoder-v3</code>. The mathematics remain valid; the current
-                  release is{' '}
-                  <Link to="/decoder" className="link-accent font-semibold">
-                    QECTOR Mega v{MEGA_VERSION}
+              <div className="note mb-8">
+                <Info size={18} aria-hidden="true" />
+                <p>
+                  <strong>From the v3 archive.</strong> Written in August 2026 with the manual of QECTOR Decoder v3
+                  (DOI 10.5281/zenodo.21941046). Its code runs on <code>qector-decoder-v3</code>, and the class names
+                  are those of that package. The mathematics still applies. For the current release, QECTOR Mega v
+                  {MEGA_VERSION}, see{' '}
+                  <Link to="/how-it-works" className="link-accent">
+                    how it works
                   </Link>{' '}
-                  (<code className="text-cyan-200">pip install qector-mega=={MEGA_VERSION}</code>), licensed directly
-                  via <a href={MEGA_LINKS.licensingMailto} className="link-accent">admin@qector.store</a>.
+                  and{' '}
+                  <Link to="/getting-started" className="link-accent">
+                    the tutorial
+                  </Link>
+                  .
                 </p>
               </div>
             )}
@@ -166,7 +173,7 @@ export default function BlogPost() {
 
             {related.length > 0 && (
               <aside className="mt-10 pt-8 border-t border-slate-800">
-                <h2 className="text-xl font-semibold mb-4">Further reading</h2>
+                <h2 className="sub-head">Further reading</h2>
                 <ul className="space-y-3">
                   {related.map((item) => (
                     <li key={item.id}>

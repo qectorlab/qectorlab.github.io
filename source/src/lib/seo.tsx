@@ -22,8 +22,8 @@ interface SEOProps {
 const OG_LOCALE: Record<string, string> = { en: 'en_US', fr: 'fr_FR' };
 
 export function SEO({
-  title = 'QECTOR Mega v5.0.0 · Verified Quantum Error Correction for Python',
-  description = 'QECTOR Mega v5.0.0 · Rust-core Python quantum error correction engine with type-enforced residual faithfulness (0 unfaithful in 6.5M shots), 65 classes, GPU f64 parity, and offline QM4 licensing.',
+  title = 'QECTOR Mega v5.0.0 · Quantum error correction decoders for Python',
+  description = 'A Rust decoding engine for quantum error correction, used from Python. A correction is returned only if it reproduces the syndrome: 0 unfaithful in 6.5 million test shots.',
   ogImage,
   noindex = false,
   lang = 'en',
