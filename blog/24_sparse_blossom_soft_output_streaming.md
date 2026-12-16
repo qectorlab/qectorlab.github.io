@@ -1,43 +1,69 @@
-# Sparse Blossom Parity ($d=3..99$), Correlated Matching, and Soft-Output Post-Selection
+# Matching in version 5: the same answers as PyMatching, and three additions
 
 Author: Guillaume Lessard / qector.store  
 Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
 Date: December 2026  
-DOIs: [White Paper `10.5281/zenodo.25178874`](https://doi.org/10.5281/zenodo.25178874) · [78-Page Test Results `10.5281/zenodo.25176184`](https://doi.org/10.5281/zenodo.25176184)  
-Tags: Sparse Blossom, PyMatching, correlated matching, soft output, streaming QEC
+Sources: [White paper `10.5281/zenodo.25178874`](https://doi.org/10.5281/zenodo.25178874) · [Release test results `10.5281/zenodo.25176184`](https://doi.org/10.5281/zenodo.25176184)
 
-## Abstract
+For surface codes, minimum-weight matching is the standard decoder, and PyMatching 2.4.0 is the implementation everyone compares against. An exact matcher cannot be more accurate than another exact matcher: both find a minimum-weight solution. So the questions for a new one are narrower. Does it give the same answers? Is it faster or slower, and where? What does it add?
 
-For graphlike surface codes under circuit-level noise, `PyMatching 2.4.0` is the community gold standard. In **QECTOR Mega v5.0.0**, `SparseBlossomDecoder`, `DemDecoder` (with correlated matching), `SoftOutputDecoder`, and `StreamingDecoder` were tested head-to-head against PyMatching 2.4.0 across distances $d=3$ through $d=99$ (up to 970,200 detectors). Here are the exact r6 results, both where QECTOR Mega leads and where PyMatching remains faster.
+This article goes through the release tests for `SparseBlossomDecoder` and the three additions built on it.
 
-## 1. Exact Matching Parity & Latency (`d=3..99`)
+## 1. The same failing shots
 
-Across all **98 circuit-noise points** ($d=3..99$, up to 970,200 detectors):
+The benchmark covers 98 points of the rotated surface code under circuit-level noise, from distance 3 to distance 99. The largest has 970,200 detectors.
 
-- **Shot-for-shot LER parity:** 98/98 points match PyMatching 2.4.0. Eleven discordant shots observed in follow-up sweeps were all verified to have complementary gap `0` (exact equal-weight matching ties).
-- **Single-shot median latency:** `1.08–8.94×` lower than PyMatching (median **1.58×**); p99.9 latency **1.15–2.43×** faster.
-- **Batch & multithreaded scaling:** 1-thread batch throughput `0.88–1.84×` (median `1.31×`); 8-thread scaling `3.4–4.6×` (`0.99–1.53×` vs 8 PyMatching processes) using **1/6 to 1/3 the PSS memory**.
-- **Documented tradeoff:** DEM graph build time is `5.5–8.4×` slower at $d \ge 59$ and build peak memory is `4.1–4.4×` higher at $d=21..51$. Amortize decoder construction across shot batches.
+At all 98 points, sparse blossom fails exactly the shots PyMatching fails.
 
-## 2. Correlated Matching
+In other sweeps the two can differ on a single shot. Eleven such shots were examined: each had a complementary gap of 0, which means two corrections of exactly equal weight existed and the two libraries picked different ones. Neither choice is more correct.
 
-Enabling `enable_correlations=True` on `DemDecoder.from_dem_str(...)` cuts logical failures by **5.2× to 15.4×** relative to plain matching at $p=0.5\%$, $d=15..21$. Compared against PyMatching-correlated, QECTOR Mega ties statistically for $d \ge 5$ ($|z| \le 1.41$), beats it at $d=3$, and achieves `0.75–1.90×` throughput (median **1.38×**).
+## 2. Faster per shot, slower to build
 
-## 3. Complementary-Gap Soft Output (and Its Calibration Limit)
+- **Per-shot latency.** The median latency is 1.08 to 8.94 times lower than PyMatching's, with a median ratio of 1.58. At the 99.9th percentile it is 1.15 to 2.43 times lower.
+- **Batches on one thread.** Throughput ranges from 0.88 to 1.84 times PyMatching's, with a median of 1.31. Below 1 means PyMatching was faster at that point.
+- **Eight threads.** Throughput scales 3.4 to 4.6 times, which is 0.99 to 1.53 times that of eight PyMatching processes, using one sixth to one third of their memory.
 
-`SoftOutputDecoder` computes the complementary gap alongside each MWPM prediction. At $d=11$, $p=0.3\%$, discarding the least-confident **1%** of shots reduces LER from $2.5 \times 10^{-4}$ to $5 \times 10^{-6}$ (a 50× drop).
+Where PyMatching is better:
 
-**Calibration caveat:** Above ~3 nats, raw complementary-gap probability formulas overstate confidence (`1.4–7.6×` higher observed error rate than predicted between 4 and 14 nats). Treat the gap as an effective ranking score for post-selection, or fit an empirical calibration curve on your circuit.
+- **Building the decoder.** At distance 59 and above, construction takes 5.5 to 8.4 times as long as in PyMatching.
+- **Memory while building.** Peak memory is 4.1 to 4.4 times PyMatching's at distances 21 to 51.
 
-## 4. Windowed Streaming vs Full 3D Matching
+The practical rule: build the decoder once per error model and reuse it. Never build it inside the loop over shots.
 
-`StreamingDecoder` stays within `-6` to `+13` logical failures per 10,000 shots of full space-time PyMatching (15/16 tested rows $|z| < 2$; 16th row $z = 2.2$).
+## 3. First addition: correlated matching
 
-`StreamingDecoder` belongs to the gated `streaming_realtime` capability, so it needs a licence token.
+A depolarizing error can flip an X-type and a Z-type check at once. Plain matching decodes the two kinds separately and ignores that link. Correlated matching uses the result of the first pass to adjust the weights of the second.
 
-## 5. Try the Soft Output Yourself
+Turn it on with `enable_correlations=True` in `DemDecoder.from_dem_str`. At a physical error rate of 0.5 % and 100,000 shots:
 
-`SoftOutputDecoder` is in the Community core. This example decodes 20,000 shots of a distance-5 memory, then discards the 1% of shots with the smallest complementary gap:
+| Distance | Failures, plain matching | Failures, correlated | Ratio |
+|---|---|---|---|
+| 15 | 308 | 59 | 5.2 |
+| 17 | 223 | 30 | 7.4 |
+| 19 | 158 | 15 | 10.5 |
+| 21 | 108 | 7 | 15.4 |
+
+Against PyMatching's own correlated mode, the two are statistically tied from distance 5 up, with throughput 0.75 to 1.90 times PyMatching's (median 1.38).
+
+## 4. Second addition: a confidence score
+
+`SoftOutputDecoder` returns, with each prediction, the *complementary gap*: how much heavier the best correction of the opposite logical class is. A small gap means the decoder could barely tell the two classes apart.
+
+That makes post-selection possible: discard the shots with the smallest gaps and keep the confident ones. At distance 11 and an error rate of 0.3 %, discarding the least confident 1 % of shots lowers the logical error rate of the rest from $2.5 \times 10^{-4}$ to $5 \times 10^{-6}$.
+
+One caution. The gap ranks shots well, but it is not a calibrated probability. Turning it into a probability with $1 / (1 + e^{\text{gap}})$ overstates confidence above about 3 nats: between 4 and 14 nats, the observed failure rate was 1.4 to 7.6 times the predicted one. Use the gap to rank and to set a threshold.
+
+## 5. Third addition: decoding rounds as they arrive
+
+A real experiment produces syndrome rounds continuously. `StreamingDecoder` decodes a sliding window of rounds, commits the early part of the correction and carries the rest forward, instead of waiting for the whole history.
+
+Compared with matching on the full history, windowed decoding differed by −6 to +13 logical failures per 10,000 shots on toric codes under phenomenological noise. In 15 of the 16 tested rows the difference was within two standard errors; in the sixteenth, $z = 2.2$.
+
+Nothing is proved about the windowed decoder beyond faithfulness. It needs the `streaming_realtime` licence capability.
+
+## 6. Try the confidence score yourself
+
+`SoftOutputDecoder` needs no licence key. This example decodes 20,000 shots of a distance-5 memory experiment, then discards the 1 % with the smallest gap:
 
 ```python
 import numpy as np
@@ -74,8 +100,11 @@ all shots:        85 / 20000
 after discarding: 35 / 19799
 ```
 
-Here 201 discarded shots contained 50 of the 85 logical failures. This small circuit is far from the $d = 11$, $p = 0.3\%$ point of the release report, so the size of the effect differs, but the ranking behaves the same way: failures concentrate in the low-gap tail. For sweeps over many circuits, pass `custom_decoders=qector_decoders()` from `qector_mega.sinter_plugin` to Sinter, as in step 5 of the [tutorial](/getting-started/).
+The 201 discarded shots contained 50 of the 85 logical failures. This small circuit is far from the distance-11 point quoted above, so the size of the effect differs, but the behaviour is the same: failures concentrate among the low-gap shots.
 
-## Reference
+To run sweeps over many circuits, pass `custom_decoders=qector_decoders()` from `qector_mega.sinter_plugin` to sinter, as in step 5 of the [tutorial](/getting-started/).
 
-Complete tables and confidence intervals are published in the [78-Page Release Test Results Report (`doi:10.5281/zenodo.25176184`)](https://doi.org/10.5281/zenodo.25176184).
+## References
+
+- Complete tables and confidence intervals: [release test results, doi:10.5281/zenodo.25176184](https://doi.org/10.5281/zenodo.25176184)
+- What is proved about each decoder: [white paper, doi:10.5281/zenodo.25178874](https://doi.org/10.5281/zenodo.25178874)

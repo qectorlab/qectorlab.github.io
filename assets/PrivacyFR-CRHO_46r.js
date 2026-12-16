@@ -1,0 +1,1 @@
+import{j as r}from"./vendor-react-BiHfrq0e.js";import{L as o}from"./LegalPage-BJPFljau.js";import{a as t}from"./privacy-AhsA1a3_.js";import"./index-Cz85agvN.js";import"./vendor-ui-dWeWlDMI.js";import"./PageHero-Cev8t73B.js";function f(){return r.jsx(o,{doc:t})}export{f as default};

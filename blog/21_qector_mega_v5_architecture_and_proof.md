@@ -1,39 +1,40 @@
-# QECTOR Mega v5.0.0: Type-Enforced Residual Faithfulness Across 6.5 Million Shots
+# How QECTOR Mega makes an unfaithful answer impossible to return
 
 Author: Guillaume Lessard / qector.store  
 Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
 Date: December 2026  
-DOIs: [White Paper `10.5281/zenodo.25178874`](https://doi.org/10.5281/zenodo.25178874) · [78-Page Test Results `10.5281/zenodo.25176184`](https://doi.org/10.5281/zenodo.25176184) · [User Manual `10.5281/zenodo.25175013`](https://doi.org/10.5281/zenodo.25175013)  
-Tags: QECTOR Mega v5.0.0, Rust, syndrome faithfulness, QEC architecture, C ABI
+Sources: [White paper `10.5281/zenodo.25178874`](https://doi.org/10.5281/zenodo.25178874) · [Release test results `10.5281/zenodo.25176184`](https://doi.org/10.5281/zenodo.25176184) · [User manual `10.5281/zenodo.25175013`](https://doi.org/10.5281/zenodo.25175013)
 
-## Abstract
-
-A quantum error correction decoder can be fast, parallel, and well-benchmarked, and still silently corrupt a logical experiment if a corner-case shot returns a correction that does not satisfy the syndrome. In **QECTOR Mega v5.0.0** (~272,000 lines of Rust, 65 Python classes, 83 functions, 32-symbol frozen C ABI), residual faithfulness is not a convention checked in tests: it is enforced in the Rust type system. Across 6,500,000 decoded shots spanning 658 decoder-matrix rows in the r6 release gate, zero unfaithful corrections escaped; 37 unresolvable or budget-limited shots raised typed exceptions and were counted as failures.
-
-## 1. Enforcing $H c = s \pmod 2$ at the Rust API boundary
-
-The type system restricts construction of a checked correction. The parity calculation itself runs at decode time, when the syndrome is known. Each checked backend produces an internal `UnverifiedCorrection` value that cannot be converted into a Python-visible `Correction` without passing through a single GF(2) residual gate:
+A decoder receives a syndrome $s$: the list of checks that fired. It answers with a correction $c$: the list of qubits to flip. The least you can ask of that answer is that it explains the syndrome, which means
 
 $$
-H c \equiv s \pmod 2.
+H c \equiv s \pmod 2,
 $$
 
-If the residual vector $r = H c \oplus s$ is non-zero, the gate refuses to construct `Correction` and raises a typed subclass of `NativeError(ValueError)` (such as `DecodeError`, `SearchExhaustedError`, `UnreachableError`, or `TimeoutError`). Only three explicitly documented APIs return status flags instead of raising:
+where $H$ is the parity-check matrix of the code. A correction with this property is called *faithful*.
 
-- `UltraBeamDecoder.decode(...) -> (correction, faithful)`
-- `DenseCudaPredecoder.decode(...) -> (corrections, solved)`
-- `MultiBlockTick.tick(...) -> None` for a failed block
+Most decoders are faithful by construction on the inputs they were designed for. The trouble is at the edges: a search that runs out of budget, a belief-propagation run that does not converge, a GPU kernel that rounds differently. If such a case returns a wrong correction without saying so, the experiment built on it is quietly wrong.
 
-## 2. One Compiled Engine, Twelve Offline Capabilities
+QECTOR Mega v5.0.0 takes a different approach. Faithfulness is not a property each decoder is trusted to have. It is checked once, in one place, for every decoder.
 
-QECTOR Mega v5.0.0 ships exclusively as 7 prebuilt proprietary wheels (`SPDX: LicenseRef-Qector-Proprietary`) on PyPI and GitHub Releases with published `SHA256SUMS` and CycloneDX SBOMs:
+## 1. One gate for every decoder
 
-- **5 Linux `manylinux_2_35_x86_64` wheels** (CPython 3.9–3.13, `--features full`, 301-crate SBOM, CUDA + OpenCL + MCP + gRPC + FPGA host)
-- **2 `cp39-abi3` wheels** for macOS 11+ ARM64 and Windows x64 (203-crate SBOM, full CPU decoder suite + Sinter/Qiskit + MCP)
+Inside the Rust engine, a decoding algorithm cannot produce the value that Python receives. It produces an `UnverifiedCorrection`. The only way to turn that into a `Correction` is to pass it through a single function, the *residual gate*, which computes $H c$ and compares it with $s$.
 
-35 classes and all 83 functions belong to the keyless Community `core` tier (`SparseBlossomDecoder`, `BlossomDecoder`, `UnionFindDecoder`, `DemDecoder`, `SoftOutputDecoder`, `BPOSDDecoder` and `BpLsdDecoder` orders 0–4, code generators, Sinter and Qiskit adapters). Additional capabilities unlock strictly offline via Ed25519 `QM4..` tokens (`~/.config/qector/license.key`) with zero network calls or telemetry.
+- If they agree, the gate builds the `Correction` and the decoder returns it.
+- If they disagree, no `Correction` exists to return. The call raises a typed exception instead.
 
-## 3. Minimal Runnable Verification
+Because the type system forbids building a `Correction` any other way, a new decoder added to the engine cannot skip the check by accident. The rule holds for all of them at once.
+
+Three classes are documented exceptions: they report failure with a flag rather than by raising. Read the flag before you use the result.
+
+- `UltraBeamDecoder.decode` returns `(correction, faithful)`.
+- `DenseCudaPredecoder` returns `(corrections, solved)`.
+- `MultiBlockTick.tick` returns `None` for a block that failed.
+
+## 2. See it work
+
+This script decodes one syndrome and checks the answer, then gives a decoder a syndrome that no correction can explain.
 
 ```python
 import numpy as np
@@ -41,21 +42,58 @@ import qector_mega as qm
 
 checks, n_qubits = qm.py_generate_repetition_code_checks(5)
 H = np.zeros((len(checks), n_qubits), dtype=np.uint8)
-for r, qs in enumerate(checks):
-    H[r, qs] = 1
+for row, qubits in enumerate(checks):
+    H[row, qubits] = 1
 
-s = np.array([0, 1, 0, 0], dtype=np.uint8)
-c = qm.SparseBlossomDecoder(checks, n_qubits).decode(s)
-assert np.array_equal((H @ c) % 2, s)
-print("v" + qm.__version__, "verified:", c)
+syndrome = np.array([0, 1, 0, 0], dtype=np.uint8)
+correction = qm.SparseBlossomDecoder(checks, n_qubits).decode(syndrome)
+
+print("correction:", correction)
+print("reproduces the syndrome:", np.array_equal((H @ correction) % 2, syndrome))
+
+# A syndrome no correction can explain is refused, not answered.
+H_bad = [[0, 1], [0, 1]]                      # two identical checks
+try:
+    qm.BPOSDDecoder(H_bad, n_qubits=2, error_rate=0.05).decode(np.array([1, 0], dtype=np.uint8))
+except qm.NativeError as exc:
+    print(type(exc).__name__ + ":", exc)
 ```
 
-## 4. Explicit Scope Boundaries
+With `qector-mega` 5.0.0 this prints:
 
-The r6 release gate (3,027 Rust unit/proptest tests, 101 integration tests, 25 doc-tests) was measured on a single Intel Xeon 2.00 GHz + NVIDIA Tesla T4 host and has not yet been independently reproduced by a third party. We publish our measured limits alongside our wins: DEM build time is 5.5–8.4× slower than PyMatching at $d \ge 59$, build peak memory is 4.1–4.4× higher at $d=21..51$, and no finite-size-scaling threshold is claimed.
+```text
+correction: [1 1 0 0 0]
+reproduces the syndrome: True
+UnreachableError: H c == s is inconsistent for the given syndrome (backend=bp_osd, residual_weight=1)
+```
+
+The two checks in the second part are identical, so they can never disagree. A syndrome in which one fired and the other did not has no explanation, and the engine says so.
+
+## 3. What the release tests showed
+
+The release tests decoded 6.5 million shots across 658 combinations of decoder and workload.
+
+- **0** unfaithful corrections were returned.
+- **37** decodes ended in a typed refusal instead of an answer.
+
+The second number is the gate doing its job: those are the cases where a guess would otherwise have been returned.
+
+## 4. What faithfulness does not tell you
+
+A faithful correction clears the syndrome. It can still be wrong about the encoded information. If the correction and the real error differ by a logical operator, every check is satisfied and the logical qubit has flipped. That is a *logical error*, and no check on the syndrome can detect it.
+
+So faithfulness is a floor. It rules out one kind of silent failure. How often a decoder makes logical errors is a separate question, answered by counting them over many shots. [A decoder can satisfy every check and still lose the logical bit](/blog/25SyndromeAudit/) works through an example by hand.
+
+## 5. Limits of the evidence
+
+- Every figure comes from one host: an Intel Xeon at 2.00 GHz with one NVIDIA Tesla T4.
+- No outside group has reproduced the measurements yet.
+- The proofs concern the algorithms as described. The Rust code itself is tested, not formally verified.
+- Building a decoder from a large detector error model is slower than in PyMatching: 5.5 to 8.4 times at $d \ge 59$, with 4.1 to 4.4 times the peak memory at $d = 21$ to $51$.
+- No threshold value is claimed for any decoder.
 
 ## References
 
-- White Paper: [doi:10.5281/zenodo.25178874](https://doi.org/10.5281/zenodo.25178874)
-- 78-Page Release Test Results Report: [doi:10.5281/zenodo.25176184](https://doi.org/10.5281/zenodo.25176184)
-- Signed Provenance & SBOM Archive: [doi:10.5281/zenodo.25180612](https://doi.org/10.5281/zenodo.25180612)
+- White paper: [doi:10.5281/zenodo.25178874](https://doi.org/10.5281/zenodo.25178874)
+- Release test results, 78 pages: [doi:10.5281/zenodo.25176184](https://doi.org/10.5281/zenodo.25176184)
+- Signed provenance and bills of materials: [doi:10.5281/zenodo.25180612](https://doi.org/10.5281/zenodo.25180612)
