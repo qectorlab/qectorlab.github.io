@@ -13,7 +13,7 @@ This article goes through the release tests for `SparseBlossomDecoder` and the t
 
 The benchmark covers 98 points of the rotated surface code under circuit-level noise, from distance 3 to distance 99. The largest has 970,200 detectors.
 
-At all 98 points, sparse blossom fails exactly the shots PyMatching fails.
+At all 98 points, sparse blossom fails exactly the shots PyMatching fails. [Sparse blossom, explained](/blog/03SparseBlossomEventDriven/) describes the algorithm and repeats this comparison at a size that runs on a laptop.
 
 In other sweeps the two can differ on a single shot. Eleven such shots were examined: each had a complementary gap of 0, which means two corrections of exactly equal weight existed and the two libraries picked different ones. Neither choice is more correct.
 
@@ -43,7 +43,7 @@ Turn it on with `enable_correlations=True` in `DemDecoder.from_dem_str`. At a ph
 | 19 | 158 | 15 | 10.5 |
 | 21 | 108 | 7 | 15.4 |
 
-Against PyMatching's own correlated mode, the two are statistically tied from distance 5 up, with throughput 0.75 to 1.90 times PyMatching's (median 1.38).
+Against PyMatching's own correlated mode, the two are statistically tied from distance 5 up, with throughput 0.75 to 1.90 times PyMatching's (median 1.38). [Decoding X and Z together](/blog/31CssCorrelatedMatching/) explains where the extra information comes from.
 
 ## 4. Second addition: a confidence score
 
@@ -51,7 +51,7 @@ Against PyMatching's own correlated mode, the two are statistically tied from di
 
 That makes post-selection possible: discard the shots with the smallest gaps and keep the confident ones. At distance 11 and an error rate of 0.3 %, discarding the least confident 1 % of shots lowers the logical error rate of the rest from $2.5 \times 10^{-4}$ to $5 \times 10^{-6}$.
 
-One caution. The gap ranks shots well, but it is not a calibrated probability. Turning it into a probability with $1 / (1 + e^{\text{gap}})$ overstates confidence above about 3 nats: between 4 and 14 nats, the observed failure rate was 1.4 to 7.6 times the predicted one. Use the gap to rank and to set a threshold.
+One caution. The gap ranks shots well, but it is not a calibrated probability. Turning it into a probability with $1 / (1 + e^{\text{gap}})$ overstates confidence above about 3 nats: between 4 and 14 nats, the observed failure rate was 1.4 to 7.6 times the predicted one. Use the gap to rank and to set a threshold; [choosing a gap threshold](/blog/28PostSelectionThreshold/) shows how to pick one without fooling yourself.
 
 ## 5. Third addition: decoding rounds as they arrive
 
@@ -59,7 +59,7 @@ A real experiment produces syndrome rounds continuously. `StreamingDecoder` deco
 
 Compared with matching on the full history, windowed decoding differed by −6 to +13 logical failures per 10,000 shots on toric codes under phenomenological noise. In 15 of the 16 tested rows the difference was within two standard errors; in the sixteenth, $z = 2.2$.
 
-Nothing is proved about the windowed decoder beyond faithfulness. It needs the `streaming_realtime` licence capability.
+Nothing is proved about the windowed decoder beyond faithfulness. It needs the `streaming_realtime` licence capability. [Decoding in windows](/blog/32StreamingWindows/) goes through the idea and the classes.
 
 ## 6. Try the confidence score yourself
 

@@ -47,25 +47,55 @@ pip install qector-mega==5.0.0
 - Bluesky: https://bsky.app/profile/id01t.bsky.social
 - Author ORCID: https://orcid.org/0009-0000-3465-3753
 
-## Articles (6, in reading order)
+## Articles (36, in reading order)
 
 Foundations:
-- [A decoder can satisfy every check and still lose the logical bit](https://qector.store/blog/25SyndromeAudit/): Enumerate all 32 error patterns of a repetition code and calculate the logical error probability under three noise levels.
+- [What a decoder does, shown on a five-bit code](https://qector.store/blog/01QecFoundations/): Use a five-bit repetition code to work out what a syndrome reveals, how to choose a correction and when a logical flip survives.
+- [The Steane code by hand: seven qubits, three checks, eight syndromes](https://qector.store/blog/11SteaneWorkedDecode/): Build the Steane parity checks and use the eight possible syndromes to locate a single error on one of seven qubits.
+- [Nine qubits, eight checks: the distance-3 rotated surface code](https://qector.store/blog/12RotatedSurfaceD3/): Map eight checks onto nine data qubits, calculate syndromes and see how different corrections can preserve the same logical state.
+- [How to check a code before blaming the decoder](https://qector.store/blog/36ValidateACode/): Check commutation, count independent rows over binary arithmetic and verify that a proposed logical operator really changes the stored bit.
+- [A decoder can satisfy every check and still lose the logical bit](https://qector.store/blog/25SyndromeAudit/): Enumerate all 32 error patterns on five bits and see why a correction can satisfy every parity check while flipping the logical bit.
 
 Algorithms:
+- [What exact matching promises on a graph of errors](https://qector.store/blog/02BlossomMwpmExact/): Enumerate the corrections for a short repetition code, check their costs and see why two exact matchers can disagree on a tie.
+- [How sparse blossom finds pairs without listing every pair](https://qector.store/blog/03SparseBlossomEventDriven/): Trace a collision between growing regions, test every syndrome on a small graph and separate decoder construction from repeated use.
+- [Union-Find decoding, from growing clusters to peeling a tree](https://qector.store/blog/04FastUnionFind/): Work through the parity of a growing cluster, peel a tree by hand and check the logical effect of two decoders on identical errors.
+- [How one Y error links the two halves of a CSS decoder](https://qector.store/blog/31CssCorrelatedMatching/): Generate both syndromes of a surface code, check the order of the returned corrections and score plain and correlated matching together.
+- [When one flip touches three checks, try BP-OSD](https://qector.store/blog/05BpOsdQldpc/): Build a check matrix with a three-check fault, follow a parity message and see how ordered statistics completes a correction.
+- [Why a color code needs more than ordinary matching](https://qector.store/blog/35ColorCodeBpOsd/): Inspect the columns of a triangular color code, decode all single X errors with BP-OSD and test the residual against logical Z.
+- [How to tell what an experimental decoder actually learned](https://qector.store/blog/06AmbiguityGnnNeural/): Test an ambiguity decoder on every five-bit error, inspect whether a hybrid has weights and design a fair test of a learned model.
+- [When does a second decoder earn its cost?](https://qector.store/blog/08AutoDecoderCascade/): Count which shots a cascade accepts, check the answers after escalation and work out how often a first pass needs to succeed.
 
 Noise models:
+- [From a Stim circuit to a logical prediction](https://qector.store/blog/13DemPipeline/): Read detector error model instructions, keep sampled observables separate and verify a complete Stim decoding pipeline on a fixed batch.
+- [Why a decoder might choose two flips over one](https://qector.store/blog/14WeightedDecoding/): Turn independent error probabilities into matching weights and check the winning correction against the full probability of each pattern.
+- [A measurement can lie: why decoders work in space and time](https://qector.store/blog/07SpaceTimeDecoder/): Follow a sequence of noisy checks across rounds to see how a decoder distinguishes a bad measurement from a data error.
+- [Decoding when you know which qubits were lost](https://qector.store/blog/29ErasureDecoding/): Pass known loss locations to an erasure decoder and see how the extra information changes the correction for a measured syndrome.
 
 Practice:
-- [How to compare two decoders on the same 2,000 shots](https://qector.store/blog/26PairedDecoderBenchmarks/): Run plain and correlated matching on one Stim sample, count which shots change, and interpret a paired test.
+- [Which decoder should you use? A decision guide](https://qector.store/blog/16DecoderSelection/): Choose a first decoder from the checks, noise model and output you need, then compare three candidates on the same circuit shots.
+- [Logical error rate: say exactly what you counted](https://qector.store/blog/15LogicalErrorRates/): Define logical failure for one or more observables, distinguish rates per shot and per round, and put an interval around a count.
+- [How many shots do you need to measure a logical error rate?](https://qector.store/blog/27ShotsAndConfidence/): Plan a sample size for a target logical error rate, calculate a Wilson interval and interpret a batch with zero failures.
+- [How to compare two decoders on the same 2,000 shots](https://qector.store/blog/26PairedDecoderBenchmarks/): Compare plain and correlated matching on the same Stim sample and use the shots where they disagree to interpret the difference.
+- [Throwing away the doubtful shots: how to choose a gap threshold](https://qector.store/blog/28PostSelectionThreshold/): Choose a complementary gap threshold on one sample and measure both the rejection rate and the remaining errors on another.
+- [How large a code would meet your error budget?](https://qector.store/blog/33CodeSizeEstimate/): Translate a memory lifetime into a per-round target, fit a simple distance model and see how sensitive the proposed size is to assumptions.
+- [What to save before you publish a decoder benchmark](https://qector.store/blog/17ReproducibleBenchmarks/): Fingerprint a circuit and its sampled arrays, replay a batch from saved bytes and detect a row permutation that changes the experiment.
+- [Handling decoder errors without losing a shot](https://qector.store/blog/30HandlingDecoderErrors/): Trace four inputs through a decoder, distinguish invalid data from retryable failures and keep every shot aligned with its prediction.
+- [How Stim, sinter and a decoder agree on the same bits](https://qector.store/blog/20EcosystemIntegration/): Pack detector rows for a sinter plugin, compare its logical predictions with a direct call and catch a common bit-order mistake.
+- [What a streaming decoder can commit before the last round](https://qector.store/blog/32StreamingWindows/): Follow a syndrome through a moving window, distinguish incremental corrections from the total and test the effect of a rejected round.
 
 Systems:
+- [What crosses the Python and Rust boundary during a decode](https://qector.store/blog/18RustPyo3Architecture/): Inspect the arrays passed to a compiled decoder, test a reusable output buffer and trace a malformed syndrome back to the caller.
+- [How to check a batch decoder before adding threads](https://qector.store/blog/34BatchThreads/): Set a CPU thread count, compare batch results with single shots and trace a bad syndrome byte back to its row and column.
+- [When a GPU helps a decoder](https://qector.store/blog/09GpuAcceleration/): Recalculate six published CPU and GPU comparisons, combine two workloads by elapsed time and decide what to measure on your own host.
+- [What a wheel installs and what a licence key enables](https://qector.store/blog/19ReleaseLicensing/): Check a wheel version, inspect the capabilities available with no key and distinguish a missing feature from an installation problem.
 
 Release notes:
 - [How QECTOR Mega makes an unfaithful answer impossible to return](https://qector.store/blog/21QectorMegaV5Architecture/): The one rule every decoder in version 5 obeys, how the Rust type system enforces it, and what 6.5 million test shots showed.
 - [Why belief propagation breaks at 38.12, and how to avoid it](https://qector.store/blog/22QldpcGrossCodeOverflow/): A rounding effect in tanh makes a textbook formula lose all information on the gross code. The cause, the fix, and what it changed in 12 comparisons.
 - [The GPU gave different answers on 4,743 shots: the cause and the fix](https://qector.store/blog/23CudaF64GpuParity/): Why two correct programs can disagree in the last digit, how the GPU kernel was made identical to the CPU decoder, and what that costs in speed.
 - [Matching in version 5: the same answers as PyMatching, and three additions](https://qector.store/blog/24SparseBlossomSoftOutput/): Where sparse blossom equals PyMatching and where it is slower, what correlated matching, soft output and streaming add, and an experiment to run.
+- [How the 5.0.0 release was tested, and how to read the results](https://qector.store/blog/10BenchmarksArchitecture/): Read a paired benchmark row, interpret the release checks and reproduce a small comparison using the same shots for both decoders.
 
 ## Legacy v3 Archive & Companion Tools
 

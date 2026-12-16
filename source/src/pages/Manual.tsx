@@ -154,17 +154,17 @@ export default function Manual() {
     <>
       <SEO
         title={`User manual · QECTOR Mega v${MEGA_VERSION}`}
-        description="The working rules of QECTOR Mega v5.0.0 on one page: input types, the exceptions and what to do about each, batches and threads, soft output, and troubleshooting."
+        description={`Use the QECTOR Mega v${MEGA_VERSION} Python API to prepare syndromes, decode batches, handle errors and interpret soft output. Includes the complete PDF manual.`}
       />
 
       <PageHero
         narrow
         eyebrow="User manual"
-        title="What to pass in, what comes back, and what can go wrong."
+        title={`QECTOR Mega v${MEGA_VERSION} user manual`}
         lead={
           <>
-            A working summary of the 52-page user manual: the data types, the errors, batches and threads, soft output,
-            and the symptoms people meet first. The PDF on Zenodo is the complete reference. It was written before the
+            This guide covers input types, error handling, batches, threads and soft output. The{' '}
+            <Link to="/license/" className="link-accent">QECTOR Mega licence</Link> covers the proprietary v5 package. The PDF on Zenodo is the complete reference. It was written before the
             PyPI release and the Windows and macOS builds, so follow the{' '}
             <Link to="/installer" className="link-accent">
               installation page
@@ -422,7 +422,7 @@ export default function Manual() {
       </section>
 
       {/* 06 · From v3 */}
-      <section className="section-feature section-padding border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="manual-v3">
+      <section className="section-feature section-padding border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="manual-v3" data-nosnippet="">
         <div className="max-w-6xl mx-auto">
           <SectionHeader
             id="manual-v3"

@@ -3268,6 +3268,210 @@ main h1.tracking-tight + p.text-lg {
 }
 
 /* ── Blog index ────────────────────────────────────────────────────────────── */
+.notes-hero {
+  padding-bottom: clamp(24px, 3vw, 44px);
+}
+.notes-hero__inner {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+}
+.notes-hero h1 {
+  margin-top: 12px;
+  max-width: 16ch;
+  font-size: clamp(37px, 5vw, 68px);
+}
+.notes-hero h1 span {
+  color: var(--q-accent);
+}
+.notes-hero .page-hero__lead {
+  max-width: 52ch;
+  margin-top: 16px;
+}
+.notes-hero__facts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  color: #d3e1ef;
+  font-size: 14px;
+}
+.notes-hero__facts span {
+  padding-right: 12px;
+  border-right: 1px solid #36455c;
+}
+.parity-demo {
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid #264453;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 60%, #10403e66, transparent 75%), #091522;
+  box-shadow: inset 0 1px #ffffff08;
+}
+.parity-demo__reset,
+.parity-demo__result {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+}
+.parity-demo__reset {
+  gap: 6px;
+  min-height: 32px;
+  color: #b4c4d8;
+}
+.parity-demo__reset:hover {
+  color: var(--q-accent);
+}
+.parity-demo__bits {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+  margin-top: 18px;
+}
+.parity-demo__bits button {
+  width: min(90%, 48px);
+  aspect-ratio: 1;
+  border: 1px solid #41556a;
+  border-radius: 12px;
+  color: #e1eaf3;
+  background: #101f32;
+  font: 600 20px/1 'JetBrains Mono Variable', monospace;
+}
+.parity-demo__bits button:hover {
+  border-color: var(--q-accent);
+}
+.parity-demo__bits button[aria-pressed='true'] {
+  color: #031d1e;
+  background: var(--q-accent);
+  border-color: var(--q-accent);
+  box-shadow: 0 0 22px #6bfbd629;
+}
+.parity-demo__checks {
+  display: flex;
+  margin: 0 10%;
+}
+.parity-demo__checks div {
+  display: grid;
+  justify-items: center;
+  width: 25%;
+  color: #48657e;
+}
+.parity-demo__checks svg {
+  width: 100%;
+  height: 26px;
+}
+.parity-demo__checks span {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 1px solid #48657e;
+  color: #b2c2d7;
+  background: #091522;
+  font: 600 13px/1 'JetBrains Mono Variable', monospace;
+}
+.parity-demo__checks [data-on='true'] {
+  color: #ffcf79;
+}
+.parity-demo__checks [data-on='true'] span {
+  color: #ffda96;
+  border-color: #ffcf79;
+  background: #392e20;
+  box-shadow: 0 0 12px #ffbd5026;
+}
+.parity-demo__result {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #243a4a;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: #bdcde0;
+}
+.parity-demo__result strong {
+  color: #ffda96;
+  letter-spacing: .14em;
+  font-family: 'JetBrains Mono Variable', monospace;
+}
+.notes-search {
+  padding-block: 12px 36px;
+  scroll-margin-top: 100px;
+}
+.notes-search .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+}
+.notes-search .chip span {
+  color: #9eb2ca;
+  font: 500 11px/1 'JetBrains Mono Variable', monospace;
+}
+.notes-search .chip[aria-pressed='true'] span {
+  color: var(--q-accent);
+}
+.notes-heading {
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 650;
+  color: #f3f7fd;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.notes-track {
+  padding-block: clamp(32px, 5vw, 64px);
+  border-top: 1px solid #1c2939;
+}
+.notes-track__inner {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+.notes-track .post-rows {
+  border-top: none;
+}
+.notes-track .post-rows li:last-child .post-row {
+  border-bottom: none;
+}
+.post-row__side {
+  flex-wrap: wrap;
+}
+@media (min-width: 700px) {
+  .notes-track .post-row {
+    grid-template-columns: 28px minmax(0, 1fr) 90px;
+    gap: 14px;
+  }
+}
+@media (min-width: 900px) {
+  .notes-hero__inner {
+    grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
+    gap: 5%;
+  }
+  .notes-track__inner {
+    grid-template-columns: 25% minmax(0, 1fr);
+    gap: 6%;
+  }
+  .notes-track__intro {
+    position: sticky;
+    top: 106px;
+  }
+  .notes-track .post-rows li:first-child .post-row {
+    padding-top: 0;
+  }
+}
+@media (max-width: 699px) {
+  .notes-search .chip {
+    font-size: 12px;
+    gap: 5px;
+    padding: 8px 10px;
+  }
+  .notes-hero__facts {
+    font-size: 13px;
+  }
+  .notes-hero__inner {
+    gap: 18px;
+  }
+}
 .chip {
   padding: 8px 14px;
   color: #c6d3e3;

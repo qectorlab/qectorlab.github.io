@@ -1,100 +1,114 @@
-# Weighted Decoding: Why the Prior Belongs in the Graph
+# Why a decoder might choose two flips over one
 
-Author: Guillaume Lessard  
-Series: QECTOR Decoder v3 companion notes, Post 14  
-Source: QECTOR Decoder v3 Reference Manual v1.0.0  
-Date: August 2026  
-DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046)
-Tags: weighted decoding, likelihood ratios, DEM, MWPM, Union-Find
+Author: Guillaume Lessard / qector.store  
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [White paper](https://doi.org/10.5281/zenodo.25178874) · [User manual](https://doi.org/10.5281/zenodo.25175013)
 
-## Abstract
+Three bits sit in a row. The first sensor compares bits zero and one. The second compares bits one and two. Only the first sensor fires. One explanation is a single flip on bit zero. Another is a pair of flips on bits one and two.
 
-An unweighted graph treats every fault mechanism as equally plausible. That may be acceptable for a uniform code-capacity toy model, but circuit-level decoding normally supplies distinct data and measurement probabilities. QECTOR's matching decoders accept log-likelihood weights, and its weighted Union-Find path uses the same probability information for adaptive growth. This post derives the weight, shows what changes under nonuniform noise, and explains why weighted-correctness claims must be separated from performance claims.
+If the first bit is extremely reliable and the other two are noisy, the pair may be more likely. This example is small enough to settle the question by direct multiplication. Then we can check whether a weighted decoder makes the same choice and find the precise point where the preference changes.
 
-## 1. From probability to cost
+## Account for the bits that did not flip
 
-For a binary mechanism with error probability `p`, the odds of an error versus no error are `p/(1-p)`. The negative log odds are
+Assume independent flips with probabilities 0.001, 0.1 and 0.1. For the single flip to be the entire pattern, the other two bits have to stay quiet. Its probability is 0.001 times 0.9 times 0.9. For the pair to be the entire pattern, the first bit has to stay quiet. That gives 0.999 times 0.1 times 0.1.
 
-$$
-w(p) = -\log\left(\frac{p}{1-p}\right) = \log\left(\frac{1-p}{p}\right).
-$$
+The two patterns have probabilities 0.00081 and 0.00999. These are probabilities before we condition on the syndrome. After the sensors report disagreement followed by agreement, we can discard all other patterns. Divide each surviving probability by the sum of the two to obtain their conditional probabilities.
 
-Independent mechanisms add log probabilities, so a path cost is the sum of its edge weights. Minimizing that cost is equivalent to selecting the most likely chain under the model assumptions.
+Use the same interpreter for all three blocks. The first calculation needs only Python. Later blocks use NumPy and QECTOR Mega 5.0.0 with no key.
 
-The formula is monotone: rare mechanisms have larger costs, common mechanisms smaller costs. A decoder that ignores the variation cannot distinguish the two.
+```python
+from math import prod, log
 
-## 2. A two-edge comparison
+p = [0.001, 0.1, 0.1]
+candidates = [(1, 0, 0), (0, 1, 1)]
+def probability(bits, rates):
+    return prod(q if b else 1 - q for b, q in zip(bits, rates))
 
-Consider two available mechanisms:
-
-```text
-p_a = 0.0001  -> w_a ~= 9.21
-p_b = 0.01    -> w_b ~= 4.60
+mass = [probability(bits, p) for bits in candidates]
+for bits, value in zip(candidates, mass):
+    print(bits, f"{value:.5f}", f"{value / sum(mass):.4f}")
 ```
 
-A path containing one `b` edge is cheaper than a path containing one `a` edge, even when both paths have the same number of edges. Under an unweighted model they would tie. The weighted model therefore uses information the calibration or the DEM already provided.
-
-This example does not say which correction is logically better. It says which representative the declared independent-noise likelihood prefers.
-
-## 3. Uniform noise is a special case
-
-If every mechanism has the same probability `p`, every edge receives the same weight. A path with fewer edges then also has lower total weight, so weighted and unweighted matching agree on the ordering. That is why a uniform code-capacity experiment can make an unweighted decoder look adequate.
-
-The agreement does not transfer automatically to circuit-level noise, biased noise, or a model with different temporal and spatial rates.
-
-## 4. Matching and Union-Find use weights differently
-
-Blossom and Sparse Blossom turn weights into shortest-path distances and matching costs. Weighted Union-Find advances clusters by adaptive time steps that saturate frontier edges according to their lengths. The implementations share the probability-to-weight convention, but not the same optimization contract.
-
-| Decoder | Use of weights | Claim boundary |
-|---|---|---|
-| Blossom | Exact weighted MWPM on audited small codes | Exactness is scoped |
-| Sparse Blossom | Event times and candidate growth | Tested faithful/near-optimal scope |
-| Union-Find | Adaptive weighted cluster growth | Faithful graphlike path |
-| BP-OSD | Priors and posterior reliabilities | Faithful residual solve |
-
-Weights improve the model fit. They do not make an approximate decoder exact.
-
-## 5. Space-time anisotropy
-
-In a lifted detector lattice, data and measurement mechanisms commonly use different probabilities:
-
-$$
-w_{space}=\log\left(\frac{1-p_{data}}{p_{data}}\right),\qquad
-w_{time}=\log\left(\frac{1-p_{meas}}{p_{meas}}\right).
-$$
-
-This creates an anisotropic graph: a measurement glitch may be cheaper to explain with a time-like path than with a spatial data chain. If the prior changes, the preferred path can change while the path-boundary proof remains unchanged.
-
-## 6. Per-shot reweighting
-
-The manual documents in-place edge-weight replacement in `O(E)` and a batched path that accepts one weight vector per shot. This supports workflows in which BP posteriors or calibrated mechanism rates alter the graph for each syndrome.
-
-The validation target is equivalence between the reweighted and freshly constructed paths on the tested configurations. It is not a universal statement that all weight updates preserve the same correction or logical result.
-
-## 7. Weight validation
-
-Before running a weighted decoder, check:
-
 ```text
-0 < p < 1 for every mechanism
-probability ordering matches the calibration source
-boundary mechanisms have explicit treatment
-parallel DEM mechanisms collapsed consistently
-spatial and temporal weights use the intended channels
-weight dtype and precision recorded
+(1, 0, 0) 0.00081 0.0750
+(0, 1, 1) 0.00999 0.9250
 ```
 
-The decoder should reject invalid weights at construction rather than silently treating them as uniform.
+The second column answers how often the pattern occurs overall. The third answers how often it occurs among shots with this particular syndrome. This distinction matters when a decoder is asked to report confidence as well as a correction.
 
-## 8. Claim boundaries
+## Replace multiplication with addition
 
-A weight formula is a mathematical contract. A logical-error curve is an empirical result. To publish the latter, include the circuit or DEM, code, noise model, shots, seed, decoder mode, environment, raw artifact, and confidence interval. Do not compare a weighted circuit-level result with an unweighted code-capacity result just because both use the same nominal `p`.
+Start from the probability that no bit flipped. For each selected bit with error probability p, replace the factor one minus p by p. That change multiplies the baseline by the odds p divided by one minus p.
 
-## Takeaway
+The baseline is common to every candidate on this shot. Maximizing the remaining product is equivalent to minimizing its negative logarithm. This gives one additive price for each flip,
 
-Likelihood weights are how a decoder listens to the noise model. Uniform weights are a useful special case, not a universal default. Put the prior into the DEM and the decoder, keep the structural graph/hypergraph guard, and report the resulting logical behaviour only with comparable artifacts.
+$$
+w_i = \log\frac{1-p_i}{p_i}.
+$$
 
-## Reference
+When a bit is very reliable, its price is large. As the flip probability approaches one half the price approaches zero. Two moderately expensive edges can cost less than one very expensive edge. This is why feeding raw probabilities as positive costs would reverse the intended preference in many cases.
 
-Guillaume Lessard, *QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine*, v1.0.0, August 2026. DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046).
+```python
+weights = [log((1 - q) / q) for q in p]
+for bits in candidates:
+    cost = sum(b * w for b, w in zip(bits, weights))
+    print(bits, f"cost {cost:.4f}")
+```
+
+```text
+(1, 0, 0) cost 6.9068
+(0, 1, 1) cost 4.3944
+```
+
+The units are natural logarithms. Changing the logarithm base multiplies all costs by the same positive constant and preserves their mathematical ordering. Finite precision can still matter in a near tie. Keep the unrounded values for the decoder.
+
+## Give the matcher both models
+
+The list of weights follows the data-bit indices. It has three entries even though we measure only two checks. Each column of the parity-check matrix represents one possible flip. In this graph the two outside flips connect a sensor to a boundary and the middle flip connects both sensors.
+
+```python
+import numpy as np
+import qector_mega as qm
+
+checks = [[0, 1], [1, 2]]
+s = np.array([1, 0], dtype=np.uint8)
+for name, costs in [("equal", [1.0] * 3), ("calibrated", weights)]:
+    dec = qm.SparseBlossomDecoder(checks, n_qubits=3, edge_weights=costs)
+    answer = dec.decode(s)
+    print(name, answer, "syndrome", answer[:-1] ^ answer[1:])
+```
+
+```text
+equal [1 0 0] syndrome [1 0]
+calibrated [0 1 1] syndrome [1 0]
+```
+
+Both answers satisfy the sensors. Applying the two answers in succession flips all three data bits. They therefore differ by the logical operation of the repetition code. Changing an assumed probability can change the predicted logical outcome without changing the measured data at all.
+
+## Locate the decision boundary
+
+Keep the last two probabilities at one tenth and let the first be x. The two likelihoods tie when 0.81 times x equals 0.01 times one minus x. Solving gives x equal to one divided by 82, about 1.22 percent. Below that point the pair wins. Above it the single flip wins.
+
+This calculation gives a practical sensitivity check. If your estimate of x lies close to the boundary, repeat the analysis at plausible values on either side. A large change in predicted logical behavior is a reason to improve calibration. If the plausible range stays on one side, refining that estimate may leave the decision unchanged for this syndrome.
+
+## When independent weights fail
+
+Suppose a single physical event can flip the last two bits together. Multiplying their marginal probabilities would ignore the shared cause. For a circuit, retain the common mechanism in the [detector error model](/blog/13DemPipeline/). For a code with two related check sectors, the [CSS matching example](/blog/31CssCorrelatedMatching/) shows how one fault can leave evidence in both.
+
+Known losses are another special case. A completely unknown binary value has equal odds in the two directions. A decoder with an explicit [erasure mask](/blog/29ErasureDecoding/) lets the caller identify the lost positions on each shot.
+
+## Check the order of the weights
+
+Reverse the three physical probabilities while leaving the observed syndrome alone. Now the very reliable site is on the right. The two-flip explanation has to include it, while the single-flip explanation uses only the noisy left site. Work through the products again. The single-flip probability becomes 0.1 times 0.9 times 0.999. The pair probability becomes 0.9 times 0.1 times 0.001.
+
+This is a useful test for an importer that translates hardware labels into column indices. Both sets of costs have the same minimum, maximum and average. A summary of the calibration cannot reveal the reversed order. An asymmetric input with a known winning correction can.
+
+## Limits
+
+All probabilities here are chosen for illustration. The calculation assumes perfect checks and independent binary flips with probabilities strictly between zero and one half. At zero the logarithm needs special handling. Above one half the cost becomes negative, outside the positive-cost construction used here. The example selects a most likely individual pattern. A larger quantum code may have many equivalent patterns whose combined probability matters.
+
+## References
+
+- [White paper](https://doi.org/10.5281/zenodo.25178874)
+- [User manual](https://doi.org/10.5281/zenodo.25175013)

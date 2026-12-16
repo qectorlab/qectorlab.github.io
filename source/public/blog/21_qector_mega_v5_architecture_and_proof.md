@@ -76,13 +76,17 @@ The release tests decoded 6.5 million shots across 658 combinations of decoder a
 - **0** unfaithful corrections were returned.
 - **37** decodes ended in a typed refusal instead of an answer.
 
-The second number is the gate doing its job: those are the cases where a guess would otherwise have been returned.
+The study recorded those refusals separately and counted them as failures. [Handling every decoder error](/blog/30HandlingDecoderErrors/) lists each refusal type and what a pipeline should do with it, and [how the release was tested](/blog/10BenchmarksArchitecture/) explains how these counts were produced.
 
 ## 4. What faithfulness does not tell you
 
 A faithful correction clears the syndrome. It can still be wrong about the encoded information. If the correction and the real error differ by a logical operator, every check is satisfied and the logical qubit has flipped. That is a *logical error*, and no check on the syndrome can detect it.
 
 So faithfulness is a floor. It rules out one kind of silent failure. How often a decoder makes logical errors is a separate question, answered by counting them over many shots. [A decoder can satisfy every check and still lose the logical bit](/blog/25SyndromeAudit/) works through an example by hand.
+
+Consider the difference between a refused call and a returned zero vector. For a nonzero syndrome, a zero vector cannot explain the observation. For a zero syndrome it is a perfectly valid candidate. A caller that converts every exception into zeros erases this distinction and can reintroduce an invalid answer after the engine has already rejected it.
+
+For an audit, store the status separately from the correction. Count how many requests produced an answer, how many of those answers passed an independent parity check and how many requests ended without one. These counts let a reader reconstruct the denominator for each claim.
 
 ## 5. Limits of the evidence
 

@@ -81,14 +81,14 @@ export default function About() {
   return (
     <>
       <SEO
-        title="About QECTOR"
-        description="QECTOR is the work of Guillaume Lessard under iD01t Productions in Longueuil, Québec: the rules behind the software, what is claimed and what is not, and the dates of the project."
+        title={`About QECTOR Mega v${MEGA_VERSION}`}
+        description={`Guillaume Lessard builds QECTOR Mega v${MEGA_VERSION}, a proprietary quantum error correction library for Python and Rust. Explore its design and release history.`}
       />
 
       <PageHero
         narrow
         eyebrow="About"
-        title="Decoding software that says what it does not prove."
+        title={`About QECTOR Mega v${MEGA_VERSION}`}
         lead={
           <>
             QECTOR is built by{' '}
@@ -96,7 +96,7 @@ export default function About() {
               Guillaume Lessard
             </Link>{' '}
             under iD01t Productions, in Longueuil, Québec. The project makes decoders for quantum error correction in Rust
-            and Python. Its current release is QECTOR Mega v{MEGA_VERSION}, published on {MEGA_RELEASE_DATE}.
+            and Python. QECTOR Mega v{MEGA_VERSION} is distributed as proprietary wheels. It was released on {MEGA_RELEASE_DATE}.
           </>
         }
         actions={
@@ -115,7 +115,10 @@ export default function About() {
           { label: 'Based in', value: 'Longueuil, Québec, Canada' },
           { label: 'Author', value: 'Guillaume Lessard' },
           { label: 'ORCID', value: '0009-0000-3465-3753' },
-          { label: 'Current release', value: `QECTOR Mega v${MEGA_VERSION}` },
+          {
+            label: 'Current licence',
+            value: <Link to="/license/" className="link-accent">Proprietary · QECTOR Mega v{MEGA_VERSION}</Link>,
+          },
         ]}
       />
 
@@ -187,7 +190,7 @@ export default function About() {
       </section>
 
       {/* 03 · Timeline */}
-      <section className="section-feature section-padding" aria-labelledby="about-timeline">
+      <section className="section-feature section-padding" aria-labelledby="about-timeline" data-nosnippet="">
         <div className="max-w-6xl mx-auto">
           <SectionHeader
             id="about-timeline"

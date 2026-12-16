@@ -1,179 +1,96 @@
-# UF-01: Parity, Peeling, and Allocation-Free Graphlike Decoding
+# Union-Find decoding, from growing clusters to peeling a tree
 
 Author: Guillaume Lessard / qector.store  
-Source: QECTOR Decoder v3 Reference Manual v1.0.0  
-Date: August 2026  
-DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046)  
-Tags: Union-Find, graphlike decoding, cluster growth, GF(2), Rust systems
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [White paper](https://doi.org/10.5281/zenodo.25178874) · [User manual](https://doi.org/10.5281/zenodo.25175013) · [Release test results](https://doi.org/10.5281/zenodo.25176184)
 
-## Abstract
+A chain of flips can leave just two visible traces, one at each end. Between them the checks see two flips apiece and stay quiet. To repair the chain you need a route between the endpoints. How much work should you spend finding the cheapest route?
 
-Union-Find decoding trades global matching optimality for a simple local process: grow clusters around fired detectors, merge them, and peel a spanning forest. QECTOR's UF-01 path makes that process predictable in memory as well as in algebra. This post derives the cluster-parity invariant, explains the satisfiability condition and the boundary sink, proves why leaf-to-root peeling returns a syndrome-faithful correction, and states the documented domain boundary: Union-Find is for graphlike codes, not arbitrary hypergraph checks.
+Union-Find answers a more local question first. Which groups of endpoints already have enough room to explain their own parity? Once the groups are ready, a simple walk through each group produces a correction. We will work through that walk and then compare the result with matching on a small surface code.
 
-## 1. Eligibility comes first
+## What a cluster knows
 
-In a graphlike problem, each qubit appears in at most two checks. A qubit can therefore be represented as an edge between detector nodes. The decoder receives a syndrome `s` on detector nodes and must emit a set of edges `c` such that
+Think of a graph whose vertices are checks and whose edges are possible flips. A fired check is called a defect. A cluster is a connected region of this graph. Its parity is the number of defects inside it modulo two.
 
-$$
-Hc = s \pmod 2.
-$$
+Selecting an edge entirely inside the region changes two endpoints. It cannot change the parity of the region as a whole. Consequently an odd group of defects cannot be resolved using internal edges alone. It has to reach another odd group or a boundary that permits one unmatched endpoint. Two odd groups joined together have even parity. Joining an even group to an odd one leaves work to do.
 
-If a qubit participates in more than two checks, it is a hyperedge. QECTOR explicitly rejects that structure for the Union-Find family and routes it to BP-OSD. This is a contract, not a performance limitation to work around by silently changing the graph.
+A disjoint-set data structure tracks these groups. The find operation tells you which group contains a vertex. The union operation merges two groups. After a merge, the decoder can update the combined parity by XORing the two old parities. It need not recount all the fired checks in the new region.
 
-## 2. Cluster parity
+In the unweighted construction in the white paper, active odd clusters grow by half an edge at a time. Two neighboring growing clusters can therefore meet in one step. An even cluster can stop growing and still be absorbed later by an active neighbor. Growth determines which edges are available to the next stage.
 
-For a cluster `C` of detector vertices, define
+## Peeling a tree by hand
 
-$$
-\pi(C) = \bigoplus_{v\in C} s_v.
-$$
+Take a path of four check vertices A, B, C and D. A and D fired. Suppose growth joined them into a single cluster. Starting at A, there is only one way to fix the leaf. Choose the edge AB, remove A, and toggle the pending parity at B. Now B is the leaf and needs BC. Repeat with CD. At the end D has been toggled once and is satisfied.
 
-The parity has a simple merge law. For disjoint clusters `C1` and `C2`,
+Try the pattern where A and B fired instead. Choosing AB immediately clears B. The remaining two edges can be left alone. The same tree supports two different corrections because the pending parity travels toward the root as leaves are removed.
 
-$$
-\pi(C1 \cup C2) = \pi(C1) \oplus \pi(C2).
-$$
+On a graph with cycles the decoder can retain a spanning tree, a subset that connects every vertex without a loop. Peeling that tree gives a definite sequence of forced decisions. The choice of tree matters. A shorter correction may have used an edge that was left out.
 
-An even cluster can be satisfied internally. An odd cluster needs either another odd cluster or a boundary. The virtual boundary is a parity sink: a one-ended path may terminate there without leaving an unsatisfied detector.
+## A test with a logical observable
 
-## 3. Growth and fusion
+Use one sector of a distance-five rotated surface code. We introduce independent X flips and measure the Z checks perfectly. A logical Z operator is a set of positions whose overlap parity with a residual X error tells us whether the encoded Z value changed.
 
-The unweighted procedure reads as five stages:
-
-1. Create a cluster for each fired detector.
-2. Grow the frontier of every unsatisfied odd cluster.
-3. Add newly reached vertices and mark the corresponding graph edges.
-4. Fuse clusters when their growth touches.
-5. Stop when every cluster is even or boundary-attached.
-
-The stopping condition is exactly
-
-$$
-\pi(C) = 0 \quad\text{or}\quad \text{boundary}(C)=1.
-$$
-
-The implementation maintains parity, boundary state, root, and size in the Union-Find structure. Union-by-rank and path compression make the disjoint-set operations amortized near-linear in the graph size.
-
-## 4. Peeling a spanning forest
-
-Growth records a subgraph, not necessarily a tree. UF-01 builds a spanning forest and processes each tree from leaves to root. For an oriented tree edge from parent `p` to child `v`, flip the edge when the residual parity of the child subtree is one:
-
-$$
-c_{(p,v)} = \pi(\text{subtree}(v)).
-$$
-
-The child residual is then XORed into the parent residual.
-
-### Peeling proof
-
-At a leaf, the only way to remove a syndrome bit is to flip its parent edge when that bit is one. Assume every processed child subtree has satisfied all internal vertices and passed only one residual bit to its parent. XOR is additive over `F2`, so combining child residuals with the parent's syndrome gives the correct residual for the larger subtree. At the root, the growth halt condition guarantees the residual is zero or is absorbed by the virtual boundary. Every detector therefore receives exactly its requested syndrome parity, and
-
-$$
-Hc = s \pmod 2.
-$$
-
-This proof is why UF peeling can be simple without being unverified.
-
-## 5. Weighted growth
-
-When mechanisms have different probabilities, edge lengths should reflect their priors:
-
-$$
-w_e = \log\left(\frac{1-p_e}{p_e}\right).
-$$
-
-The weighted UF path advances clusters by adaptive time steps, stopping when a frontier edge saturates. Invalid weights are rejected during construction. With uniform weights, the weighted and unweighted paths are documented to agree in correction cost within the tested scope.
-
-The weighted path is still a graphlike cluster-growth decoder. It is not a replacement for BP-OSD on hyperedges, and it is not an exact MWPM solver.
-
-## 6. Repetition-code example and API path
-
-Use the repetition checks
-
-```text
-{0, 1}, {1, 2}, {2, 3}, {3, 4}
-```
-
-There are five qubits and four checks. Consider these reachable syndromes:
-
-```text
-s1 = [1, 0, 0, 0]
-s2 = [1, 1, 0, 0]
-```
-
-For `s1`, the cluster at check 0 is odd and attaches to the left boundary through qubit 0. Peeling returns
-
-```text
-c1 = [1, 0, 0, 0, 0].
-```
-
-For `s2`, the two adjacent defects form an even cluster. The connecting edge is qubit 1, so
-
-```text
-c2 = [0, 1, 0, 0, 0].
-```
-
-Directly, `H @ c1 = s1` and `H @ c2 = s2` modulo two. The decoder did not need to enumerate all error patterns; cluster parity determined the required forest action.
-
-The stable Python call mirrors the Blossom path:
+Run the blocks in order with NumPy and QECTOR Mega 5.0.0, no key. We save the sampled flips for scoring and give the decoders only the check readings.
 
 ```python
 import numpy as np
-from qector_decoder_v3 import UnionFindDecoder
+import qector_mega as qm
 
-checks = [[0, 1], [1, 2], [2, 3], [3, 4]]
-syndrome = np.array([1, 1, 0, 0], dtype=np.uint8)
-
-correction = UnionFindDecoder(checks, n_qubits=5).decode(syndrome)
-# H @ correction == syndrome (mod 2) on graphlike inputs.
+code = qm.LogicalCode.rotated_surface(5)
+checks, n = code.hz_checks, code.n_qubits
+H = np.zeros((len(checks), n), dtype=np.uint8)
+for j, support in enumerate(checks):
+    H[j, support] = 1
+errors = (np.random.default_rng(7).random((2000, n)) < 0.05).astype(np.uint8)
+shots = errors @ H.T % 2
+print("checks, bits", H.shape)
+print("shots with a fired check", np.any(shots, axis=1).sum())
 ```
 
-## 7. What zero allocation means here
+```text
+checks, bits (12, 25)
+shots with a fired check 1446
+```
 
-UF-01 preallocates graph-sized buffers and resets them in place. The manual describes no heap allocation in the steady-state hot path and points to memory-growth and scratch-reuse tests. That is a structural property of the implementation, not a promise of a particular latency.
+For each decoder we first check the correction against the syndrome. Then we XOR the correction with the input error and count odd overlaps with logical Z. A residual can have many nonzero bits while acting trivially on the encoded information.
 
-The same distinction applies to complexity. The documented amortized bound is
+```python
+failed = {}
+for name, cls in [("clusters", qm.UnionFindDecoder),
+                  ("matching", qm.SparseBlossomDecoder)]:
+    answers = cls(checks, n).batch_decode(shots)
+    assert np.array_equal(answers @ H.T % 2, shots)
+    residual = answers ^ errors
+    failed[name] = residual[:, code.logical_z].sum(axis=1) % 2 == 1
+    print(name, int(failed[name].sum()))
+print("different outcomes", np.count_nonzero(failed["clusters"] ^ failed["matching"]))
+```
 
-$$
-O((V+E)\alpha(V+E))
-$$
+```text
+clusters 39
+matching 34
+different outcomes 9
+```
 
-with `O(V+E)` space, where `alpha` is the inverse Ackermann function. An asymptotic bound does not identify the wall-clock behavior of a particular CPU, compiler, graph, batch shape, or memory hierarchy.
+The final line counts shots where changing the algorithm changes the logical result. A difference between the totals can hide exchanges in both directions. Keep the two Boolean arrays for a [paired comparison](/blog/26PairedDecoderBenchmarks/) if that distinction matters to the decision.
 
-## 8. Logical correctness is separate
+## When the simple cost argument changes
 
-UF-01 guarantees the syndrome contract on supported graphlike inputs. If `e` is the sampled physical error, faithfulness gives
+Unweighted Union-Find has nearly linear disjoint-set work. That observation concerns how the groups are maintained. If crossing edges carries different costs, tracking the next growth event can become expensive even when merging groups is cheap.
 
-$$
-H(c+e)=0,
-$$
+On circuit-level detector error models the release implementation rescans the weighted frontier. The release tests measured throughput between 0.01 and 0.27 times PyMatching's on those workloads. At distance nine and 0.5 percent circuit noise, Union-Find failed 1,035 of 100,000 shots and matching failed 843. The [decoder selection guide](/blog/16DecoderSelection/) separates this case from decoding data errors with ideal checks.
 
-so `c + e` lies in `ker(H)`. Whether the residual is harmless depends on the stabilizer row space:
+If you plan to run many shots, construct the decoder once for each fixed graph. Compare the full route from the input format you actually receive to the output you actually need. A quick cluster merge is only one operation along that route.
 
-$$
-\text{logical success} \iff c+e \in \operatorname{im}(H^T).
-$$
+The two totals in this sample differ by five, while nine outcomes change. Solve for the two directions by adding and subtracting those numbers. Seven shots fail only under Union-Find and two only under matching. A small net difference can therefore hide several changes that go against the apparent winner. Nine discordant observations are a thin basis for choosing a decoder for a different noise model.
 
-Union-Find is not minimum-weight perfect matching, so its logical-error behavior must be evaluated on a declared workload rather than inferred from the peeling proof.
+## Limits
 
-## 9. Validation checklist
+The small example has perfect measurements, a single noise probability and one logical observable. It does not exercise faults during gates, measure processing time or establish a threshold. The circuit figures come from the release tests on one host. They give no independent measurement of other implementations of Union-Find.
 
-For a UF experiment, record:
+## References
 
-- the check-to-qubit structure and proof that every qubit degree is at most two;
-- the boundary convention and whether growth is weighted;
-- the code family, distance, rounds, noise model, and reachable-syndrome generator;
-- single-shot versus pre-built hot-path versus batch timing;
-- the exact package/build environment and commit;
-- faithfulness results and logical-observable results separately;
-- raw artifacts and their SHA-256 hashes.
-
-The manual anchors UF claims to faithfulness, property, batch-equivalence, memory, and native RSS tests. It does not carry a current universal test count or a universal speed claim.
-
-## Takeaway
-
-UF-01 is a compact example of proof-guided systems design. Cluster parity tells the algorithm when it may stop, forest peeling turns that state into a correction, and preallocated buffers make the memory behavior explicit. The result is a faithful graphlike decoder with a near-linear amortized bound, not a universal decoder for every quantum code.
-
-## Reference
-
-Guillaume Lessard, *QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine*, v1.0.0, August 2026. DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046).
+- [White paper](https://doi.org/10.5281/zenodo.25178874)
+- [User manual](https://doi.org/10.5281/zenodo.25175013)
+- [Release test results](https://doi.org/10.5281/zenodo.25176184)

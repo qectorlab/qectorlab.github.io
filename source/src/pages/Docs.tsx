@@ -83,13 +83,13 @@ export default function Docs() {
     <>
       <SEO
         title={`Documentation · QECTOR Mega v${MEGA_VERSION}`}
-        description="Start here for QECTOR Mega v5.0.0: a 15-minute tutorial, a plain-language guide to how the engine works, the manual, the API index and the archived reports."
+        description={`Install QECTOR Mega v${MEGA_VERSION}, run your first quantum error correction example and explore the Python API, decoder guides and release reports.`}
       />
 
       <PageHero
         narrow
         eyebrow="Documentation"
-        title="Install it, understand it, look things up."
+        title={`QECTOR Mega v${MEGA_VERSION} documentation`}
         lead={
           <>
             Everything for <code className="font-mono text-cyan-200">qector-mega {MEGA_VERSION}</code> in one place:
@@ -220,7 +220,7 @@ export default function Docs() {
       </section>
 
       {/* 04 · Earlier tools */}
-      <section className="section-feature section-padding pb-20 border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="docs-legacy">
+      <section className="section-feature section-padding pb-20 border-t border-slate-800/70 bg-[#060c16]/70" aria-labelledby="docs-legacy" data-nosnippet="">
         <div className="max-w-6xl mx-auto">
           <SectionHeader
             id="docs-legacy"

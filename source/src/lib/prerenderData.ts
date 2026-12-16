@@ -278,8 +278,8 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     path: '/evidence',
     title: `Evidence and reports · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'The measurements behind QECTOR Mega v5.0.0, each with its source: charts on identical shots, five archived records with permanent DOIs, what was tested and what was not.',
-    heading: `QECTOR Mega v${MEGA_VERSION} Evidence & Reports`,
+      `Read the QECTOR Mega v${MEGA_VERSION} release tests, paired decoder benchmarks and NVIDIA Tesla T4 results, with links to the data and limits of each comparison.`,
+    heading: `QECTOR Mega v${MEGA_VERSION} test results`,
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION} Evidence & Reports`) +
         ul(MEGA_ZENODO_RECORDS.map((r) => `<strong>${r.title}</strong>: <a href="${r.url}" style="color:#69ecd0;">doi:${r.doi}</a> (${r.date})`)),
@@ -303,9 +303,9 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     path: '/docs',
     title: `Documentation · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'Start here for QECTOR Mega v5.0.0: a 15-minute tutorial, a plain-language guide to how the engine works, the manual, the API index and the archived reports.',
-    heading: 'Documentation Hub',
-    body: page(h1('Documentation Hub') + p(`Official v${MEGA_VERSION} manuals, Zenodo DOIs, API index, and archived v3 companion references.`)),
+      `Install QECTOR Mega v${MEGA_VERSION}, run your first quantum error correction example and explore the Python API, decoder guides and release reports.`,
+    heading: `QECTOR Mega v${MEGA_VERSION} documentation`,
+    body: page(h1(`QECTOR Mega v${MEGA_VERSION} documentation`) + p('Manuals, Python API, tutorials and release reports.')),
   },
   {
     path: '/how-it-works',
@@ -322,8 +322,8 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     path: '/manual',
     title: `User manual · QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'The working rules of QECTOR Mega v5.0.0 on one page: input types, the exceptions and what to do about each, batches and threads, soft output, and troubleshooting.',
-    heading: `QECTOR Mega v${MEGA_VERSION} User Manual`,
+      `Use the QECTOR Mega v${MEGA_VERSION} Python API to prepare syndromes, decode batches, handle errors and interpret soft output. Includes the complete PDF manual.`,
+    heading: `QECTOR Mega v${MEGA_VERSION} user manual`,
     body: page(h1(`QECTOR Mega v${MEGA_VERSION} User Manual`) + p('Web companion to DOI 10.5281/zenodo.25175013.')),
   },
   {
@@ -387,11 +387,11 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
   ...LEGAL_DOCS.map(legalRoute),
   {
     path: '/about',
-    title: 'About QECTOR',
+    title: `About QECTOR Mega v${MEGA_VERSION}`,
     description:
-      'QECTOR is the work of Guillaume Lessard under iD01t Productions in Longueuil, Québec: the rules behind the software, what is claimed and what is not, and the dates of the project.',
-    heading: 'About QECTOR',
-    body: page(h1('About QECTOR') + p(`Built by Guillaume Lessard / iD01t Productions. Flagship release: QECTOR Mega v${MEGA_VERSION} (${MEGA_RELEASE_DATE}).`)),
+      `Guillaume Lessard builds QECTOR Mega v${MEGA_VERSION}, a proprietary quantum error correction library for Python and Rust. Explore its design and release history.`,
+    heading: `About QECTOR Mega v${MEGA_VERSION}`,
+    body: page(h1(`About QECTOR Mega v${MEGA_VERSION}`) + p(`Built by Guillaume Lessard / iD01t Productions. Flagship release: QECTOR Mega v${MEGA_VERSION} (${MEGA_RELEASE_DATE}).`)),
   },
   {
     path: '/guillaume-lessard',

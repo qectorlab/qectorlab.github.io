@@ -7,7 +7,7 @@ Sources: [White paper `10.5281/zenodo.25178874`](https://doi.org/10.5281/zenodo.
 
 Two libraries implement the same algorithm, belief propagation followed by OSD. Run on the same shots of the same code, they should fail the same shots. On the `[[144,12,12]]` gross code they did not: QECTOR Mega failed fewer shots than `ldpc 2.4.1` in 12 comparisons out of 12.
 
-The cause is not a cleverer algorithm. It is one line of floating-point arithmetic.
+The cause is not a cleverer algorithm. It is one line of floating-point arithmetic. If belief propagation and OSD are new to you, read [BP-OSD for qLDPC codes](/blog/05BpOsdQldpc/) first.
 
 ## 1. The formula that loses information
 

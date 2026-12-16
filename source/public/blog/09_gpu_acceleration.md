@@ -1,121 +1,97 @@
-# GPU Batch Decoding: Deterministic State Isolation Before Throughput
+# When a GPU helps a decoder
 
 Author: Guillaume Lessard / qector.store  
-Source: QECTOR Decoder v3 Reference Manual v1.0.0  
-Date: August 2026  
-DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046)  
-Tags: CUDA, OpenCL, batch decoding, GPU determinism, Rust, QEC validation
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [Release test results](https://doi.org/10.5281/zenodo.25176184) · [White paper](https://doi.org/10.5281/zenodo.25178874) · [User manual](https://doi.org/10.5281/zenodo.25175013)
 
-## Abstract
+On the same Tesla T4, decoding a batch on the GPU beat one CPU thread at every point in a six-row comparison. Against eight CPU threads the GPU lost three of those comparisons. Both statements describe the same six batches.
 
-The interesting GPU question in a decoder is not only how many shots can be launched. It is whether parallel execution preserves the reference result and its correctness contract. QECTOR's CUDA and OpenCL batch paths port the graphlike Union-Find core with isolated per-shot scratch state. This post explains the memory layout, deterministic tie-breaking, the scoped CPU/GPU bit-identity theorem, licensing and runtime gates, and the hardware limitations that must travel with any deployment claim.
+The useful question is which CPU resources the job would actually have used. A process sharing a machine with seven other workers faces a different choice from a job that can reserve the whole host. We can work through that choice using the measurements in the release report. You can run the arithmetic on any machine with Python.
 
-## 1. Why batch state must be isolated
+## Where the comparison starts and ends
 
-For a batch of independent syndromes, each shot runs its own cluster growth and peeling process. A GPU work-item receives one syndrome and owns a private slice of scratch memory. No work-item reads another shot's parent array, parity state, frontier, or correction buffer.
+Belief propagation exchanges estimates between checks and qubits. A batch of independent shots gives a GPU many similar calculations to perform at once. Before the device can start, the input must be available to it. If the caller expects a host array back, the output has to travel in the other direction too.
 
-That design avoids two problems at once:
+The published comparison starts with an array on the host and ends with an array on the host. It includes transfers over PCIe. The batch contains 10,000 shots. The CPU values come from the same host using either one or eight threads. The GPU values below use the double-precision r6 implementation of BP-OSD, which combines belief propagation with ordered-statistics decoding.
 
-- data races that could invalidate the correction;
-- nondeterministic union order that could produce a different, even if still faithful, correction on each run.
+A measurement of the kernel alone would answer a different question. So would an application that keeps data on the device between several processing steps. Decide where your inputs originate and where the next consumer needs the result before drawing a comparison.
 
-Bit identity is stronger than logical equivalence. It is useful when a GPU result must be compared against a CPU reference, debugged, or audited.
+## Read the six rows twice
 
-## 2. The documented workspace formula
+The values below are shots per second from [Table 32 of the release test report](https://doi.org/10.5281/zenodo.25176184), pages 45–46. The experiment forced the CUDA route on one Tesla T4 with an eight-vCPU host. Table 32 supersedes the earlier r5 results in Table 27. Each row identifies a code, a physical error percentage, the GPU rate, the one-thread rate and the eight-thread rate. The code prints dimensionless ratios calculated from those published values. It never calls a device.
 
-Let
-
-```text
-N = n_checks + 1   # includes the virtual boundary node
-E = n_edges
+```python
+rows = [
+    ("q70",   2, 63412, 26420, 99800),
+    ("q70",   4, 29516,  6942, 25967),
+    ("q102",  2, 39557, 20794, 73421),
+    ("q102",  4, 16100,  3940, 14754),
+    ("gross", 4, 15272,  4946, 17813),
+    ("gross", 6, 12203,  1570,  5610),
+]
+for code, percent, gpu, one, eight in rows:
+    print(code, percent, f"{gpu / one:.2f}", f"{gpu / eight:.2f}")
 ```
 
-The manual documents two per-thread scratch strides for the graphlike batch kernel:
-
 ```text
-u32 stride = 6N + 1 + 4E
-u8  stride = 5N + E
+q70 2 2.40 0.64
+q70 4 4.25 1.14
+q102 2 1.90 0.54
+q102 4 4.09 1.09
+gross 4 3.09 0.86
+gross 6 7.77 2.18
 ```
 
-The exact buffers are an implementation contract, not a universal VRAM budget. A batch of `B` shots needs those per-shot regions plus syndrome, correction, and any weighted-support buffers. The workspace sizes are checked before launch and can trigger a fallback when resources are insufficient.
+A ratio above one favors the GPU. The report labels the last ratio 2.17. Dividing its printed rates, 12,203 by 5,610, gives 2.1752 to four decimal places, which rounds to 2.18 here. Look at the two q102 rows. The GPU processes fewer shots per second at the higher noise level. Yet its position relative to eight CPU threads improves. The CPU rate fell by a larger fraction. A rising speed ratio can coexist with a longer wait for the same number of shots.
 
-## 3. Deterministic Union-Find rules
+The same pattern appears for the gross code. At 4 percent the eight-thread CPU finishes first. At 6 percent the GPU processes a little over twice as many shots per second. These are two sampled points. They do not locate a precise crossover or show what happens between them.
 
-The CPU reference and unweighted batch kernels use deterministic decisions:
+## Combine work by adding its cost
 
-1. Union-by-rank handles the normal disjoint-set merge.
-2. A deterministic root tie-break, such as the minimum root identifier, resolves equal-rank merges.
-3. Edge traversal follows global edge identifiers.
-4. Peeling uses a deterministic vertex ordering for its leaf stack.
+Imagine a queue containing one batch of each kind. The batches must run in sequence on one chosen backend. Taking the average of the six speed ratios would give each ratio equal weight. The slow batches occupy more of the queue's time and should have more influence.
 
-These choices matter because Union-Find does not need one unique spanning forest for syndrome faithfulness. Different forests can produce different valid corrections. If the engineering goal is bit identity, the forest construction itself must be deterministic.
+For a batch of N shots processed at R shots per second, the processing time is N divided by R. Sum those quantities separately for each backend and divide the totals. This uses the published rates as an illustrative planning model. Continue with the same list.
 
-## 4. The bit-identity theorem
+```python
+def relative_speed(queue):
+    cpu_cost = sum(10000 / row[4] for row in queue)
+    gpu_cost = sum(10000 / row[2] for row in queue)
+    return cpu_cost / gpu_cost
 
-For a graphlike code and a tested configuration, let `c_CPU(s)` be the unweighted CPU Union-Find correction and `c_GPU(s)` the unweighted batch-kernel correction.
-
-### Theorem, scoped
-
-The tested unweighted GPU path produces
-
-$$
-c_{GPU}(s) = c_{CPU}(s)
-$$
-
-bit for bit.
-
-### Proof idea
-
-The initial singleton clusters are identical. Deterministic rank and root rules make every merge identical. Ordered edge traversal makes each growth set identical. The resulting spanning forest is therefore identical, and ordered leaf-to-root peeling emits the same correction bits. Induction over growth rounds completes the equivalence.
-
-The scope is essential: the manual anchors the theorem to tested graphlike configurations and the CPU/GPU identity tests. It is not a universal statement about every GPU, driver, weighted mode, code family, or future kernel.
-
-## 5. Weighted paths are a separate claim
-
-The batch kernels accept DEM edge weights for weighted growth. The unweighted path carries the strongest bit-identity statement. The weighted path mirrors CPU weighted growth and is validated for equivalence on tested configurations, but it should not be silently described as the same bit-identity theorem without the configuration and test evidence.
-
-The same distinction applies to `CUDABpOsdDecoder`. It is a batched qLDPC path; the manual recommends the CPU single-shot path where a one-shot GPU launch would not amortize.
-
-## 6. Hardware and licensing gates
-
-`is_available()` answers whether the local runtime can see the relevant hardware. It does not answer whether the caller is licensed to construct the decoder. The v1.0.0 tier table documents GPU-enabled paths under the Enterprise tier, while distance caps are enforced in the Rust core.
-
-> **Update (QECTOR Mega v5.0.0), December 2026:** The 5 Linux `manylinux_2_35_x86_64` wheels of `qector-mega==5.0.0` ship precompiled with `--features full` (CUDA + OpenCL + MCP + gRPC + FPGA host). In build `r6`, `CUDABpOsdDecoder` was rewritten to `f64` with uploaded CPU $\phi(x)$ tables and no FMA contraction, achieving `0 / 3,400,000` discordant shots vs CPU `f64` on Tesla T4. GPU decoders unlock offline via the `gpu` capability (`admin@qector.store`).
-
-The published v1.0.0 wheels are CPU-only: 15 wheels on PyPI (CPython 3.9 through 3.13; Windows x86_64, manylinux x86_64, macOS arm64) with no CUDA binary inside (verified: each wheel carries a single native module of about 4 MB). CUDA and OpenCL are build-time feature gates, not published wheels; OpenCL remains a documented source-build path. Whether the local runtime can actually use a GPU is answered at runtime by `cuda_is_available()`, which the CPU fallback and the `AutoDecoder` controller consult before selecting a path.
-
-The manual also records a known GPU-context limitation: the native CUDA path and CuPy can use different CUDA contexts, and an intermittent access violation was observed under load on one tested configuration. The documented workaround is to run those workloads in separate processes, or hide the device for a monolithic suite.
-
-## 7. How to validate a GPU batch path
-
-A minimal validation record should include:
-
-```text
-code family and graphlike proof
-checks, qubits, detectors, and edges
-weighted or unweighted mode
-batch shape and syndrome dtype
-CPU reference class and GPU class
-GPU model, driver, runtime, OS, and package versions
-license tier and feature flags
-seed and generated syndromes
-H @ c == s result for every shot
-CPU/GPU byte comparison result
-raw output and SHA-256 hash
+print("one of each", round(relative_speed(rows), 2))
+print("first five", round(relative_speed(rows[:-1]), 2))
+print("last two", round(relative_speed(rows[-2:]), 2))
 ```
 
-The reproduction workflow in the manual enables the CUDA feature, runs the focused CPU/GPU identity test, and treats a skipped hardware-gated test as no GPU evidence.
+```text
+one of each 1.28
+first five 0.92
+last two 1.59
+```
 
-## 8. What not to publish from a local run
+Removing the last row changes the conclusion for the combined queue. The gross-code batch at 6 percent takes a large share of the modeled CPU work. A workload dominated by another code needs its own mixture. If the number of batches differs, multiply each term by its batch count.
 
-A local throughput number is not portable evidence. It depends on kernel version, compiler flags, GPU, driver, transfer path, batch size, warmup, and whether construction and memory movement were included. If a number is needed, publish the raw artifact with the full metadata, and report hot and cold paths separately.
+## Verify the answers before timing them
 
-The v1.0.0 manual deliberately withdraws earlier latency, throughput, memory, and VRAM figures whose artifacts did not survive a core fingerprint change. A blog post should preserve that caution rather than resurrecting the number in a new chart.
+Table 31 reports 4,743 shots where only one of the CPU and the earlier GPU implementation failed. Changing the precision, evaluation order and numerical functions brought the reported disagreement count to zero across 3.4 million shots. That change carried a cost. The r6 kernel took 2.4 to 4.3 times as long as the earlier kernel in the reported comparison.
 
-## Takeaway
+The [numerical parity article](/blog/23CudaF64GpuParity/) explains why two implementations of the same equations can separate. For an application test, save identical input rows, compare the outputs under the required scoring rule and record any refusals. Comparing only the two aggregate failure rates can conceal changes in individual predictions.
 
-GPU decoding starts with ownership and determinism. Private per-shot state, deterministic Union-Find rules, and a CPU reference make bit identity testable. The claim then remains properly scoped: unweighted graphlike identity on tested configurations, weighted equivalence where tested, and no universal speed promise. That is a stronger engineering story than a headline rate without an artifact.
+## Plan a measurement on a different machine
 
-## Reference
+Start with a CPU baseline using the [actual thread count](/blog/34BatchThreads/). Record the batch size and whether construction is included. Measure the first call separately if loading a runtime or compiling a kernel matters to your application. Then measure repeated calls with the same model. Include the time needed to accumulate a batch when feedback must arrive before a deadline.
 
-Guillaume Lessard, *QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine*, v1.0.0, August 2026. DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046).
+The GPU classes need the Linux wheel and the `gpu` capability. A successful import alone says little about whether the runtime can use the required device. Keep failures visible and identify the backend that actually produced each result.
+
+Keep the host-to-host boundary fixed when repeating the comparison. If an application queues several batches asynchronously, wait for their outputs before stopping the measurement. Counting submissions alone can make a growing queue look like completed work. Record the number of completed rows alongside any elapsed time.
+
+## Limits
+
+The only device represented here is the release team's Tesla T4. No GPU experiment was run for this article. The queue calculation assumes sequential execution, unchanged rates and no additional setup between jobs. It says nothing about another GPU, a smaller batch, concurrent jobs or single-shot latency. No outside reproduction is claimed.
+
+## References
+
+- [Release test results](https://doi.org/10.5281/zenodo.25176184)
+- [White paper](https://doi.org/10.5281/zenodo.25178874)
+- [User manual](https://doi.org/10.5281/zenodo.25175013)

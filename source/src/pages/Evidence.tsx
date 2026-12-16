@@ -80,13 +80,13 @@ export default function Evidence() {
     <>
       <SEO
         title={`Evidence and reports · QECTOR Mega v${MEGA_VERSION}`}
-        description="The measurements behind QECTOR Mega v5.0.0, each with its source: charts on identical shots, five archived records with permanent DOIs, what was tested and what was not."
+        description={`Read the QECTOR Mega v${MEGA_VERSION} release tests, paired decoder benchmarks and NVIDIA Tesla T4 results, with links to the data and limits of each comparison.`}
       />
 
       <PageHero
         narrow
         eyebrow="Evidence"
-        title="Every number on this site, with its source."
+        title={`QECTOR Mega v${MEGA_VERSION} test results`}
         lead={
           <>
             The measurements of QECTOR Mega v{MEGA_VERSION} come from one release build, r6, and are archived in five
@@ -259,7 +259,7 @@ export default function Evidence() {
       </section>
 
       {/* 05 · v3 archive */}
-      <section className="section-feature section-padding pb-20" aria-labelledby="evidence-v3">
+      <section className="section-feature section-padding pb-20" aria-labelledby="evidence-v3" data-nosnippet="">
         <div className="max-w-6xl mx-auto">
           <SectionHeader
             id="evidence-v3"

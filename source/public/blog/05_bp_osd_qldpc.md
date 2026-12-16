@@ -1,165 +1,90 @@
-# BP-OSD for qLDPC: When Matching Stops Being the Right Abstraction
+# When one flip touches three checks, try BP-OSD
 
 Author: Guillaume Lessard / qector.store  
-Source: QECTOR Decoder v3 Reference Manual v1.0.0  
-Date: August 2026  
-DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046)  
-Tags: qLDPC, BP-OSD, belief propagation, ordered statistics, GF(2), hypergraphs
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [White paper](https://doi.org/10.5281/zenodo.25178874) · [User manual](https://doi.org/10.5281/zenodo.25175013) · [Release test results](https://doi.org/10.5281/zenodo.25176184)
 
-## Abstract
+One bit flips and three checks fire together. If you draw an ordinary graph with checks as vertices, where should the edge for that flip end? Giving it only two endpoints loses one of the observations. Treating it as three independent flips changes the probability of the event.
 
-Minimum-weight matching is natural when each fault mechanism touches at most two detectors. Quantum LDPC and other non-graphlike codes do not provide that guarantee. BP-OSD is QECTOR's general GF(2) path: belief propagation supplies a reliability ordering, then ordered-statistics decoding solves a residual linear system. The design separation matters: beliefs choose a candidate representative, while the algebraic solve restores syndrome faithfulness. This post derives the log-domain update, the OSD-0/OSD-W stages, and the residual-solve theorem, then explains the numerical, batching, and claim boundaries documented in v1.0.0.
+A different drawing helps. Give each bit a vertex of its own and connect it to every check that reads it. The bit can now have three neighbors or thirty. This is a Tanner graph. Belief propagation passes information along those connections, and ordered-statistics decoding can turn an inconclusive set of messages into a solution of the parity equations.
 
-## 1. Why hyperedges change the decoder choice
+## A sparse matrix can still contain difficult columns
 
-Let a column of `H` describe one fault mechanism. If that column has weight two, it can be drawn as a graph edge between two detectors. If it has weight three or more, it is a hyperedge. Pairing its detectors independently loses the fact that one mechanism caused all of them.
+Low-density parity-check means that the check matrix contains relatively few ones. For a family of codes the row and column weights can stay bounded while the block gets longer. The term qLDPC refers to the quantum case. A column with three ones is still sparse in a large matrix, but it cannot represent one ordinary edge in a graph of checks.
 
-QECTOR uses the structural rule
+We will use one binary sector of the seven-qubit Steane code as a small example. Its three rows contain the three binary digits of the numbers one through seven, written one number per column. Every nonzero three-bit syndrome has a corresponding single-bit error. The last column reaches all three checks. The [Steane walkthrough](/blog/11SteaneWorkedDecode/) explains how this becomes a quantum code.
 
-```text
-max qubit/check degree <= 2  -> graphlike decoders may be eligible
-any degree > 2               -> matching is ineligible; use BP-OSD
+## What a message says
+
+Suppose a check reads bits A, B and C and reports odd parity. If B and C both look very likely to be zero, the check has evidence that A is one. If B becomes very likely to be one instead, the same odd reading favors A being zero. If B is a fair coin and independent of C, the check tells A nothing.
+
+For a numerical example, let B and C independently flip with probability 0.1. Their parity is odd with probability twice 0.1 times 0.9, or 0.18. It is even with probability 0.82. For an odd reading the likelihood contributed by this check favors A being one by a factor of 0.82 divided by 0.18. A strong prior belief that A is zero can still outweigh that evidence.
+
+The message back to A excludes the information A sent to that check. Otherwise the check could simply return A's own opinion as new evidence. On a tree the separate branches supply independent information under the usual independent noise model. On a graph with loops, information can return by a longer route. Hard decisions made bit by bit may still violate some checks.
+
+## How a ranking becomes a solution
+
+Ordered-statistics decoding, abbreviated OSD, uses reliability information to guide a linear solve. Choose independent columns that can absorb the remaining parity constraints. Once values for the other columns are fixed, elimination over binary arithmetic determines the pivot values. Addition here means XOR.
+
+Our example has particularly easy pivots. The columns numbered 1, 2 and 4 in one-based indexing are unit vectors. For a syndrome of three ones, setting all nonpivot bits to zero selects those three columns. Allowing column 7 instead can explain the entire syndrome with one flip. This illustrates why the choice of columns and candidate assignments matters. The library chooses its own ranking.
+
+Use NumPy and QECTOR Mega 5.0.0. Both orders below need no key. Run the blocks in order.
+
+```python
+import numpy as np
+import qector_mega as qm
+
+H = np.array([[(i >> j) & 1 for i in range(1, 8)]
+              for j in range(3)], dtype=np.uint8)
+checks = [np.flatnonzero(row).tolist() for row in H]
+for support in ([0, 1, 3], [6]):
+    print(support, H[:, support].sum(axis=1) % 2)
+print("column weights", H.sum(axis=0))
 ```
 
-The BP-OSD contract is expressed for an arbitrary reachable GF(2) matrix. This is why it is the correct fallback for qLDPC, color-code, and general hypergraph inputs.
-
-## 2. Belief propagation in the log domain
-
-For each qubit `q`, the prior log-likelihood ratio is combined with messages from neighboring checks. With `m_(q->c)` and `m_(c->q)` denoting variable-to-check and check-to-variable messages, the exact sum-product check update uses
-
-$$
-m_{c\to q} = \operatorname{sgn}\left(\prod_{q'\in N(c)\setminus q}m_{q'\to c}\right)
-\phi\left(\sum_{q'\in N(c)\setminus q}\phi(|m_{q'\to c}|)\right),
-$$
-
-where
-
-$$
-\phi(x) = -\log\left(\tanh\frac{x}{2}\right) = \log\coth\frac{x}{2}.
-$$
-
-The posterior reliability is
-
-$$
-\gamma_q = \operatorname{LLR}_{prior}(q) + \sum_{c\in N(q)}m_{c\to q}.
-$$
-
-The decoder hard-decodes from the signs of `gamma`. If that hard decision already satisfies `H e = s`, it can return immediately. Otherwise it passes the residual to OSD.
-
-QECTOR also documents min-sum as an opt-in approximation and a relay (layered) schedule in which checks are processed sequentially. These are schedule choices; they do not remove the need for the faithful post-process.
-
-## 3. Ordered statistics decoding
-
-OSD uses BP for ranking rather than treating BP's hard decision as infallible.
-
-1. Sort qubit columns by ascending `|gamma_q|`, so the least reliable columns are known.
-2. Extract a rank-`r` independent column basis of `H` using GF(2) elimination.
-3. Keep BP's hard decisions on the fixed/free portion according to the implementation's basis convention.
-4. Solve the basis for the residual syndrome.
-5. For OSD-W, sweep combinations among a width
-
-   $$
-   W = \max(2\,\text{osd\_order}, 6)
-   $$
-
-   of the least-reliable columns and retain the lowest-weight faithful candidate.
-
-OSD-0 performs one residual solve. Higher order adds a search over selected reliability perturbations. The search changes which representative is preferred; it does not change the syndrome equation every candidate must satisfy.
-
-## 4. The residual-solve theorem
-
-Let `B` be a rank-`r` column basis of `H`. Suppose the fixed columns contribute `H_fixed e_fixed`. Define
-
-$$
-s_{eff} = s + H_{fixed}e_{fixed} \pmod 2.
-$$
-
-The OSD stage solves
-
-$$
-H_B e_B = s_{eff} \pmod 2.
-$$
-
-### Theorem
-
-If `s` is reachable, every OSD candidate constructed from a consistent residual solve satisfies `Hc = s (mod 2)`.
-
-### Proof
-
-Reachability means `s` lies in the column space of `H`. The fixed contribution also lies in that column space, so their sum `s_eff` remains in it. Because `B` is a full-rank column basis, the residual system has a solution for every reachable residual. Reconstructing the full correction gives
-
-$$
-Hc = H_{fixed}e_{fixed} + H_B e_B
-    = H_{fixed}e_{fixed} + s_{eff}
-    = s \pmod 2.
-$$
-
-BP convergence therefore affects which candidate the decoder prefers, but not whether the OSD candidate reproduces the reachable syndrome.
-
-## 5. What OSD does and does not optimize
-
-The reliability ordering is a proxy for the probability of each error bit. OSD-W can search multiple low-reliability combinations and select a lower-weight candidate. In a degenerate quantum code, the goal is not raw-vector equality with the sampled error. The residual must land in the correct logical coset:
-
-$$
-c + e \in \operatorname{im}(H^T)
-$$
-
-for logical success. Faithfulness only establishes `c + e in ker(H)`.
-
-The division of labour is:
-
-| Stage | Question answered |
-|---|---|
-| BP | Which qubits look reliable or ambiguous? |
-| GF(2) basis solve | Can the residual syndrome be satisfied exactly? |
-| OSD-W search | Which faithful representative has the best available weight? |
-| Logical scoring | Did the residual stay in the stabilizer coset? |
-
-## 6. Numerical stability and implementation scope
-
-The manual records two check-node rules, exact sum-product and min-sum, plus a relay schedule. The Rust implementation evaluates the box-plus function exactly in a small range and uses a tabulated interpolation path over a larger range. The relevant evidence is numerical-stability testing, not a universal floating-point guarantee across arbitrary hardware.
-
-On the Python surface, `BpOsdDecoder` exposes `bp_method` ("relay" selects the layered schedule) and an adjustable `osd_lambda`. The batch path can run BP over a batch on a usable GPU and send only non-converged shots through the exact GF(2) post-process. Two bounds apply: the published 1.0.0 wheels are CPU-only, so GPU paths are build-time feature gates whose runtime availability is reported by `cuda_is_available()`; and without a usable device the batch path falls back to NumPy with the same validity contract. The single-shot path is CPU-oriented because a GPU launch is not assumed to amortize for one syndrome.
-
-## 7. Complexity language that stays honest
-
-The manual describes the dominant terms as BP message work plus GF(2) elimination and any OSD-W search. A compact workload-level expression is
-
-$$
-O(I_{BP}E + r^3 + \text{OSD search work}),
-$$
-
-where `I_BP` is the iteration count, `E` the Tanner-graph edge count, and `r` the matrix rank. These terms explain tuning pressure; they are not a wall-clock result.
-
-An evaluation must state the matrix, rank, message schedule, damping or min-sum choice, OSD order, dtype, batch size, device, seed, and artifact. A qLDPC result without those details is difficult to reproduce and should not be presented as a general threshold.
-
-## 8. A small residual example
-
-Take
-
-$$
-H = \begin{bmatrix}1&1&0\\0&1&1\end{bmatrix},\qquad s = [1,0].
-$$
-
-If the hard decision is `[1,0,0]`, it already satisfies the syndrome. If BP instead proposes `[0,1,0]`, then
-
 ```text
-H @ [0, 1, 0] = [1, 1]
-residual = [1, 0] + [1, 1] = [0, 1]  (mod 2)
+[0, 1, 3] [1 1 1]
+[6] [1 1 1]
+column weights [1 1 2 1 2 2 3]
 ```
 
-Fix column 1 at its proposed value and use columns 0 and 2 as a basis. Column 2 contributes `[0,1]`, so the repaired candidate is `[0,1,1]`. Multiplication gives
+Now use each possible single flip as an input. The seven rows of an identity matrix place a single one in each possible position. Multiplying by the transpose of the check matrix gives one syndrome per row.
 
-```text
-H @ [0, 1, 1] = [1, 0]  (mod 2).
+```python
+errors = np.eye(7, dtype=np.uint8)
+shots = errors @ H.T % 2
+for order in (0, 4):
+    dec = qm.BPOSDDecoder(checks, 7, error_rate=0.05, osd_order=order)
+    answers = dec.batch_decode(shots)
+    print("order", order, "valid", np.all(answers @ H.T % 2 == shots),
+          "original recovered", np.all(answers == errors, axis=1).sum())
+    print("last correction", answers[-1])
 ```
 
-The hard decision was not faithful; the OSD residual solve was.
+```text
+order 0 valid True original recovered 6
+last correction [0 0 1 0 1 1 1]
+order 4 valid True original recovered 6
+last correction [0 0 1 0 1 1 1]
+```
 
-## Takeaway
+Both orders recover six of the seven original patterns. Look at the seventh row. After cancelling the true flip at position 6, the residual occupies positions 2, 4 and 5 in zero-based indexing. Their column labels 3, 5 and 6 XOR to zero. The residual therefore passes every check. Yet it has odd overlap with the all-qubit logical Z of this Steane code, so it changes the encoded bit. This is a concrete failure on a correctable input. Increasing the order did not fix it in this run.
 
-BP-OSD is not "matching with more messages." It is a different contract for a different matrix structure. BP supplies soft information, OSD supplies an exact GF(2) repair, and logical evaluation remains a coset question. That separation is what lets QECTOR handle non-graphlike checks without pretending that hyperedges are ordinary graph edges.
+Recovering the original bit string is a deliberately strict check here. On a larger quantum example two different strings can act identically on the logical state. For that question use the logical operators as in the [color-code example](/blog/35ColorCodeBpOsd/).
 
-## Reference
+## What to vary on a larger problem
 
-Guillaume Lessard, *QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine*, v1.0.0, August 2026. DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046).
+An order-zero solve gives a useful starting point. Higher orders explore more candidate assignments. Record the search method as well as the order. A combination sweep and exhaustive enumeration over a selected group of columns have different costs. Keep the input rows fixed while changing these settings. A decoder can also finish during belief propagation, so the output alone cannot tell you how often it reached OSD.
+
+Numerical details matter when messages become strong. In the product form a hyperbolic tangent can saturate at one. The [gross-code analysis](/blog/22QldpcGrossCodeOverflow/) follows that calculation and describes the alternative used in the release. A benefit measured where messages reach that regime should not be assumed for every sparse code.
+
+## Limits
+
+The demonstration uses all seven single-bit inputs on one sector with perfect measurements. It does not test both Pauli components, measure convergence on a large graph or establish the best order for a workload. The hand-selected pivots illustrate binary elimination. They do not expose an internal trace of the library. A consistent solution may still differ from the physical error by a logical operation.
+
+## References
+
+- [White paper](https://doi.org/10.5281/zenodo.25178874)
+- [User manual](https://doi.org/10.5281/zenodo.25175013)
+- [Release test results](https://doi.org/10.5281/zenodo.25176184)

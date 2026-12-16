@@ -1,137 +1,136 @@
-# Detector Error Models: From Fault Mechanisms to a Decoder Graph
+# From a Stim circuit to a logical prediction
 
-Author: Guillaume Lessard  
-Series: QECTOR Decoder v3 companion notes, Post 13  
-Source: QECTOR Decoder v3 Reference Manual v1.0.0  
-Date: August 2026  
-DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046)
-Tags: detector error model, Stim, graph collapse, observables, QEC tooling
+Author: Guillaume Lessard / qector.store  
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [User manual](https://doi.org/10.5281/zenodo.25175013) · [White paper](https://doi.org/10.5281/zenodo.25178874)
 
-## Abstract
+A row of detector readings tells you which comparisons surprised you. The quantity you want to know may be a single bit at the end of a circuit. How does a decoder get from one to the other?
 
-A decoder cannot choose sensible paths from a circuit without a machine-readable description of that circuit's fault mechanisms. A detector error model (DEM) provides the description: rows are detectors, columns are mechanisms, and each mechanism carries a prior probability and an observable effect. This post follows QECTOR's DEM pipeline from parsing and graphlike classification through parallel-edge collapse, likelihood weights, prior recalibration, and decoder construction.
+Stim can describe a circuit in terms of the faults that change its detectors and logical observables. This description is a detector error model, usually shortened to DEM. It supplies the link between the evidence that is available to a decoder and the outcome that the decoder has to predict.
 
-## 1. The DEM as a matrix
+## Read a three-line model
 
-Represent a DEM by a binary matrix `H_DEM`:
+Consider two detectors and one logical observable. Imagine three possible fault mechanisms. One flips the first detector, one flips both, and the last flips the second detector and the logical observable. Each acts independently with probability one percent in this model.
 
-- one row per detector;
-- one column per fault mechanism;
-- `H[d,m] = 1` when mechanism `m` flips detector `d`.
-
-The syndrome is a vector of fired detectors. A correction is a selection of mechanism columns whose XOR reproduces that vector.
-
-The parser described by the manual handles `error`, `detector`, `logical_observable`, `shift_detectors`, and `repeat` blocks. It can parse a Stim DEM object or DEM text without requiring Stim to be installed at parse time.
-
-## 2. Graphlike classification
-
-The column weight is the structural test:
-
-```text
-weight <= 2  -> graph edge or boundary edge
-weight > 2   -> hyperedge; matching is not valid
-```
-
-This classification must happen before constructing a matching decoder. Decomposing a hyperedge into pairwise edges silently changes the fault model and can change the logical result. QECTOR routes non-graphlike models to BP-OSD.
-
-## 3. Likelihood weights
-
-Each mechanism with probability `p` receives
-
-$$
-w = \log\left(\frac{1-p}{p}\right).
-$$
-
-For a graphlike model, a shortest path under these weights is the most likely chain under the independent-mechanism model the DEM encodes. A matching decoder then optimizes over pairings of detector defects.
-
-Weights are not optional decoration. If one mechanism has probability `1e-4` and another has probability `1e-2`, their weights are approximately `9.21` and `4.60`. Treating them as equal erases information the circuit model already supplied.
-
-## 4. Collapsing parallel mechanisms
-
-Circuit decomposition can create multiple independent mechanisms connecting the same detector pair. QECTOR collapses them for graphlike decoding with the independent-XOR rule:
-
-$$
-p = p_1(1-p_2) + p_2(1-p_1).
-$$
-
-For `p1=0.01` and `p2=0.02`:
-
-$$
-p = 0.01(0.98)+0.02(0.99)=0.0296.
-$$
-
-The collapsed edge receives `log((1-p)/p)`. The manual also documents which observable set survives: the set belonging to the most likely member of the parallel group. The rule is covered by dedicated DEM-collapse fixtures.
-
-## 5. Observables are not detector rows
-
-Detectors tell the decoder which parity constraints fired. Logical observables tell the scoring harness whether the predicted logical outcome differs from the sampled outcome. Conflating them is a common source of wrong LER numbers.
-
-The DEM therefore carries both:
-
-```text
-detector incidence: used to build H and decode
-observable incidence: used to score logical outcomes
-```
-
-This separation is the practical reason QECTOR rejects `correction != error` as a logical-error metric.
-
-## 6. Prior recalibration
-
-If observed detector events are available, the manual describes simple prior estimators:
-
-- for a weight-1 mechanism, use the detector firing rate;
-- for a weight-2 mechanism, estimate the correlated XOR probability `P_xor = 2p(1-p)` and invert
-
-  $$
-  p = \frac{1-\sqrt{1-2P_{xor}}}{2};
-  $$
-
-- for a hyperedge, use the maximum firing rate among its detectors as the documented conservative estimate.
-
-Recalibration changes the weights and therefore the selected representative. It does not remove the need to validate `Hc=s`, nor to score logical observables under a declared experiment.
-
-## 7. A safe construction workflow
+The following blocks run together with Stim, NumPy and QECTOR Mega 5.0.0. The decoder needs no key. The numbers after D identify detectors. L0 represents a flip of logical observable zero relative to its reference value.
 
 ```python
-from qector_decoder_v3 import dem
+import numpy as np
+import stim
+import qector_mega as qm
 
-model = dem.from_stim(
-    circuit.detector_error_model(decompose_errors=True)
-)
-
-if model.is_graphlike:
-    model = model.collapse_to_graph()
-    decoder = model.make_decoder("blossom")
-else:
-    decoder = model.make_decoder("bposd")
+small = stim.DetectorErrorModel("""
+    error(0.01) D0
+    error(0.01) D0 D1
+    error(0.01) D1 L0
+""")
+decoder = qm.DemDecoder.from_dem_str(str(small))
+events = np.array([[0, 0], [1, 0], [0, 1], [1, 1]], dtype=np.uint8)
+print(decoder.num_detectors, decoder.num_observables)
+print(decoder.decode_batch_to_observables(events).ravel())
 ```
-
-The method names (`from_stim`, `is_graphlike`, `collapse_to_graph`, `make_decoder`) are confirmed in the v1.0.0 API; check the installed package for the full option set. The structural guard is the important part: never force a matching decoder onto a hypergraph model.
-
-## 8. DEM audit fields
-
-For a reproducible DEM-derived result, record:
 
 ```text
-source circuit or DEM text
-Stim version, if used
-decompose_errors setting
-raw mechanism count
-graphlike status
-collapsed mechanism count
-probability and weight convention
-observable mapping
-code distance and rounds
-decoder class and seed
-raw results and SHA-256
+2 1
+[0 0 1 0]
 ```
 
-A DEM object without its construction settings is not enough to reproduce a circuit-level comparison.
+Look at the third row. Only D1 fired. The last mechanism explains it by itself and flips L0. The first two mechanisms together also explain it, because their D0 contributions cancel. That pair leaves L0 alone. At the probabilities above, the single mechanism is the cheaper explanation.
 
-## Takeaway
+This ambiguity is the reason a prediction can be wrong even when every detector is explained. A detector model describes possible consequences of faults. It cannot tell you which fault was actually sampled on a particular shot.
 
-The DEM is the bridge from a noisy circuit to a decoding problem. Parse mechanisms into columns, classify graphlike structure before choosing a solver, combine parallel probabilities correctly, keep observables for logical scoring, and record every transformation. The output is only as trustworthy as that pipeline.
+## Define the memory experiment
 
-## Reference
+A memory experiment prepares an encoded state, measures checks for several rounds and reads the data out. The distance controls the size of the code. The number of rounds controls how long we keep it running. These parameters happen to be equal below, but they have different meanings.
 
-Guillaume Lessard, *QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine*, v1.0.0, August 2026. DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046).
+The generated circuit adds depolarizing noise after Clifford gates. We have left the other optional noise parameters at their defaults. When recording a physical error probability, include the location where you applied it. A probability on every gate describes a different experiment from the same number applied only to data between rounds.
+
+```python
+circuit = stim.Circuit.generated(
+    "surface_code:rotated_memory_z",
+    distance=3, rounds=3, after_clifford_depolarization=0.005,
+)
+dem = circuit.detector_error_model(decompose_errors=True)
+dec = qm.DemDecoder.from_dem_str(str(dem))
+print("detectors", circuit.num_detectors, dec.num_detectors)
+print("observables", circuit.num_observables, dec.num_observables)
+print("method", dec.method)
+```
+
+```text
+detectors 24 24
+observables 1 1
+method sparse_blossom
+```
+
+A single circuit fault can flip more than two detectors. A graph matcher needs pieces that each affect at most two. Asking Stim to decompose errors requests such a representation where possible. Components separated by a caret in one error instruction share a mechanism. Treating them independently can discard useful information. The [correlated matching article](/blog/24SparseBlossomSoftOutput/) explains the extra pass.
+
+An undecomposed model can take a different route through the decoder. Inspect the method after construction and check `hyperedge_route` if a mechanism touches more than two detectors. A different method changes the interpretation of a benchmark.
+
+## Keep the answer key out of the inputs
+
+Sample the circuit once. The detector sampler can return two arrays with identical row order. Give only the first array to the decoder. Convert it to contiguous unsigned bytes so one entry represents one detector reading. The second array stays aside until scoring.
+
+```python
+sampler = circuit.compile_detector_sampler(seed=7)
+raw, truth = sampler.sample(shots=2000, separate_observables=True)
+inputs = np.ascontiguousarray(raw, dtype=np.uint8)
+predicted = dec.decode_batch_to_observables(inputs)
+assert predicted.shape == truth.shape
+failed = np.any(predicted != truth, axis=1)
+print(inputs.shape, predicted.shape)
+print("failed shots", int(failed.sum()), "of", len(failed))
+```
+
+```text
+(2000, 24) (2000, 1)
+failed shots 11 of 2000
+```
+
+The shape assertion prevents a particularly confusing error. If one array has shape (2000,) and the other has shape (2000, 1), NumPy can compare each entry with every entry in the other array. The resulting square matrix still contains plausible-looking Boolean values. Comparing shapes first costs very little.
+
+The reduction along axis one counts a shot once when any predicted observable is wrong. Here there is only one observable. With several logical bits, counting individual wrong bits would give a different denominator. State the [logical error metric](/blog/15LogicalErrorRates/) before comparing results.
+
+## Inspect a failure without resampling
+
+The batch retained both arrays, so you can examine the first mismatch without asking the generator for the same noise a second time. Reuse the decoder and compare a single-row call with the corresponding batch prediction.
+
+```python
+indices = np.flatnonzero(failed)
+if indices.size:
+    j = int(indices[0])
+    again = dec.decode_to_observables(inputs[j])
+    print("fired detectors", np.flatnonzero(inputs[j]).tolist())
+    print("single agrees with batch", np.array_equal(again, predicted[j]))
+    print("prediction", predicted[j].tolist(), "truth", truth[j].astype(int).tolist())
+else:
+    print("no mismatches in sample")
+```
+
+```text
+fired detectors [5, 8, 9, 13]
+single agrees with batch True
+prediction [1] truth [0]
+```
+
+A match between call paths rules out one possible explanation for that particular failure. The inference can be consistent and still select the wrong logical class. Resist the temptation to adjust the probabilities until this row is repaired and then report the improved count on the original sample. Once the row influences the tuning it belongs to development data. Score the revised method on fresh shots.
+
+A mismatch between call paths would call for a different investigation. Save the exact detector bytes, check whether both calls have the same options and repeat with a one-row batch. This separates changes in shape from changes in the other rows.
+
+## Save enough to replay a failure
+
+Keep the circuit text, the actual DEM, the decoder options and the row index. Store the sampled detector and observable arrays together with their ordering. A seed helps repeat the example in a compatible environment, but changes to the sampler, vector instructions or how calls are split can change a seeded sample.
+
+If you compare two algorithms, reuse those arrays. If you compare two models of the same circuit, make sure they use the same detector numbering. Equal column counts alone cannot catch a permutation. The [integration example](/blog/20EcosystemIntegration/) checks the packed representation used by sinter against the byte-per-detector path.
+
+For this sample the separate call reproduced the batch prediction on the first failed shot. The prediction was one and the sampled logical flip was zero. The saved detector positions let you inspect this decision directly.
+
+## Limits
+
+The first model is a teaching example with three independent mechanisms. The second is a small simulated memory circuit at one noise setting. Neither establishes a hardware error rate or a threshold. A successful decomposition does not imply that the components of a fault occur independently. The printed count belongs to this sample and can change with the sampling environment.
+
+## References
+
+- [User manual](https://doi.org/10.5281/zenodo.25175013)
+- [White paper](https://doi.org/10.5281/zenodo.25178874)

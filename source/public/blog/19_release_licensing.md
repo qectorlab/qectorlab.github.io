@@ -1,130 +1,107 @@
-# Shipping a QEC Decoder Responsibly: API Stability, Wheels, and Deployment Gates
+# What a wheel installs and what a licence key enables
 
 Author: Guillaume Lessard / qector.store  
-Series: QECTOR Decoder v3 companion notes, Post 19  
-Source: QECTOR Decoder v3 Reference Manual v1.0.0  
-Date: August 2026  
-DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046)
-Tags: release engineering, API stability, licensing, deployment security, QEC software
+Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
+Date: December 2026  
+Sources: [User manual](https://doi.org/10.5281/zenodo.25175013) · [Wheel archive](https://doi.org/10.5281/zenodo.25227313) · [Linux wheel provenance](https://doi.org/10.5281/zenodo.25180612)
 
-## Abstract
+A package installation can succeed, the import can work and a decoder constructor can still refuse the request. These events answer three different questions. Can the Python environment load the wheel? Does the build include the requested backend? Is the requested capability available to this process?
 
-Research code becomes infrastructure when other people install it, automate it, and place it near sensitive circuits or hardware. The QECTOR v1.0.0 manual treats release engineering, licensing, API stability, and service hardening as part of the technical contract. This post summarizes those boundaries so an evaluator can tell a stable Python symbol from a provisional service surface, and a local research library from a network deployment.
+You can check the first and third questions without printing a key or sharing a machine identifier. We will use a small core decoder and a streaming constructor as contrasting examples, then look at what to keep in an installation record.
 
-## 1. API stability has layers
+## Select the artifact first
 
-The manual separates public surfaces into stable, provisional, and internal detail.
+A wheel is a built Python distribution. Its filename carries tags identifying the interpreter, binary interface and platform it targets. QECTOR Mega 5.0.0 ships seven wheels. Five target CPython 3.9 through 3.13 on Linux x86-64 with the manylinux 2.35 tag. The other two target 64-bit Windows on x86 and macOS 11 or later on Apple silicon through the stable Python binary interface.
 
-Stable symbols for the whole 1.x line include:
+The Linux wheels contain the GPU classes with their device paths. The Windows and macOS releases provide CPU decoding. A key cannot add a missing native implementation to a wheel. Conversely, having a class name available for import gives no assurance that the machine has its runtime libraries or a usable device.
 
-```text
-UnionFindDecoder, BlossomDecoder, SparseBlossomDecoder
-NativeAutoDecoder
-the five generate_*_code_checks helpers
-set_license_key, get_license_info
-the Sinter and qiskit-qec entry points
-DecodeResult
+The [installer page](/installer/) lists the release files. Record the actual filename you selected and its published digest. A version string alone cannot distinguish the seven builds. When working in a notebook, make sure the installer and the notebook kernel refer to the same environment.
+
+## Inspect a process with no key
+
+Run the examples in a fresh environment where no key is configured. They use NumPy and QECTOR Mega 5.0.0. A process with additional capabilities will naturally report a different feature list and can take a different branch in the last example.
+
+The first check compares the distribution metadata with the version exported by the imported module. It prints only the version and feature names. There is no need to dump a complete licence record in a support ticket.
+
+```python
+from importlib.metadata import version
+import numpy as np
+import qector_mega as qm
+
+print("distribution", version("qector-mega"))
+print("module", qm.__version__)
+print("features", qm.license_info()["features"])
 ```
 
-Provisional or workload-sensitive surfaces include batch aliases, AutoDecoder ordering, streaming constructors, BP-OSD tuning kwargs, GPU batch constructors, and network surfaces. A provisional symbol is supported and tested, but its exact shape may change in a 1.x release with a changelog note.
-
-The distinction lets downstream teams plan upgrades without treating every experimental option as frozen.
-
-## 2. Wheels only
-
-The 1.0.0 release (published 2026-08-06) ships deterministic binary wheels on PyPI and no source distribution: 15 wheels covering CPython 3.9 through 3.13 on Windows (win_amd64), Linux (manylinux x86_64), and macOS (arm64), with `requires-python >= 3.9` and a PolyForm-Noncommercial-1.0.0 license. The proprietary Rust core is delivered into the build pipeline through a chunked, hash-anchored packaging mechanism, and the manifest is checked before building so stale or corrupted input fails explicitly.
-
-The user-facing implication is simple:
-
 ```text
-pip install -> resolve a supported wheel
-wheel smoke -> import, decode, assert H @ c == s
+distribution 5.0.0
+module 5.0.0
+features ['core']
 ```
 
-Read the platform and feature flags from the release notes of the installed version. No CUDA wheel is published for 1.0.0: do not assume a GPU is present, and do not assume an OpenCL wheel exists when the manual says OpenCL requires a source build.
+The distribution name contains a hyphen. The import uses an underscore. If the versions differ, investigate which environment supplied the module before looking at a capability. Restart a long-lived interpreter after changing its installed extension.
 
-## 3. License tiers are enforced locally
+## Check an actual decode
 
-The v1.0.0 manual documents these distance caps:
+A small known input tests more of the installation than importing a name. Here the two middle sensors report a discrepancy and flipping the middle bit accounts for both. The last line also checks that the answer reproduces the input.
 
-| Tier | Maximum distance | GPU batch |
-|---|---:|---|
-| Community | 7 | No |
-| Pro | 19 | No |
-| Enterprise | 63 | Yes |
-
-> **Update (QECTOR Mega v5.0.0), December 2026:** QECTOR Mega v5.0.0 (`qector-mega==5.0.0`, `SPDX: LicenseRef-Qector-Proprietary`) supersedes legacy v3 distance caps with 12 offline Ed25519 `QM4..` capability gates (`~/.config/qector/license.key`) across 7 prebuilt wheels (Linux, Windows, macOS) with published `SHA256SUMS` and CycloneDX SBOMs (`doi:10.5281/zenodo.25180612`). Commercial licensing is handled directly via `admin@qector.store`.
-
-Tokens are verified offline in the Rust core using Ed25519, with expiry and an offline revocation list. Decoding never makes a blocking network call.
-
-Key resolution order:
-
-```text
-QECTOR_LICENSE_KEY
-QECTOR_LICENSE_FILE
-~/.qector/license.key
+```python
+checks = [[j, j + 1] for j in range(4)]
+row = np.array([0, 1, 1, 0], dtype=np.uint8)
+core = qm.SparseBlossomDecoder(checks, n_qubits=5)
+c = core.decode(row)
+print("answer", c)
+print("explains input", np.array_equal(c[:-1] ^ c[1:], row))
 ```
 
-An explicitly set but unreadable license-file path is invalid, not a silent downgrade. `QECTOR_ENFORCE=1` turns tier violations into hard errors; the default mode logs a warning. `QECTOR_SILENT=1` quiets the licensing output.
-
-Hardware availability and licensing are separate facts. A device probe can report a GPU even when the requested tier is not active.
-
-## 4. Pre-flight gates
-
-The documented release gates include:
-
-1. Rust tests with default and no-default features.
-2. Clippy with warnings denied.
-3. Python lint and format checks.
-4. The Python validation suite.
-5. Wheel import/decode smoke testing.
-6. Dependency audit according to release policy.
-
-The wheel smoke test matters most for a proprietary core: it validates the artifact users install, not just the source tree that built it.
-
-## 5. Local library versus service
-
-| Mode | Status | Guidance |
-|---|---|---|
-| Local CPU library | Supported public path | Preferred for research and evaluation |
-| CUDA/OpenCL batch | Optional local path | Controlled driver/runtime setup |
-| Docker REST | Demo/local service | Do not expose directly to the public internet |
-| gRPC/MCP/metrics | Feature-gated | Deployment review required |
-| SaaS/hosted API | Contact-only beta | Separate commercial agreement and hardening |
-| OEM/embedded | Contact-only partner path | Validate hardware and support scope |
-
-Transport wrappers reuse the same decoder contracts, but transport security is not inherited from the local library.
-
-## 6. Service hardening checklist
-
-Before a network-accessible deployment:
-
 ```text
-pin the release and Cargo.lock
-generate dependency inventories
-disable unused optional services and GPU features
-run import and local correctness smoke tests
-place the service behind TLS and a reverse proxy
-authenticate and authorize clients
-enforce request size, rate, timeout, and resource limits
-redact customer inputs and proprietary circuits from logs
-document owner, rollback, update, and incident paths
+answer [0 0 1 0 0]
+explains input True
 ```
 
-The manual notes built-in request and frame caps on some surfaces, but treats them as necessary rather than sufficient hardening.
+The core group contains 35 classes available with no key in this release. It includes matching and Union-Find, as well as BP-OSD at orders zero through four. Higher BP-OSD orders five through eight require `qldpc_advanced`. An argument change can therefore introduce a new capability requirement even when the class name stays the same.
 
-## 7. Commercial boundaries
+## Check the boundary at construction
 
-Network use, hosted APIs, OEM integration, internal commercial use, product integration, paid consulting, and commercial benchmarking require the written commercial scope described by the project. A public post can explain the boundary without embedding tokens, private keys, customer circuits, or internal fulfillment details.
+A streaming decoder keeps state between measurement rounds. It belongs to the `streaming_realtime` group. Continue with the same checks and capture the exception type. In a real program, preserve the diagnostic locally because a configuration error can also indicate an invalid argument.
 
-## 8. Version promotion
+```python
+try:
+    stream = qm.StreamingDecoder(checks, n_qubits=5, window=3)
+except qm.ConfigError as exc:
+    print(type(exc).__name__)
+    print("mentions capability", "streaming_realtime" in str(exc))
+else:
+    print("stream constructed")
+```
 
-A provisional symbol becomes stable only after a dated promotion entry, the same property, regression, and example test bar, an update to the stable API document, and a changelog note. The process generalizes: it turns "we have used this for a while" into an auditable compatibility decision.
+```text
+ConfigError
+mentions capability True
+```
 
-## Takeaway
+The preceding core test and the capability name together narrow the diagnosis. Reinstalling an identical wheel will leave an absent capability absent. If the application must process successive rounds, check the [windowed decoding example](/blog/32StreamingWindows/) for the data format and lifecycle as well.
 
-Shipping a decoder responsibly means shipping the artifact, its compatibility promise, its license boundary, and its deployment assumptions. Wheels, tests, offline token verification, service hardening, and promotion rules are not administrative extras; they are what make a research decoder safe to integrate.
+## Where the key comes from
 
-## Reference
+The manual lists four sources in priority order. An explicit activation inside the process comes first, followed by `QECTOR_LICENSE_KEY`, then the file named by `QECTOR_LICENSE_FILE`, then the default file at `.config/qector/license.key` under the user’s home directory. A stale setting earlier in the list can explain why changing a later file appears to have no effect.
 
-Guillaume Lessard, *QECTOR Decoder v3: Syndrome-Faithful Decoding - Foundations, Algorithms, and Architecture of a Fifteen-Backend Quantum Error Correction Engine*, v1.0.0, August 2026. DOI: [10.5281/zenodo.21941046](https://doi.org/10.5281/zenodo.21941046).
+For a reproducible diagnostic, start a fresh process with the intended source configured. Record the source category and required feature name. Keep the token out of notebook cells, terminal transcripts, screenshots, bug reports and version control. Check the environment seen by the actual worker if a job starts multiple processes.
+
+The manual describes local signature verification. It also distinguishes runtime capabilities from the terms covering use and distribution. The compiled wheels are proprietary. A successful call establishes which functionality ran. Consult the [licence page](/license/) and the applicable agreement for the scope of permitted use.
+
+## What to send when asking for help
+
+A useful report includes the exact wheel name, Python and NumPy versions, operating system, class and constructor arguments, exception type and a minimal synthetic input. Include whether the small core example worked. Remove identifiers and secrets from any message before sharing it. The [typed error guide](/blog/30HandlingDecoderErrors/) separates invalid inputs from resource and backend problems.
+
+For a batch job, save this small diagnostic at startup with the run configuration. If one worker fails while the others succeed, compare the module version, available feature names and environment configuration on the affected process. A test from a different interactive session cannot establish what that worker loaded. Rerun the minimal example under the same interpreter and account as the job. This also keeps private experiment data out of the initial investigation.
+
+## Limits
+
+This walkthrough covers a no-key process and one core correction. It does not test activation, renewal, device availability or every platform wheel. The release inventory refers to version 5.0.0. Other versions can have different tags and capability assignments. The examples cannot determine the rights granted by an individual agreement.
+
+## References
+
+- [User manual](https://doi.org/10.5281/zenodo.25175013)
+- [Wheel archive](https://doi.org/10.5281/zenodo.25227313)
+- [Linux wheel provenance](https://doi.org/10.5281/zenodo.25180612)

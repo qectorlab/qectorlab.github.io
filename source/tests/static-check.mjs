@@ -43,6 +43,10 @@ const scan = (text) => {
   for (const a of assets) if (!reachable.has(a) && text.includes(a)) { reachable.add(a); queue.push(a); }
 };
 
+// Historical comparisons stay readable, but search snippets should describe the release on the home page.
+const release = readFileSync(join(dist, 'index.html'), 'utf8').match(/<title>(QECTOR Mega v[\d.]+)/)?.[1];
+const releasePages = new Set(['about', 'docs', 'manual', 'evidence'].map((name) => `/${name}/index.html`));
+
 let inlineScripts = 0;
 let dataBlocks = 0;
 let prerendered = 0;
@@ -84,6 +88,22 @@ for (const file of htmlFiles) {
   }
   if (!/<title>[^<]{5,}<\/title>/.test(html)) problems.push(`${rel}: missing title`);
   if (!/http-equiv="refresh"/.test(html) && !/<meta name="description" content="[^"]{20,}"/.test(html)) problems.push(`${rel}: missing description`);
+  if (releasePages.has(rel)) {
+    const labels = [
+      html.match(/<title>([^<]+)<\/title>/)?.[1],
+      html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1],
+      html.match(/<meta name="description" content="([^"]+)"/)?.[1],
+      ...[...html.matchAll(/<meta (?:name|property)="(?:og|twitter):(?:title|description)" content="([^"]+)"/g)]
+        .map((match) => match[1]),
+    ];
+    if (!release || labels.length !== 7 || labels.some((label) => !label?.includes(release))) {
+      problems.push(`${rel}: heading and search or social metadata must name the current release`);
+    }
+    const eligible = html.replace(/<section\b[^>]*\bdata-nosnippet[^>]*>[\s\S]*?<\/section>/g, '');
+    if (/qector-decoder-v3|QECTOR Decoder v3|PolyForm Noncommercial|17 decoders|\$79\/mo/i.test(eligible)) {
+      problems.push(`${rel}: legacy product text outside the archive`);
+    }
+  }
   const noindex = /<meta name="robots" content="noindex/.test(html);
   const canonicals = (html.match(/<link rel="canonical"/g) || []).length;
   if (!noindex && canonicals !== 1) problems.push(`${rel}: ${canonicals} canonical links`);

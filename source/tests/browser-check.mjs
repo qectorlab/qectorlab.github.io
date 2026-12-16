@@ -162,6 +162,18 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         }
       }
       if (route === '/blog') {
+        const demo = page.getByRole('group', { name: 'Five-bit repetition code' });
+        const syndrome = demo.getByRole('status');
+        await demo.getByRole('button', { name: 'Bit 3' }).click();
+        if (await syndrome.textContent() !== 'Syndrome 0000') issues.push('middle bit did not clear the syndrome');
+        await demo.getByRole('button', { name: 'Bit 1' }).click();
+        if (await syndrome.textContent() !== 'Syndrome 1000') issues.push('boundary bit changed the wrong check');
+        await demo.getByRole('button', { name: 'Reset' }).click();
+        if (await syndrome.textContent() !== 'Syndrome 0110') issues.push('parity example did not reset');
+        const newCount = await page.locator('.post-row__new').count();
+        await page.getByRole('button', { name: 'New', exact: true }).click();
+        if (!newCount || await page.locator('main .post-row').count() !== newCount) issues.push('new article filter failed');
+        await page.getByRole('button', { name: 'All', exact: true }).click();
         await page.getByRole('searchbox').fill('same 2,000 shots');
         if (await page.locator('main h2').count() !== 1) issues.push('article search failed');
         await page.getByRole('button', {name: 'Clear filters'}).click();
