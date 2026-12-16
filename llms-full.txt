@@ -12,7 +12,7 @@ QECTOR Mega v5.0.0 (`qector-mega==5.0.0`, released 2026-12-15, `SPDX: LicenseRef
 6. `qector_mega-5.0.0-cp39-abi3-macosx_11_0_arm64.whl` · `5dd8048a1625be6eee4244924acb6104fff8f93985b66f06381bd074d86b5a06` (`wheel_macos`, 203-crate SBOM)
 7. `qector_mega-5.0.0-cp39-abi3-win_amd64.whl` · `45ac70872bfd67fbe5a70a24bfe7e3d15b53638821617ef636a37ba9714d5ca0` (`wheel_windows`, 203-crate SBOM)
 
-Linux requires CPython 3.9 to 3.13. Windows x64 and macOS arm64 require CPython 3.9+. All builds require NumPy >= 1.24 (`uint8` arrays only; lists raise `TypeError`). Closed-source wheels only; no sdist.
+Linux requires CPython 3.9 to 3.13. Windows x64 and macOS arm64 require CPython 3.9+. All builds require NumPy >= 1.24 (`uint8` arrays only; lists raise `TypeError`). Closed-source wheels only; no sdist. The Linux wheels are tagged `manylinux_2_35` (glibc 2.35 or newer). On an interpreter without a wheel (CPython 3.14 on Linux, Linux ARM64, Alpine/musl, Intel Macs) `pip` answers "No matching distribution found for qector-mega"; in an environment created by `uv venv`, which has no pip of its own, install with `uv pip install qector-mega==5.0.0`. Troubleshooting: https://qector.store/installer/#troubleshooting
 
 ## Core Correctness & Error Contract
 
