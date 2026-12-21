@@ -223,7 +223,8 @@ const places=[
 ["La maison de son enfance et le parc Murray Hill","Avenue Belmont, Westmount","La maison de brique où il a grandi donne sur ce parc. C’est là qu’un jeune Espagnol lui a appris ses premiers accords de guitare."],
 ["La Place des Arts","Centre-ville","La salle où il a chanté trois soirs, en juin 2008, pour son grand retour sur scène."],
 ["Le Musée des beaux-arts","Rue Sherbrooke","De la verrière du musée, où ses timbres ont été dévoilés en 2019, on voit la grande murale de la rue Crescent."]];
-document.getElementById('places').innerHTML=places.map(([t,w,d])=>`<div class="card"><h3>${esc(t)}</h3><p class="meta">${esc(w)}</p><p>${esc(d)}</p></div>`).join('');
+const pimg={'La synagogue Shaar Hashomayim':'synagogue','Westmount et la Westmount High School':'westmount','Sa maison face au parc du Portugal':'parc-du-portugal','La chapelle Notre-Dame-de-Bon-Secours':'bon-secours','La Place des Arts':'place-des-arts','Le Musée des beaux-arts':'musee-beaux-arts','Le Main Deli Steak House':'la-main'};
+document.getElementById('places').innerHTML=places.map(([t,w,d])=>`<div class="card">${pimg[t]?`<img class="pim" src="leonard-cohen-images/${pimg[t]}.jpg" alt="" loading="lazy">`:''}<h3>${esc(t)}</h3><p class="meta">${esc(w)}</p><p>${esc(d)}</p></div>`).join('');
 
 const enfr=[
 ["Suzanne","Graeme Allwright, 1968","La plus célèbre des adaptations. Bien des gens l’ont connue avant l’originale.","Graeme Allwright Suzanne"],
