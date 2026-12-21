@@ -340,22 +340,76 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(
 /* lecture à voix haute : Android natif si présent, sinon navigateur */
 const nat=window.AndroidTTS,ss=window.speechSynthesis;
 const canSay=!!(nat||(ss&&window.SpeechSynthesisUtterance));
-let saying=false,tok=0,t0=0,wl=null;
-function awake(b){try{if(nat&&nat.keepAwake){nat.keepAwake(b);return}if(b){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}else if(wl){wl.release();wl=null}}catch(e){}}
+let saying=false,tok=0,t0=0,wl=null,wlReq=false,voices=[],curU=null,wd=0,rdEl=null,noFr=false,toldFr=false,paceMs=0,paceCh=0,okLang='',noVoice=false;
+const MSG_START='La lecture à voix haute n’a pas démarré. Vérifiez que le son de l’appareil est monté, puis touchez de nouveau « Écouter ».';
+const MSG_VOICE='Aucune voix française n’est installée sur cet appareil. Dans ses réglages, cherchez « Synthèse vocale » et ajoutez le français.';
+/* l'écran reste allumé pendant la lecture, et seulement pendant la lecture */
+function awake(b){try{if(nat&&nat.keepAwake){nat.keepAwake(b);return}
+  if(b){if(wl||wlReq||!navigator.wakeLock)return;wlReq=true;navigator.wakeLock.request('screen').then(l=>{wlReq=false;if(!saying){l.release();return}wl=l;if(l.addEventListener)l.addEventListener('release',()=>{if(wl===l)wl=null})}).catch(()=>{wlReq=false})}
+  else if(wl){const l=wl;wl=null;l.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&saying)awake(true)});
 function markSay(){$('bSay').setAttribute('aria-pressed',String(saying));$('bSay').textContent=saying?'Arrêter':'Écouter'}
-function textOf(p){return [...p.querySelectorAll('h1,h2,h3,p,li,dt,dd,blockquote cite')].filter(e=>!e.classList.contains('cr')&&!(p.dataset.k&&e.classList.contains('kick'))&&!e.closest('.note b')&&!e.classList.contains('lis')&&!e.classList.contains('score')&&!e.querySelector('.watch,button,input')&&!(e.tagName==='LI'&&e.querySelector('p'))).map(e=>(e.innerText||e.textContent||'').trim()).filter(Boolean)}
-function stopSay(){if(!saying)return;saying=false;tok++;try{nat?nat.stop():ss.cancel()}catch(e){}awake(false);markSay()}
+/* ce qui se lit sur une page : chaque élément avec son texte */
+function partsOf(p){return [...p.querySelectorAll('h1,h2,h3,p,li,dt,dd,blockquote cite')].filter(e=>!e.classList.contains('cr')&&!(p.dataset.k&&e.classList.contains('kick'))&&!e.closest('.note b')&&!e.classList.contains('lis')&&!e.classList.contains('score')&&!e.querySelector('.watch,button,input')&&!(e.tagName==='LI'&&e.querySelector('p')))
+  .map(e=>({el:e,text:String((e.classList.contains('hk')||e.classList.contains('kick'))?e.textContent:(e.innerText||e.textContent||'')).replace(/\s+/g,' ').replace(/ · /g,', ').trim()})).filter(x=>x.text)}
+function textOf(p){return partsOf(p).map(x=>x.text)}
+/* voix : on charge la liste dès l'ouverture, on préfère une voix française du Canada */
+function loadVoices(){try{const v=ss.getVoices();if(v&&v.length)voices=[].slice.call(v)}catch(e){}}
+const ltag=l=>String(l||'').replace(/_/g,'-');
+function pickVoice(){loadVoices();const fr=voices.filter(v=>/^fr(-|$)/i.test(ltag(v.lang)));noFr=voices.length>0&&!fr.length;if(!fr.length)return null;
+  const sc=v=>(/^fr-CA/i.test(ltag(v.lang))?8:0)+(/natural|neural/i.test(v.name||'')?4:0)+(v.localService?2:0)+(/^fr-FR/i.test(ltag(v.lang))?1:0)+(v.default?1:0);
+  let best=fr[0],bs=sc(best);for(const v of fr){const s=sc(v);if(s>bs){best=v;bs=s}}return best}
+if(ss&&!nat){loadVoices();try{if(ss.addEventListener)ss.addEventListener('voiceschanged',loadVoices);else ss.onvoiceschanged=loadVoices}catch(e){}
+  try{ss.cancel()}catch(e){}window.addEventListener('pagehide',()=>{try{ss.cancel()}catch(e){}})}
+/* on découpe le texte en phrases courtes : les longs passages d'un seul bloc se coupent ou se bloquent dans certains navigateurs */
+function cut(parts,max){const out=[];for(const p of parts){const sent=p.text.match(/[^.!?…]+[.!?…]+(?:\s*[»”"’)\]])*\s*|[^.!?…]+$/g)||[p.text];let buf='';
+    const push=t=>{t=t.trim();if(t)out.push({el:p.el,text:t})};
+    for(let x of sent){if((buf+x).length<=max){buf+=x;continue}push(buf);buf='';
+      while(x.length>max){let k=x.lastIndexOf(', ',max);if(k<max*.4)k=x.lastIndexOf(' ',max);if(k<1)k=max-1;push(x.slice(0,k+1));x=x.slice(k+1)}
+      buf=x}
+    push(buf)}
+  return out}
+/* le passage lu est surligné et reste à l'écran */
+function mark(el){try{if(rdEl&&rdEl!==el)rdEl.classList.remove('rd');rdEl=el||null;if(!el)return;el.classList.add('rd');const r=el.getBoundingClientRect();
+    if(r.top<76||r.bottom>innerHeight-104){const y=Math.max(0,(window.scrollY||0)+r.top-112);try{window.scrollTo({top:y,behavior:'smooth'})}catch(e){window.scrollTo(0,y)}}}catch(e){}}
+function stopSay(){if(!saying)return;saying=false;tok++;clearTimeout(wd);curU=null;mark(null);try{nat?nat.stop():ss.cancel()}catch(e){}awake(false);markSay()}
 /* fin naturelle de la page : on tourne la page et on continue */
-function endSay(k){if(!saying||(k!==undefined&&k!==tok))return;if(auto&&cur<N-1&&Date.now()-t0>1500){saying=false;show(cur+1);say()}else stopSay()}
+function endSay(k,okN){if(!saying||(k!==undefined&&k!==tok))return;if(auto&&cur<N-1&&Date.now()-t0>1500&&okN!==0){saying=false;clearTimeout(wd);mark(null);show(cur+1);say();if(!saying){awake(false);markSay()}}else stopSay()}
 function say(){
-  const parts=textOf(pages[cur]);if(!parts.length)return;
+  const parts=partsOf(pages[cur]);if(!parts.length)return;
   saying=true;tok++;t0=Date.now();const my=tok;markSay();awake(true);
   try{
-    if(nat){if(nat.speakT)nat.speakT(parts.join('\n\n'),rate,my);else nat.speak(parts.join('\n\n'),rate);return}
-    const vs=ss.getVoices(),v=vs.find(x=>/fr-CA/i.test(x.lang))||vs.find(x=>/^fr/i.test(x.lang));
-    let i=0;const next=()=>{if(!saying||my!==tok)return;if(i>=parts.length){endSay(my);return}const u=new SpeechSynthesisUtterance(parts[i++]);u.lang=v?v.lang:'fr-CA';if(v)u.voice=v;u.rate=rate;u.onend=next;u.onerror=()=>{if(my===tok)stopSay()};ss.speak(u)};
-    ss.cancel();next();
+    if(nat){const t=parts.map(x=>x.text).join('\n\n');if(nat.speakT)nat.speakT(t,rate,my);else nat.speak(t,rate);return}
+    sayWeb(parts,my);
   }catch(e){stopSay()}
+}
+function sayWeb(parts,my){
+  const v=pickVoice(),q=cut(parts,v&&v.localService===false?140:240),langs=[v?ltag(v.lang):'fr-CA','fr-FR','fr'];
+  let i=0,tries=0,useV=!!v&&!noVoice,li=Math.max(0,langs.indexOf(okLang)),okN=0;
+  if(noFr&&!toldFr){toldFr=true;tip(MSG_VOICE)}
+  const fail=m=>{if(my!==tok)return;stopSay();tip(m)};
+  const next=()=>{
+    clearTimeout(wd);if(!saying||my!==tok)return;
+    if(i>=q.length){endSay(my,okN);return}
+    const c=q[i],u=new SpeechSynthesisUtterance(c.text);curU=u;   /* référence gardée : sans elle, Chrome peut perdre la fin de la phrase */
+    u.lang=langs[li];if(useV&&v){try{u.voice=v}catch(e){}}u.rate=rate;u.pitch=1;u.volume=1;
+    let started=0,done=false;
+    const lost=()=>{if(done||my!==tok)return;done=true;try{ss.cancel()}catch(e){}okN++;i++;tries=0;wd=setTimeout(next,300)};   /* la fin n'est jamais annoncée : on passe à la suite */
+    /* durée attendue : d'après le débit déjà mesuré sur cet appareil, avec de la marge */
+    const begun=()=>{if(started||done||my!==tok)return;started=Date.now();clearTimeout(wd);wd=setTimeout(lost,Math.round(c.text.length*(paceCh>=120?paceMs/paceCh*1.6:110)/rate)+(paceCh>=120?4000:4500))};
+    u.onstart=begun;
+    u.onend=()=>{if(done)return;done=true;clearTimeout(wd);if(my!==tok)return;if(started&&c.text.length>=40){paceMs+=(Date.now()-started)*rate;paceCh+=c.text.length}okLang=langs[li];noVoice=!useV;okN++;i++;tries=0;next()};
+    u.onerror=e=>{if(done||my!==tok)return;done=true;clearTimeout(wd);const er=(e&&e.error)||'';
+      if(er==='not-allowed'){fail('Touchez de nouveau « Écouter » pour lancer la lecture.');return}
+      if(++tries>3){fail(MSG_START);return}
+      if(er==='language-unavailable'||er==='voice-unavailable'||er==='synthesis-unavailable'||er==='invalid-argument'){if(useV)useV=false;else if(li<langs.length-1)li++}else if(tries>1)useV=false;
+      wd=setTimeout(next,300)};
+    mark(c.el);try{if(ss.paused)ss.resume();ss.speak(u)}catch(e){fail(MSG_START);return}
+    /* rien ne démarre : on réessaie sans imposer de voix, puis on le dit */
+    wd=setTimeout(()=>{if(done||started||my!==tok)return;if(ss.speaking){begun();return}
+      done=true;try{ss.cancel()}catch(e){}if(++tries>1){fail(MSG_START);return}useV=false;wd=setTimeout(next,350)},4000);
+  };
+  if(ss.speaking||ss.pending){try{ss.cancel()}catch(e){}wd=setTimeout(next,250)}else next();
 }
 function tip(m){let e=$('tip');if(!e){e=document.createElement('div');e.id='tip';e.className='tip';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=m;e.hidden=false;clearTimeout(tip.t);tip.t=setTimeout(()=>{e.hidden=true},12000)}
 window.ttsDone=k=>endSay(typeof k==='number'?k:undefined);window.ttsStop=k=>{if(typeof k!=='number'||k===tok){const quick=saying&&Date.now()-t0<1200;stopSay();if(quick)tip('La lecture à voix haute n’a pas pu démarrer. Vérifiez que la voix française est installée dans les réglages de la tablette, sous « Synthèse vocale ».')}};
