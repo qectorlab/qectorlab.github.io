@@ -374,9 +374,13 @@ function mark(el){try{if(rdEl&&rdEl!==el)rdEl.classList.remove('rd');rdEl=el||nu
     if(r.top<76||r.bottom>innerHeight-104){const y=Math.max(0,(window.scrollY||0)+r.top-112);try{window.scrollTo({top:y,behavior:'smooth'})}catch(e){window.scrollTo(0,y)}}}catch(e){}}
 function stopSay(){if(!saying)return;saying=false;tok++;clearTimeout(wd);curU=null;mark(null);try{nat?nat.stop():ss.cancel()}catch(e){}awake(false);markSay()}
 /* fin naturelle de la page : on tourne la page et on continue */
-function endSay(k,okN){if(!saying||(k!==undefined&&k!==tok))return;if(auto&&cur<N-1&&Date.now()-t0>1500&&okN!==0){saying=false;clearTimeout(wd);mark(null);show(cur+1);say();if(!saying){awake(false);markSay()}}else stopSay()}
-function say(){
-  const parts=partsOf(pages[cur]);if(!parts.length)return;
+function endSay(k,okN){if(!saying||(k!==undefined&&k!==tok))return;if(auto&&cur<N-1&&Date.now()-t0>1500&&okN!==0){saying=false;clearTimeout(wd);mark(null);show(cur+1);say(true);if(!saying){awake(false);markSay()}}else stopSay()}
+function say(viaAuto){
+  const parts=partsOf(pages[cur]);
+  if(!parts.length){   /* page sans texte (une photo seule) : on la laisse voir un instant, puis on continue */
+    if(auto&&cur<N-1){saying=true;tok++;t0=Date.now();const me=tok;markSay();awake(true);wd=setTimeout(()=>{if(!saying||me!==tok)return;saying=false;show(cur+1);say(true);if(!saying){awake(false);markSay()}},viaAuto===true?3000:700)}
+    else tip('Il n’y a pas de texte à lire sur cette page.');
+    return}
   saying=true;tok++;t0=Date.now();const my=tok;markSay();awake(true);
   try{
     if(nat){const t=parts.map(x=>x.text).join('\n\n');if(nat.speakT)nat.speakT(t,rate,my);else nat.speak(t,rate);return}
