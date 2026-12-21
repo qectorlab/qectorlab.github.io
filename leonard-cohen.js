@@ -223,7 +223,7 @@ const places=[
 ["La maison de son enfance et le parc Murray Hill","Avenue Belmont, Westmount","La maison de brique où il a grandi donne sur ce parc. C’est là qu’un jeune Espagnol lui a appris ses premiers accords de guitare."],
 ["La Place des Arts","Centre-ville","La salle où il a chanté trois soirs, en juin 2008, pour son grand retour sur scène."],
 ["Le Musée des beaux-arts","Rue Sherbrooke","De la verrière du musée, où ses timbres ont été dévoilés en 2019, on voit la grande murale de la rue Crescent."]];
-const pimg={'La synagogue Shaar Hashomayim':'synagogue','Westmount et la Westmount High School':'westmount','Sa maison face au parc du Portugal':'parc-du-portugal','La chapelle Notre-Dame-de-Bon-Secours':'bon-secours','La Place des Arts':'place-des-arts','Le Musée des beaux-arts':'musee-beaux-arts','Le Main Deli Steak House':'la-main'};
+const pimg={'La synagogue Shaar Hashomayim':'synagogue','Westmount et la Westmount High School':'westmount','Sa maison face au parc du Portugal':'parc-du-portugal','La chapelle Notre-Dame-de-Bon-Secours':'bon-secours','La Place des Arts':'place-des-arts','Le Musée des beaux-arts':'musee-beaux-arts','Le Main Deli Steak House':'la-main','L’Université McGill':'mcgill','Le cimetière Shaar Hashomayim':'cimetiere-entree'};
 document.getElementById('places').innerHTML=places.map(([t,w,d])=>`<div class="card">${pimg[t]?`<img class="pim" src="leonard-cohen-images/${pimg[t]}.jpg" alt="" loading="lazy">`:''}<h3>${esc(t)}</h3><p class="meta">${esc(w)}</p><p>${esc(d)}</p></div>`).join('');
 
 const enfr=[
@@ -302,7 +302,15 @@ function show(i){
   $('bPrev').disabled=cur===0;$('bNext').disabled=cur===N-1;
   $('hd').textContent=cur===0?'Leonard Cohen, une vie':pages[cur].dataset.t;
   window.scrollTo(0,0);if(cur>2)store.set('pg4',cur);
+  $('zoom').hidden=true;if(cur===0)fitCover();
 }
+/* la couverture occupe tout l'écran, entre les deux barres */
+function fitCover(){try{const c=document.querySelector('.cv2');if(!c||pages[0].hidden)return;const nav=document.querySelector('.nav'),st=document.documentElement.style,top=c.getBoundingClientRect().top+(window.scrollY||0);
+  st.setProperty('--ch',Math.max(440,Math.floor(innerHeight-top-nav.offsetHeight))+'px');st.setProperty('--cm',Math.ceil(nav.offsetHeight-parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom))+'px')}catch(e){}}
+window.addEventListener('resize',fitCover);
+/* toucher une photo pour l'agrandir, toucher de nouveau pour la refermer */
+document.addEventListener('click',e=>{const z=$('zoom'),t=e.target;if(!z||!t||!t.closest)return;if(!z.hidden){z.hidden=true;return}const im=t.closest('figure.ph img,img.pim');if(!im)return;
+  const f=im.closest('figure'),c=im.closest('.card'),zi=z.querySelector('img');zi.src=im.currentSrc||im.src;zi.alt=im.alt||'';z.querySelector('p').textContent=f?f.querySelector('figcaption').textContent:(c?c.querySelector('h3').textContent:'');z.hidden=false});
 /* mémoire de l'endroit exact dans la page */
 let yT=0;window.addEventListener('scroll',()=>{clearTimeout(yT);yT=setTimeout(()=>cur>2&&store.set('y4',[cur,Math.round(window.scrollY||0)]),350)},{passive:true});
 function applyFs(){fi=Math.min(Math.max(fi,0),sizes.length-1);document.documentElement.style.setProperty('--fs',sizes[fi]+'px');store.set('fs',fi)}
@@ -325,9 +333,9 @@ window.appBack=()=>close();
 /* gestes */
 let sx=0,sy=0,st=0;
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
-document.addEventListener('touchend',e=>{if(!st||document.querySelector('.panel:not([hidden])'))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;st=0;
+document.addEventListener('touchend',e=>{if(!st||document.querySelector('.panel:not([hidden])')||!$('zoom').hidden)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;st=0;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)show(cur+(dx<0?1:-1))},{passive:true});
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);if(e.key==='Escape')close()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);if(e.key==='Escape'){close();$('zoom').hidden=true}});
 
 /* lecture à voix haute : Android natif si présent, sinon navigateur */
 const nat=window.AndroidTTS,ss=window.speechSynthesis;
@@ -335,7 +343,7 @@ const canSay=!!(nat||(ss&&window.SpeechSynthesisUtterance));
 let saying=false,tok=0,t0=0,wl=null;
 function awake(b){try{if(nat&&nat.keepAwake){nat.keepAwake(b);return}if(b){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}else if(wl){wl.release();wl=null}}catch(e){}}
 function markSay(){$('bSay').setAttribute('aria-pressed',String(saying));$('bSay').textContent=saying?'Arrêter':'Écouter'}
-function textOf(p){return [...p.querySelectorAll('h2,h3,p,li,dt,dd,blockquote cite')].filter(e=>!(p.dataset.k&&e.classList.contains('kick'))&&!e.closest('.note b')&&!e.classList.contains('lis')&&!e.classList.contains('score')&&!e.querySelector('.watch,button,input')&&!(e.tagName==='LI'&&e.querySelector('p'))).map(e=>(e.innerText||e.textContent||'').trim()).filter(Boolean)}
+function textOf(p){return [...p.querySelectorAll('h1,h2,h3,p,li,dt,dd,blockquote cite')].filter(e=>!e.classList.contains('cr')&&!(p.dataset.k&&e.classList.contains('kick'))&&!e.closest('.note b')&&!e.classList.contains('lis')&&!e.classList.contains('score')&&!e.querySelector('.watch,button,input')&&!(e.tagName==='LI'&&e.querySelector('p'))).map(e=>(e.innerText||e.textContent||'').trim()).filter(Boolean)}
 function stopSay(){if(!saying)return;saying=false;tok++;try{nat?nat.stop():ss.cancel()}catch(e){}awake(false);markSay()}
 /* fin naturelle de la page : on tourne la page et on continue */
 function endSay(k){if(!saying||(k!==undefined&&k!==tok))return;if(auto&&cur<N-1&&Date.now()-t0>1500){saying=false;show(cur+1);say()}else stopSay()}
