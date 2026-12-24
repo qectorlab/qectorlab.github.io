@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Leonard Cohen">
 <meta property="og:type" content="book">
-<meta property="og:title" content="Leonard Cohen, une vie">
-<meta property="og:description" content="Un livre de famille de 200 pages sur la vie et les chansons de Leonard Cohen, à lire, à écouter et à regarder.">
-<meta property="og:image" content="https://qector.store/leonard-cohen-images/couverture.jpg">
+<meta property="og:title" content="Pour toi, maman">
+<meta property="og:description" content="Un livre de 200 pages sur Leonard Cohen, à lire, à écouter et à regarder. Joyeux Noël. Guillaume">
+<meta property="og:image" content="https://qector.store/maman.jpg">
 <meta property="og:url" content="https://qector.store/leonard-cohen">
 <link rel="manifest" href="leonard-cohen.webmanifest">
 <link rel="icon" href="leonard-cohen-images/icone-192.png">
@@ -220,6 +220,8 @@ body.nuit{--bg:#14181c;--ink:#e9e6df;--soft:#adb1b7;--line:#2a3036;--card:#1c222
 @keyframes vib{0%,100%{transform:none}20%{transform:translateY(2.6px)}40%{transform:translateY(-2.2px)}60%{transform:translateY(1.4px)}80%{transform:translateY(-.8px)}}
 .cordes line.vib{animation:vib .14s linear 5}
 .ak{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}.ak .btn{min-height:60px;padding:0 6px}.jouet .big{width:100%}
+
+.fil{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max(100%,680px);height:auto;pointer-events:none}@keyframes lueur{50%{opacity:.35}}.lu{animation:lueur 3.2s ease-in-out infinite}.lu1{animation-delay:-1.1s}.lu2{animation-delay:-2.2s}
 </style>
 </head>
 <body>
@@ -2652,6 +2654,6 @@ body.nuit{--bg:#14181c;--ink:#e9e6df;--soft:#adb1b7;--line:#2a3036;--card:#1c222
 <div class="opt"><h3>Garder le livre sous la main</h3><p id="hors">Ce livre se lit avec Internet.</p><div class="row"><button class="btn" id="bInst" hidden>Mettre le livre sur l’écran d’accueil</button></div><p id="instTxt">Pour le mettre sur l’écran d’accueil : dans Chrome, touchez les trois points en haut à droite, puis « Ajouter à l’écran d’accueil ».</p></div>
 <div class="opt"><h3>Le cadeau</h3><div class="row"><button class="btn" id="bRevoir">Revoir l’ouverture du cadeau</button></div></div></div></div>
 <div class="offre" id="cadeau" role="dialog" aria-label="Pour toi, maman" hidden></div>
-<script src="leonard-cohen.js?v=ac923195fd"></script>
+<script src="leonard-cohen.js?v=1309d26c71"></script>
 </body>
 </html>
