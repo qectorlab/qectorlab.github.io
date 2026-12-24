@@ -1,0 +1,33 @@
+{
+ "name": "Patrick Watson, la maison des sons",
+ "short_name": "Patrick Watson",
+ "id": "/patrick-watson",
+ "start_url": "./patrick-watson",
+ "scope": "./patrick-watson",
+ "lang": "fr-CA",
+ "dir": "ltr",
+ "display": "standalone",
+ "background_color": "#151a27",
+ "theme_color": "#151a27",
+ "description": "Un livre de 200 pages sur la vie et la musique de Patrick Watson, à lire, à écouter et à jouer.",
+ "icons": [
+  {
+   "src": "patrick-watson-images/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "patrick-watson-images/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "patrick-watson-images/icone-masque.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
