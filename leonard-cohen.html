@@ -111,7 +111,7 @@ figure.ph figcaption{font:500 .7em/1.45 var(--ui);color:var(--soft);margin-top:.
 .op{position:relative;width:100vw;margin:-20px 0 0 calc(50% - 50vw)}
 .op .oi{position:relative;height:44vh;min-height:250px;max-height:520px;overflow:hidden;background:var(--cv)}
 .op .oi img{width:100%;height:100%;object-fit:cover;object-position:50% 34%;display:block}
-.op .oi::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:55%;background:linear-gradient(to top,var(--bg),transparent)}
+.op .oi::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:55%;background:linear-gradient(to top,var(--bg) 28%,transparent)}
 .op .ob{max-width:720px;margin:-3.2em auto 0;position:relative;padding:0 max(5vw,18px)}
 .op h1{font-size:var(--ops,1.95em)}
 .op .an{font:600 .8em/1.3 var(--ui);color:var(--acc2);margin:0 0 1.1em}
@@ -200,7 +200,7 @@ blockquote cite{font:600 .68em/1.4 var(--ui);color:var(--soft);font-style:normal
 .offre .c2{position:relative;font:500 19px/1.4 var(--ui);color:var(--or);margin:.4em 0 0}
 .offre .lettre p{font:400 clamp(20px,3.4vw,25px)/1.55 var(--txt);margin:0 0 .8em;text-wrap:balance}
 .offre .lettre .sig{color:var(--or);margin:1.1em 0 1.3em}
-.offre .lettre{animation:lev .7s both}
+.offre .lettre{animation:lev .7s both;padding-top:22px}
 .offre .big{display:block;width:100%;background:var(--or);color:var(--cv)}
 .offre button.noeud,.offre button.platine{border:0;background:none;padding:0;cursor:pointer;width:100%;max-width:430px;display:block;margin:0 auto}
 .offre button svg{width:100%;height:auto;display:block;overflow:visible}
@@ -260,7 +260,7 @@ body.nuit{--bg:#14181c;--ink:#e9e6df;--soft:#adb1b7;--line:#2a3036;--card:#1c222
 </section>
 
 <section class="pg ouv" id="p-premiere-partie-montreal" data-t="Première partie : Montréal" data-g="Première partie : Montréal (1934-1959)" data-o="1">
-<div class="op"><div class="oi"><img src="leonard-cohen-images/westmount.jpg" alt="Des maisons de brique sur une colline boisée" width="1120" height="840"></div><div class="ob"><p class="kick">Première partie</p><h1>Montréal</h1><p class="an">De 1934 à 1959</p><ul class="chs muet"><li><button data-page="p-un-fils-de-westmount"><span>Un fils de Westmount</span><small>p. 7</small></button></li><li><button data-page="p-le-nud-papillon"><span>Le nœud papillon</span><small>p. 13</small></button></li><li><button data-page="p-l-adolescent-de-westmount"><span>L’adolescent de Westmount</span><small>p. 17</small></button></li><li><button data-page="p-mcgill-et-les-poetes"><span>McGill et les poètes</span><small>p. 23</small></button></li><li><button data-page="p-un-poete-en-quete-de-lui-meme"><span>Un poète en quête de lui-même</span><small>p. 26</small></button></li></ul></div></div>
+<div class="op"><div class="oi"><img src="leonard-cohen-images/westmount.jpg" alt="Des maisons de brique sur une colline boisée" width="1120" height="840"></div><div class="ob"><p class="kick">Première partie</p><h1>Montréal</h1><p class="an">De 1934 à 1959</p><ul class="chs muet"><li><button data-page="p-un-fils-de-westmount"><span>Un fils de Westmount</span><small>p. 7</small></button></li><li><button data-page="p-le-noeud-papillon"><span>Le nœud papillon</span><small>p. 13</small></button></li><li><button data-page="p-l-adolescent-de-westmount"><span>L’adolescent de Westmount</span><small>p. 17</small></button></li><li><button data-page="p-mcgill-et-les-poetes"><span>McGill et les poètes</span><small>p. 23</small></button></li><li><button data-page="p-un-poete-en-quete-de-lui-meme"><span>Un poète en quête de lui-même</span><small>p. 26</small></button></li></ul></div></div>
 </section>
 
 <section class="pg bio" id="p-un-fils-de-westmount" data-t="Un fils de Westmount" data-g="Première partie : Montréal (1934-1959)" data-c="1">
@@ -319,7 +319,7 @@ body.nuit{--bg:#14181c;--ink:#e9e6df;--soft:#adb1b7;--line:#2a3036;--card:#1c222
 <p>Le petit Leonard ne sait pas encore que le monde qu’il connaît va bientôt basculer.</p>
 </section>
 
-<section class="pg bio" id="p-le-nud-papillon" data-t="Le nœud papillon" data-g="Première partie : Montréal (1934-1959)" data-c="1">
+<section class="pg bio" id="p-le-noeud-papillon" data-t="Le nœud papillon" data-g="Première partie : Montréal (1934-1959)" data-c="1">
 <p class="kick">Chapitre 2</p>
 <h1>Le nœud papillon</h1>
 <div class="art muet"><svg viewBox="0 0 600 220" aria-hidden="true"><rect width="600" height="220" fill="#e9eef3"/><path d="M0 150 C200 130 400 135 600 150 V220 H0Z" fill="#f8fafc"/><g transform="translate(300,120)"><path d="M0 0 L-70 -32 Q-84 0 -70 32Z" fill="#1c1d1f"/><path d="M0 0 L70 -32 Q84 0 70 32Z" fill="#1c1d1f"/><path d="M0 0 L-70 -32 L-60 0Z" fill="#2f3237"/><path d="M0 0 L70 -32 L60 0Z" fill="#2f3237"/><rect x="-12" y="-15" width="24" height="30" rx="5" fill="#33363b"/><rect x="18" y="-6" width="36" height="9" fill="#fff" transform="rotate(-8)"/></g><ellipse cx="300" cy="160" rx="110" ry="10" fill="#c9d3dd"/><g fill="#b8c4cf"><circle cx="0" cy="0" r="1"/><circle cx="89" cy="53" r="2"/><circle cx="178" cy="106" r="1"/><circle cx="267" cy="39" r="2"/><circle cx="356" cy="92" r="1"/><circle cx="445" cy="25" r="2"/><circle cx="534" cy="78" r="1"/><circle cx="23" cy="11" r="2"/><circle cx="112" cy="64" r="1"/><circle cx="201" cy="117" r="2"/><circle cx="290" cy="50" r="1"/><circle cx="379" cy="103" r="2"/><circle cx="468" cy="36" r="1"/><circle cx="557" cy="89" r="2"/><circle cx="46" cy="22" r="1"/><circle cx="135" cy="75" r="2"/><circle cx="224" cy="8" r="1"/><circle cx="313" cy="61" r="2"/><circle cx="402" cy="114" r="1"/><circle cx="491" cy="47" r="2"/><circle cx="580" cy="100" r="1"/><circle cx="69" cy="33" r="2"/><circle cx="158" cy="86" r="1"/><circle cx="247" cy="19" r="2"/><circle cx="336" cy="72" r="1"/><circle cx="425" cy="5" r="2"/><circle cx="514" cy="58" r="1"/><circle cx="3" cy="111" r="2"/><circle cx="92" cy="44" r="1"/><circle cx="181" cy="97" r="2"/></g></svg></div>
@@ -331,7 +331,7 @@ body.nuit{--bg:#14181c;--ink:#e9e6df;--soft:#adb1b7;--line:#2a3036;--card:#1c222
 <p>Bien des années plus tard, Leonard racontera ce souvenir au journaliste David Remnick, du magazine The New Yorker. Il se rappellera avoir descendu l’escalier et vu le cercueil dans le salon. Il se rappellera aussi avoir pensé, au cimetière, aux fossoyeurs : comme ce devait être difficile, en plein hiver, de creuser la terre gelée.</p>
 </section>
 
-<section class="pg bio" id="p-le-nud-papillon-2" data-t="Le nœud papillon" data-g="Première partie : Montréal (1934-1959)" data-k="1" data-c="1">
+<section class="pg bio" id="p-le-noeud-papillon-2" data-t="Le nœud papillon" data-g="Première partie : Montréal (1934-1959)" data-k="1" data-c="1">
 <h1 class="suite">Chapitre 2 · Le nœud papillon (suite)</h1>
 <p>L’enfant ne pleure pas. Il le dira lui-même : il ne se souvient pas d’avoir pleuré son père. Au contraire, il demande à sa sœur de ne pas pleurer, puisque c’est son anniversaire et que ce doit être un jour de fête. Il est désormais, se dit-il, l’homme de la maison.</p>
 <figure class="ph"><img src="leonard-cohen-images/mont-royal-neige.jpg" alt="Un monument surmonté d’un ange devant une montagne enneigée, une croix au sommet" width="1120" height="771" loading="lazy"><figcaption>Le mont Royal sous la neige, avec sa croix au sommet. <span class="cr">Photo : Chicoutimi, domaine public</span></figcaption></figure>
@@ -340,7 +340,7 @@ body.nuit{--bg:#14181c;--ink:#e9e6df;--soft:#adb1b7;--line:#2a3036;--card:#1c222
 <p>De retour du cimetière, Leonard monte dans la chambre de son père et ouvre la garde-robe. Il y trouve un nœud papillon tout fait, de ceux qu’on porte avec un habit de soirée. Avec des ciseaux, il y pratique une petite fente. Sur un bout de papier, il écrit quelques mots. Il glisse le papier dans le nœud. Puis il sort dans le petit jardin derrière la maison, creuse la neige et la terre gelée sous les arbres, et y enterre le nœud papillon.</p>
 </section>
 
-<section class="pg bio" id="p-le-nud-papillon-3" data-t="Le nœud papillon" data-g="Première partie : Montréal (1934-1959)" data-k="1" data-c="1">
+<section class="pg bio" id="p-le-noeud-papillon-3" data-t="Le nœud papillon" data-g="Première partie : Montréal (1934-1959)" data-k="1" data-c="1">
 <h1 class="suite">Chapitre 2 · Le nœud papillon (suite)</h1>
 <p>Personne ne saura jamais ce que disait ce message. Leonard lui-même affirmera ne pas s’en souvenir. Il racontera, avec ce mélange d’humour et de mélancolie qui le caractérisait, qu’il a passé des années à creuser le jardin pour essayer de le retrouver.</p>
 <p>Son biographe Ira Nadel ouvre son livre par cette scène : Leonard Cohen a enterré la première chose qu’il ait jamais écrite. L’art et le sacrement, le rituel et l’écriture se sont mêlés dans ce geste de deuil. Un enfant de neuf ans, sans que personne ne le lui ait appris, a confié des mots à la terre comme on dit une prière. Dès ce jour-là, pour lui, écrire ne sera jamais tout à fait une activité ordinaire. Ce sera une façon d’apprivoiser la perte.</p>
@@ -352,7 +352,7 @@ body.nuit{--bg:#14181c;--ink:#e9e6df;--soft:#adb1b7;--line:#2a3036;--card:#1c222
 <p>La mort de Nathan change la place de Leonard dans la famille. Chez les Juifs pratiquants, c’est au chef de famille de présider le repas de la Pâque, le seder, et de lire le récit de la sortie d’Égypte. Désormais, ce sera Leonard. Le petit garçon de neuf ans prend place au bout de la table.</p>
 </section>
 
-<section class="pg bio" id="p-le-nud-papillon-4" data-t="Le nœud papillon" data-g="Première partie : Montréal (1934-1959)" data-k="1" data-c="1">
+<section class="pg bio" id="p-le-noeud-papillon-4" data-t="Le nœud papillon" data-g="Première partie : Montréal (1934-1959)" data-k="1" data-c="1">
 <h1 class="suite">Chapitre 2 · Le nœud papillon (suite)</h1>
 <p>Le testament de son père lui assure aussi un petit revenu, géré en fiducie. Ce n’est pas une fortune, mais ce sera assez, une fois adulte, pour lui permettre de vivre de sa plume pendant quelques années sans avoir à travailler dans l’entreprise familiale. Sans ce modeste héritage, il n’y aurait peut-être jamais eu de poète.</p>
 <p>Après la mort de son père, Leonard se sent un peu détaché du reste de la famille Cohen, ces oncles sérieux qui reprennent les affaires. Il se rapproche de sa mère, de sa sœur, et de ce qu’il ne sait pas encore nommer : le besoin d’écrire.</p>
@@ -1803,7 +1803,7 @@ body.nuit{--bg:#14181c;--ink:#e9e6df;--soft:#adb1b7;--line:#2a3036;--card:#1c222
 <h1>Leonard Cohen en français</h1>
 <p>Leonard Cohen chantait en anglais, mais ses chansons ont beaucoup voyagé dans notre langue. Son ami Graeme Allwright en a adapté treize. Lui-même a chanté en français à quelques occasions.</p>
 <div class="cards"><div class="card"><h2>Suzanne</h2><p class="meta">Graeme Allwright, 1968</p><p>La plus célèbre des adaptations. Bien des gens l’ont connue avant l’originale.</p><a class="watch" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=koQWu8VsKEc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Écouter</a></div>
-<div class="card"><h2>L’étranger</h2><p class="meta">Graeme Allwright, 1973</p><p>La version française de « The Stranger Song ».</p><a class="watch" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=HBW8p0gPOrg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Écouter</a></div>
+<div class="card"><h2>L’étranger</h2><p class="meta">Graeme Allwright, 1968</p><p>La version française de « The Stranger Song ».</p><a class="watch" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=HBW8p0gPOrg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Écouter</a></div>
 <div class="card"><h2>Les sœurs de la miséricorde</h2><p class="meta">Graeme Allwright, 1973</p><p>« Sisters of Mercy », la chanson écrite une nuit de tempête à Edmonton.</p><a class="watch" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=2_VH07SVR9w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Écouter</a></div>
 <div class="card"><h2>Danse-moi vers la fin de l’amour</h2><p class="meta">Graeme Allwright</p><p>La chanson à danser de 1984, en français.</p><a class="watch" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=wFIP339SE5E"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Écouter</a></div>
 <div class="card"><h2>Suzanne</h2><p class="meta">Françoise Hardy, 1968</p><p>La même adaptation, par une grande voix de la chanson française.</p><a class="watch" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=xljfwSPOmjc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Écouter</a></div></div>
@@ -2647,10 +2647,10 @@ body.nuit{--bg:#14181c;--ink:#e9e6df;--soft:#adb1b7;--line:#2a3036;--card:#1c222
 <div class="panel" id="pOpt" role="dialog" aria-label="Options de lecture" hidden><div class="in"><header><h2>Lecture</h2><button class="btn" data-close>Fermer</button></header>
 <div class="opt"><h3>Taille des lettres</h3><div class="row"><button class="btn" id="fMinus" aria-label="Lettres plus petites">A −</button><button class="btn" id="fPlus" aria-label="Lettres plus grosses">A +</button></div><div class="sample">Une vie racontée en gros caractères, à votre rythme.</div></div>
 <div class="opt"><h3>Couleurs</h3><div class="row" id="themes"><button class="btn" data-th="">Auto</button><button class="btn" data-th="jour">Jour</button><button class="btn" data-th="sepia">Sépia</button><button class="btn" data-th="nuit">Nuit</button></div></div>
-<div class="opt" id="optSay" hidden><h3>Lecture à voix haute</h3><div class="row"><button class="btn" id="rSlow">Lente</button><button class="btn" id="rNorm">Normale</button><button class="btn" id="rFast">Rapide</button></div><div class="row" style="margin-top:10px"><button class="btn" id="aTurn">Tourner les pages : oui</button></div></div>
+<div class="opt" id="optSay" hidden><h3>Lecture à voix haute</h3><div class="row"><button class="btn" id="rSlow">Lente</button><button class="btn" id="rNorm">Normale</button><button class="btn" id="rFast">Rapide</button></div><div class="row" style="margin-top:10px"><button class="btn" id="aTurn">Tourner les pages : oui</button></div><div class="row" style="margin-top:10px"><button class="btn" id="bVoix" hidden>Garder la voix pour l’écouter sans Internet</button></div></div>
 <div class="opt"><h3>Garder le livre sous la main</h3><p id="hors">Ce livre se lit avec Internet.</p><div class="row"><button class="btn" id="bInst" hidden>Mettre le livre sur l’écran d’accueil</button></div><p id="instTxt">Pour le mettre sur l’écran d’accueil : dans Chrome, touchez les trois points en haut à droite, puis « Ajouter à l’écran d’accueil ».</p></div>
 <div class="opt"><h3>Le cadeau</h3><div class="row"><button class="btn" id="bRevoir">Revoir l’ouverture du cadeau</button></div></div></div></div>
 <div class="offre" id="cadeau" role="dialog" aria-label="Pour toi, maman" hidden></div>
-<script src="leonard-cohen.js?v=62141719e6"></script>
+<script src="leonard-cohen.js?v=8069fc2d86"></script>
 </body>
 </html>
