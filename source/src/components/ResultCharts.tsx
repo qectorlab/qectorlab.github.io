@@ -37,13 +37,13 @@ export function CorrelatedMatchingChart({ className, fr = false }: ChartProps) {
       className={className}
       title={
         fr
-          ? 'L’appariement corrélé échoue 5 à 15 fois moins souvent que l’appariement simple'
-          : 'Correlated matching fails 5 to 15 times fewer shots than plain matching'
+          ? 'L’appariement corrélé échoue moins souvent que l’appariement simple'
+          : 'Correlated matching fails fewer shots than plain matching'
       }
       subtitle={
         fr
-          ? 'Échecs logiques sur 100 000 tirs. Expériences de mémoire en code de surface, bruit de circuit, p = 0,5 %.'
-          : 'Logical failures in 100,000 shots. Surface-code memory experiments, circuit-level noise, p = 0.5 %.'
+          ? 'Échecs logiques sur 100 000 tirs. Expériences de mémoire en code de surface, bruit de circuit, p = 0,5 %. Le mode corrélé de PyMatching fait jeu égal. Le gain à d = 21 repose sur 7 échecs.'
+          : 'Logical failures in 100,000 shots. Surface-code memory experiments, circuit-level noise, p = 0.5 %. PyMatching’s correlated mode is statistically tied. The gain at d = 21 rests on 7 failures.'
       }
       series={[
         { name: fr ? 'Appariement corrélé' : 'Correlated matching', tone: 'a' },

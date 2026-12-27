@@ -379,7 +379,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: '21QectorMegaV5Architecture',
     filename: '21_qector_mega_v5_architecture_and_proof.md',
-    title: 'How QECTOR Mega makes an unfaithful answer impossible to return',
+    title: 'How QECTOR Mega checks every correction before returning it',
     description:
       'The one rule every decoder in version 5 obeys, how the Rust type system enforces it, and what 6.5 million test shots showed.',
     category: 'Release notes',

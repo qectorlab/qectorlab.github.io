@@ -34,7 +34,7 @@ const SUITES = [
   {
     suite: 'Correlated matching',
     result:
-      '5.2 to 15.4 times fewer failures than plain matching at d\u00a0=\u00a015 to 21, p\u00a0=\u00a00.5\u00a0%. Tied with PyMatching’s correlated mode from d\u00a0=\u00a05 (|z|\u00a0≤\u00a01.41), with fewer failures at d\u00a0=\u00a03.',
+      'Out of 100,000 shots at p\u00a0=\u00a00.5\u00a0%, 59 failures at d\u00a0=\u00a015 and 7 at d\u00a0=\u00a021, against 308 and 108 for plain matching. Statistically tied with PyMatching’s correlated mode from d\u00a0=\u00a05 (|z|\u00a0≤\u00a01.41), with fewer failures at d\u00a0=\u00a03.',
     limit: 'Throughput is 0.75 to 1.90 times PyMatching’s (median 1.38): below 1 at some points with d\u00a0≤\u00a09 and at d\u00a0=\u00a025.',
   },
   {

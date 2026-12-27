@@ -93,13 +93,13 @@ export default function DecodePath({ fr = false }: { fr?: boolean }) {
             <p>
               {fr ? (
                 <>
-                  Une sous-classe de <code>NativeError</code>, elle-même une <code>ValueError</code>. Jamais une
-                  réponse fausse qui a l’air juste.
+                  Une sous-classe de <code>NativeError</code>, elle-même une <code>ValueError</code>. Trois
+                  classes documentées signalent plutôt l’échec par un indicateur.
                 </>
               ) : (
                 <>
-                  A subclass of <code>NativeError</code>, itself a <code>ValueError</code>. Never a wrong answer that
-                  looks right.
+                  A subclass of <code>NativeError</code>, itself a <code>ValueError</code>. Three documented
+                  classes report the failure with a flag instead.
                 </>
               )}
             </p>

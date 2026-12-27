@@ -179,7 +179,7 @@ So there are two separate questions. "Does the correction reproduce the syndrome
 
 ## 6. What the library promises, and how it refuses
 
-QECTOR Mega runs the test of section 4 itself, inside the engine. A decoder returns a correction only when $H c = s$. When it cannot produce one, the call raises a typed exception; it does not return a guess. [How QECTOR Mega makes an unfaithful answer impossible to return](/blog/21QectorMegaV5Architecture/) describes the single gate that enforces this for every decoder, and the three classes that report by a flag instead of raising. In the release tests, 6.5 million decoded shots across 658 combinations of decoder and workload returned 0 unfaithful corrections, and 37 decodes ended in a typed refusal.
+QECTOR Mega runs the test of section 4 itself, inside the engine. A decoder returns a correction only when $H c = s$. When it cannot produce one, the call raises a typed exception; it does not return a guess. [How QECTOR Mega checks every correction before returning it](/blog/21QectorMegaV5Architecture/) describes the single gate that enforces this for every decoder, and the three classes that report by a flag instead of raising. In the release tests, 6.5 million decoded shots across 658 combinations of decoder and workload returned 0 unfaithful corrections, and 37 decodes ended in a typed refusal.
 
 Malformed input is refused in the same way. Here the syndrome has three entries for a code with four checks.
 

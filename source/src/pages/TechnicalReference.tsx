@@ -36,7 +36,7 @@ corr = dec.decode(np.array([0, 1, 0], dtype=np.uint8))`,
     capability: 'core, no key',
     signature: 'DemDecoder.from_dem_str(text, method="sparse_blossom", enable_correlations=False, osd_order=None, osd_method=None)',
     summary:
-      'Builds a decoder from the detector error model that Stim prints, and predicts observables from detection events, packed or not. With enable_correlations=True it fails 5.2 to 15.4 times fewer shots at p\u00a0=\u00a00.5\u00a0%, d\u00a0=\u00a015 to 21.',
+      'Builds a decoder from the detector error model that Stim prints, and predicts observables from detection events, packed or not. With enable_correlations=True, 59 of 100,000 shots failed at d\u00a0=\u00a015 and 7 at d\u00a0=\u00a021 (p\u00a0=\u00a00.5\u00a0%), against 308 and 108 without it.',
     example: `import stim, qector_mega as qm
 dem = stim.Circuit.generated("surface_code:rotated_memory_z", distance=5, rounds=5, after_clifford_depolarization=0.005).detector_error_model(decompose_errors=True)
 dec = qm.DemDecoder.from_dem_str(str(dem), method="sparse_blossom", enable_correlations=True)`,

@@ -67,7 +67,7 @@ The CUDA Union-Find kernel is a simpler case. It implements the same integer alg
 
 - Verified on one GPU model, a Tesla T4. Other GPUs are untested.
 - The GPU classes (`CUDABpOsdDecoder`, `CUDABatchDecoder`, `DenseCudaPredecoder`, `OpenCLBatchDecoder`) are in the Linux wheels and need the `gpu` licence capability.
-- The reported r6 verification on the T4 passed 14 of 14 checks with no skips. The team ran 263 Rust GPU unit tests twice and recorded 110 passes in the licensed wheel smoke test.
+- The reported r6 verification on the T4 passed 14 of 14 checks with no skips. 263 Rust GPU unit tests were run twice, and the licensed wheel smoke test recorded 110 passes.
 - These measurements cover one T4 and driver. A different architecture or compiler needs its own paired check. No independent reproduction is claimed.
 
 ## References

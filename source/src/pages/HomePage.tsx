@@ -33,9 +33,9 @@ const METRICS_FR: Metric[] = [
   },
   {
     label: 'Face à ldpc 2.4.1',
-    value: '12 / 12',
-    sublabel: 'Comparaisons gagnées sur le code gross [[144, 12, 12]]',
-    detail: 'Mêmes tirs pour les deux bibliothèques. Une seconde série, sur de nouveaux échantillons, a reproduit les 12.',
+    value: '0,6 à 9,7 %',
+    sublabel: 'D’échecs en moins sur le code gross [[144, 12, 12]], bruit code-capacity',
+    detail: 'Quatre réglages à trois niveaux de bruit, mêmes tirs pour les deux bibliothèques. Une seconde série, sur de nouveaux échantillons, concorde.',
   },
   {
     label: 'GPU face au CPU',

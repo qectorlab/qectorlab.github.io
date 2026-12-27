@@ -14,7 +14,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: 'Does licence verification require internet access or phone home?',
-    a: 'Never. QECTOR Mega v5.0.0 verifies QM4.. tokens completely offline inside the compiled Rust core using Ed25519. There is no licence server, no activation callback, and no telemetry. It runs natively on air-gapped clusters and cryogenic control hosts.',
+    a: 'Never. QECTOR Mega v5.0.0 verifies QM4.. tokens completely offline inside the compiled Rust core using Ed25519. There is no licence server, no activation callback, and no telemetry. It runs on machines with no network access.',
   },
   {
     q: 'How do I activate a QM4 licence token?',

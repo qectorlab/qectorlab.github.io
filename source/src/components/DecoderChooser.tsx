@@ -45,7 +45,7 @@ predictions = dec.decode_batch_to_observables(detectors)`,
       what: 'Reads the model text that Stim prints and returns predicted observables. A graph-like model goes to matching and a model with hyperedges goes to BP-OSD. With correlations on, a second matching pass reweights the edges that share a mechanism with the first answer.',
       guarantee: 'Exact matching in each pass.',
       measured:
-        'Correlated matching fails 5.2 to 15.4 times fewer shots than plain matching at p = 0.5 %, d = 15 to 21, and is tied with PyMatching’s correlated mode from d = 5.',
+        'Out of 100,000 shots at p = 0.5 %, correlated matching failed 59 at d = 15 and 7 at d = 21, against 308 and 108 for plain matching. It is statistically tied with PyMatching’s correlated mode from d = 5.',
       licence: 'Core, no key',
     },
     fr: {
@@ -54,7 +54,7 @@ predictions = dec.decode_batch_to_observables(detectors)`,
       what: 'Lit le texte du modèle produit par Stim et renvoie les observables prédits. Un modèle en graphe va à l’appariement, un modèle avec hyperarêtes va à BP-OSD. Avec les corrélations, une seconde passe d’appariement repondère les arêtes qui partagent un mécanisme avec la première réponse.',
       guarantee: 'Appariement exact à chaque passe.',
       measured:
-        'L’appariement corrélé échoue 5,2 à 15,4 fois moins souvent que l’appariement simple à p = 0,5 %, d = 15 à 21, et fait jeu égal avec le mode corrélé de PyMatching à partir de d = 5.',
+        'Sur 100 000 tirs à p = 0,5 %, l’appariement corrélé en échoue 59 à d = 15 et 7 à d = 21, contre 308 et 108 pour l’appariement simple. Il fait jeu égal avec le mode corrélé de PyMatching à partir de d = 5.',
       licence: 'Cœur, sans clé',
     },
   },

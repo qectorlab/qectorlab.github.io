@@ -46,8 +46,8 @@ export default function HomeHero({ fr = false }: { fr?: boolean }) {
           </h1>
           <p className="hero2__lead">
             {fr
-              ? 'QECTOR Mega est un moteur Rust pour Python qui décode les codes de surface et les codes qLDPC. Avant de renvoyer une correction, il vérifie qu’elle reproduit le syndrome mesuré. Sinon, il lève une erreur typée au lieu de renvoyer une réponse fausse.'
-              : 'QECTOR Mega is a Rust engine for Python that decodes surface codes and qLDPC codes. Before it returns a correction, it checks that the correction reproduces the syndrome you measured. If it does not, you get a typed error instead of a wrong answer.'}
+              ? 'QECTOR Mega est un moteur Rust pour Python qui décode les codes de surface et les codes qLDPC. Avant de renvoyer une correction, il vérifie qu’elle reproduit le syndrome mesuré. Si le contrôle échoue, il refuse au lieu de deviner. Savoir si l’état logique a survécu est une autre question, mesurée décodeur par décodeur.'
+              : 'QECTOR Mega is a Rust engine for Python that decodes surface codes and qLDPC codes. It checks every correction against the syndrome you measured and refuses when the check fails. Whether the logical state survived is a separate question, measured decoder by decoder.'}
           </p>
           <div className="hero2__actions">
             <Link className="btn-cyan" to="/installer">

@@ -162,7 +162,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
     body: page(
       h1(`QECTOR Mega v${MEGA_VERSION}`) +
         p(
-          `Proprietary Rust/Python QEC decoding engine (~272,000 lines Rust, ${MEGA_WHEELS_COUNT} prebuilt wheels for Linux, Windows, and macOS, 65 classes, 83 functions, 32-symbol frozen C ABI). Type-enforced residual faithfulness (0 unfaithful across 6.5M shots), 98/98 PyMatching parity (1.58x median speedup), 12/12 Gross-code qLDPC wins vs ldpc 2.4.1, and 0/3.4M Tesla T4 GPU f64 discordances.`,
+          `Proprietary Rust/Python QEC decoding engine (~272,000 lines Rust, ${MEGA_WHEELS_COUNT} prebuilt wheels for Linux, Windows, and macOS, 65 classes, 83 functions, 32-symbol frozen C ABI). Type-enforced residual faithfulness (0 unfaithful across 6.5M shots), 98/98 PyMatching parity (1.58x median speedup), 0.6 to 9.7 % fewer failures than ldpc 2.4.1 on the gross code under code-capacity noise, and 0/3.4M Tesla T4 GPU f64 discordances.`,
         ) +
         pre(INSTALL_CMD),
     ),

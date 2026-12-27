@@ -26,7 +26,7 @@ import { ArrowRight, Download, Mail } from 'lucide-react';
 const METRICS_FR: Metric[] = [
   { label: 'Réponses refusées par le contrôle', value: '0 / 6,5 M', sublabel: 'Corrections infidèles sur 6,5 millions de tirs décodés' },
   { label: 'Face à PyMatching 2.4.0', value: '1,58×', sublabel: 'Temps médian par tir plus court, mêmes tirs en échec' },
-  { label: 'Face à ldpc 2.4.1', value: '12 / 12', sublabel: 'Comparaisons gagnées sur le code gross [[144, 12, 12]]' },
+  { label: 'Face à ldpc 2.4.1', value: '0,6 à 9,7 %', sublabel: 'D’échecs en moins sur le code gross [[144, 12, 12]], bruit code-capacity' },
   { label: 'GPU face au CPU', value: '0 / 3,4 M', sublabel: 'Tirs où les deux ont rendu des corrections différentes' },
 ];
 
@@ -67,8 +67,8 @@ const CORE_FAMILIES: Family[] = [
     },
     kind: 'measured',
     fact: {
-      en: '5.2 to 15.4 times fewer failures than plain matching at d = 15 to 21, p = 0.5 %.',
-      fr: '5,2 à 15,4 fois moins d’échecs que l’appariement simple à d = 15 à 21, p = 0,5 %.',
+      en: '7 failures in 100,000 shots at d = 21, p = 0.5 %, against 108 for plain matching. Tied with PyMatching’s correlated mode.',
+      fr: '7 échecs sur 100 000 tirs à d = 21, p = 0,5 %, contre 108 pour l’appariement simple. À égalité avec le mode corrélé de PyMatching.',
     },
   },
   {

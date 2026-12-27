@@ -194,9 +194,9 @@ export const MEGA_EVIDENCE_METRICS = [
   },
   {
     label: 'Against ldpc 2.4.1',
-    value: '12 / 12',
-    sublabel: 'Comparisons won on the [[144, 12, 12]] gross code',
-    detail: 'Same shots for both libraries. A second run with fresh samples repeated all 12.',
+    value: '0.6–9.7 %',
+    sublabel: 'Fewer failures on the [[144, 12, 12]] gross code, code-capacity noise',
+    detail: 'Four settings at three noise levels, same shots for both libraries. A second run with fresh samples agreed.',
   },
   {
     label: 'GPU against CPU',

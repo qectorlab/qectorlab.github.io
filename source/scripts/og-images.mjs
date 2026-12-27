@@ -71,7 +71,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, dev
 await page.setContent(
   card(
     'QECTOR Mega v5.0.0',
-    'Rust-core Python QEC engine: 0 unfaithful in 6.5M shots, 98/98 PyMatching parity, 12/12 Gross-code wins, f64 GPU parity, offline QM4 licensing.',
+    'Rust-core Python QEC engine: every correction is checked against the syndrome. Same failing shots as PyMatching at 98 of 98 points. Offline QM4 licensing.',
     'QECTOR · Verified Quantum Error Correction',
   ),
   { waitUntil: 'load' },

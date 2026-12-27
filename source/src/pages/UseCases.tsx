@@ -28,7 +28,7 @@ const CASES: UseCase[] = [
     text: 'Pass the detector error model that Stim prints to DemDecoder, or register the sinter plugin and collect statistics as you already do. The matcher fails the same shots as PyMatching; correlated matching fails fewer.',
     start: 'DemDecoder, SparseBlossomDecoder, qector_decoders()',
     capability: 'core, no key',
-    measured: 'Same failing shots as PyMatching 2.4.0 at 98 of 98 points. Correlated matching fails 5.2 to 15.4 times fewer shots than plain matching at d = 15 to 21, p = 0.5 %.',
+    measured: 'Same failing shots as PyMatching 2.4.0 at 98 of 98 points. Out of 100,000 shots at p = 0.5 %, correlated matching failed 59 at d = 15 and 7 at d = 21, against 308 and 108 for plain matching.',
     know: 'Building a large decoder is slower than in PyMatching. Build once per model and reuse the object.',
     link: { to: '/compare', label: 'Compare with PyMatching' },
   },
