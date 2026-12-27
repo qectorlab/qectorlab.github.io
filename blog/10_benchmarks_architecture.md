@@ -28,7 +28,7 @@ Every point uses 10,000 shots, one fixed seed and a budget of 120 seconds per de
 
 Two questions are asked of every decode.
 
-- **Is the correction faithful?** A correction $c$ is faithful when it reproduces the measured syndrome $s$: $H c \equiv s \pmod 2$, with $H$ the parity-check matrix. [How QECTOR Mega makes an unfaithful answer impossible to return](/blog/21QectorMegaV5Architecture/) explains the mechanism.
+- **Is the correction faithful?** A correction $c$ is faithful when it reproduces the measured syndrome $s$: $H c \equiv s \pmod 2$, with $H$ the parity-check matrix. [How QECTOR Mega checks every correction before returning it](/blog/21QectorMegaV5Architecture/) explains the mechanism.
 - **Is the shot a logical failure?** This is scored against the outcome the simulator recorded, and compared with the reference decoder on the same shot.
 
 The result of the first question: across the 658 rows and 6.5 million decoded shots, 0 corrections were unfaithful. In 37 decodes the decoder gave no correction and raised a typed exception instead, `SearchExhaustedError` or `UnreachableError`. Those 37 are not removed from the table. Each one counts as a failure of its decoder and is listed in a separate column.

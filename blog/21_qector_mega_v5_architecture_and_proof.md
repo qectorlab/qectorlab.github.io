@@ -1,4 +1,4 @@
-# How QECTOR Mega makes an unfaithful answer impossible to return
+# How QECTOR Mega checks every correction before returning it
 
 Author: Guillaume Lessard / qector.store  
 Release: QECTOR Mega v5.0.0 (build r6, `e409dda`)  
