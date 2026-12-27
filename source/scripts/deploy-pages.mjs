@@ -4,7 +4,8 @@
 // Why a branch: Pages used to serve the root of `main`, which put the React
 // source, the Workers and their tests on qector.store and left every old
 // build's hashed files in the repository. The branch holds the built site and
-// nothing else, and needs no GitHub Actions minutes.
+// pages added to it by hand (kept, and listed by each deploy), and needs no
+// GitHub Actions minutes.
 //
 // Usage, from source/:
 //   npm run build && npm run deploy             commit to the local branch only
@@ -47,6 +48,13 @@ for (const required of ['index.html', '404.html', 'CNAME', '.nojekyll', 'sitemap
 if (!readFileSync(join(dist, 'pricing', 'index.html'), 'utf8').includes('<footer')) {
   fail('dist/ holds summary shells, not prerendered pages. Run the full `npm run build` (Playwright).');
 }
+// Values that only exist once the release is final (tools: site_release.py).
+const pending = readdirSync(dist, { recursive: true, withFileTypes: true })
+  .filter((e) => e.isFile() && /\.(html|js|json|txt|md|xml|csv)$/.test(e.name))
+  .map((e) => join(e.parentPath, e.name))
+  .filter((path) => readFileSync(path, 'utf8').includes('PENDING_FINAL'))
+  .join('\n');
+if (pending) fail(`the release data is not filled in:\n${pending}`);
 const assets = readdirSync(join(dist, 'assets')).sort();
 const commit = git(['rev-parse', '--short', 'HEAD']);
 const dirty = git(['status', '--porcelain', '--', 'source', ':!source/dist']) !== '';
@@ -60,7 +68,7 @@ const cleanup = () => {
 };
 
 try {
-  tryGit(['fetch', '--quiet', 'origin', BRANCH]);
+  tryGit(['fetch', '--quiet', 'origin', `+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}`]);
   const base = tryGit(['rev-parse', '--verify', '--quiet', `origin/${BRANCH}`]) || tryGit(['rev-parse', '--verify', '--quiet', BRANCH]);
   if (base) {
     git(['worktree', 'add', '--quiet', '--force', '-B', BRANCH, work, base]);
@@ -72,9 +80,11 @@ try {
   // Hashed files of the build that is live right now: kept for one generation.
   // Publishing the same build twice keeps what was already being kept.
   let previous = [];
+  let previousEntries = [];
   try {
     const manifest = JSON.parse(readFileSync(join(work, MANIFEST), 'utf8'));
     const live = manifest.assets ?? [];
+    previousEntries = manifest.entries ?? [];
     const sameBuild = live.length === assets.length && live.every((name) => assets.includes(name));
     previous = sameBuild ? manifest.previous_assets ?? [] : live;
   } catch {
@@ -92,15 +102,20 @@ try {
   }
 
   // Replace the tree with the new build.
+  // Pages published on the branch by other means are not in dist/ and were not in the
+  // previous build: keep them, and say so.
+  const built = new Set(readdirSync(dist));
+  const foreign = readdirSync(work).filter((entry) => entry !== '.git' && entry !== MANIFEST && !built.has(entry) && !previousEntries.includes(entry));
   for (const entry of readdirSync(work)) {
-    if (entry !== '.git') rmSync(join(work, entry), { recursive: true, force: true });
+    if (entry !== '.git' && !foreign.includes(entry)) rmSync(join(work, entry), { recursive: true, force: true });
   }
+  if (foreign.length) console.log(`deploy: kept ${foreign.length} entries that this build did not make: ${foreign.join(', ')}`);
   cpSync(dist, work, { recursive: true });
   for (const name of kept) cpSync(join(carried, name), join(work, 'assets', name));
   rmSync(carried, { recursive: true, force: true });
   writeFileSync(
     join(work, MANIFEST),
-    `${JSON.stringify({ source_commit: `${commit}${dirty ? '+uncommitted' : ''}`, assets, previous_assets: kept.sort() }, null, 1)}\n`,
+    `${JSON.stringify({ source_commit: `${commit}${dirty ? '+uncommitted' : ''}`, assets, previous_assets: kept.sort(), entries: [...built].sort() }, null, 1)}\n`,
   );
 
   git(['add', '--all'], work);
