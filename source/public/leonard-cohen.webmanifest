@@ -1,0 +1,33 @@
+{
+ "name": "Leonard Cohen, une vie",
+ "short_name": "Leonard Cohen",
+ "id": "/leonard-cohen",
+ "start_url": "./leonard-cohen",
+ "scope": "./leonard-cohen",
+ "lang": "fr-CA",
+ "dir": "ltr",
+ "display": "standalone",
+ "background_color": "#0a1626",
+ "theme_color": "#0a1626",
+ "description": "Un livre de famille de 200 pages sur la vie et les chansons de Leonard Cohen, à lire, à écouter et à regarder.",
+ "icons": [
+  {
+   "src": "leonard-cohen-images/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "leonard-cohen-images/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "leonard-cohen-images/icone-masque.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "name": "David Guetta, une vie à 128 battements",
+ "short_name": "David Guetta",
+ "id": "/david-guetta",
+ "start_url": "./david-guetta",
+ "scope": "./david-guetta",
+ "lang": "fr-CA",
+ "dir": "ltr",
+ "display": "standalone",
+ "background_color": "#120b1f",
+ "theme_color": "#120b1f",
+ "description": "Un livre de famille de 200 pages sur la vie, les nuits et les morceaux de David Guetta, à lire, à écouter et à jouer.",
+ "icons": [
+  {
+   "src": "david-guetta-images/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "david-guetta-images/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "david-guetta-images/icone-masque.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
