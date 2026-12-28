@@ -54,7 +54,7 @@ export const MEGA_LINKS = {
   legacyPypi: 'https://pypi.org/project/qector-decoder-v3/',
   legacyGithub: 'https://github.com/GuillaumeLessard/qector-decoder',
   proofRepo: 'https://github.com/GuillaumeLessard/qector-proof',
-  claudePluginRepo: 'https://github.com/GuillaumeLessard/qector-claude-plugin',
+  claudePluginRepo: 'https://github.com/GuillaumeLessard/qector-suite',
   workbenchWinRepo: 'https://github.com/qectorlab/qector-decoder-workbench-windows/releases',
   workbenchLinuxRepo: 'https://github.com/qectorlab/qector-decoder-workbench-linux/releases',
 } as const;
@@ -328,6 +328,6 @@ export const CLAUDE_PLUGIN_RELEASE = {
   version: '2.0.2',
   releaseDate: '2026-11-28',
   backend: 'qector-decoder-v3 1.0.1 (Legacy v3)',
-  repoUrl: 'https://github.com/GuillaumeLessard/qector-claude-plugin',
-  releasesUrl: 'https://github.com/GuillaumeLessard/qector-claude-plugin/releases',
+  repoUrl: 'https://github.com/GuillaumeLessard/qector-suite',
+  releasesUrl: 'https://github.com/GuillaumeLessard/qector-suite/releases',
 } as const;

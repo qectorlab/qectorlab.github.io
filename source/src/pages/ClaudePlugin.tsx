@@ -6,11 +6,11 @@ import SectionHeader from '../components/SectionHeader';
 import CodeBlock from '../components/CodeBlock';
 import { CLAUDE_PLUGIN_RELEASE, MEGA_VERSION } from '../lib/releases';
 
-const INSTALL_CLAUDE = `claude plugin marketplace add GuillaumeLessard/qector-claude-plugin
+const INSTALL_CLAUDE = `claude plugin marketplace add GuillaumeLessard/qector-suite
 claude plugin install qector@qector-tools`;
 
-const LOCAL_DIR = `git clone https://github.com/GuillaumeLessard/qector-claude-plugin.git
-cd qector-claude-plugin
+const LOCAL_DIR = `git clone https://github.com/GuillaumeLessard/qector-suite.git
+cd qector-suite
 pip install -r requirements.txt
 claude --plugin-dir .`;
 

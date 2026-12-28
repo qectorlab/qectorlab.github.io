@@ -15,7 +15,7 @@ githubAuthor,https://github.com/GuillaumeLessard,QECTOR Mega 5.0.0
 legacyPypi,https://pypi.org/project/qector-decoder-v3/,Legacy v3
 legacyGithub,https://github.com/GuillaumeLessard/qector-decoder,Legacy v3
 proofRepo,https://github.com/GuillaumeLessard/qector-proof,Legacy v3
-claudePluginRepo,https://github.com/GuillaumeLessard/qector-claude-plugin,Legacy v3
+claudePluginRepo,https://github.com/GuillaumeLessard/qector-suite,Legacy v3
 workbenchWinRepo,https://github.com/qectorlab/qector-decoder-workbench-windows/releases,Legacy v3
 workbenchLinuxRepo,https://github.com/qectorlab/qector-decoder-workbench-linux/releases,Legacy v3
 Technical White Paper,https://doi.org/10.5281/zenodo.25178874,"Architecture, type-enforced faithfulness contract, measured results, and scope boundaries (29 pp.)"
